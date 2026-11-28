@@ -42,6 +42,8 @@
     { id: '', name: 'Áttekintés', fn: viewHome },
     { id: 'arak', name: 'Ár-adatbázis', fn: viewPrices },
     { id: 'utitervek', name: 'Konkrét útitervek', fn: viewItins },
+    { id: 'karib', name: 'Karibi szigetek', fn: viewCarib },
+    { id: 'london', name: 'London mint kiindulópont', fn: viewLondon },
     { id: 'regio', name: 'Régiós kapcsolatok', fn: viewRegion },
     { id: 'linkek', name: 'Repjegy- és szálláslinkek', fn: viewLinks },
     { id: 'bontas', name: 'Repjegy vs. szállás', fn: viewSplit },
@@ -87,169 +89,248 @@
   const destLink = (id, label) => id && destById[id] ? `<a href="#/d/${id}">${label}</a>` : label;
 
   // ═════════ ÁTTEKINTÉS ═════════
+  // Döntéssegéd jelöltjei: [név, DB-sor, link, régió, strand, snorkel, természet, város, repülési kényelem, ár-érték, malária, miért, figyelmeztetés]
+  const HELPER = [
+    ['Sri Lanka + Maldív', 'Sri Lanka + Maldív', '#/utitervek/as-a', 'asia', 5, 5, 5, 2, 4, 5, 0, 'Elefántok, teaültetvények, vonatozás, majd maldív lagúna – a legjobb ár-élmény kombináció.'],
+    ['Abu-Dzabi + Maldív', 'Abu-Dzabi + Maldív', '#/utitervek/as-b', 'asia', 5, 5, 3, 3, 5, 5, 0, 'A legkényelmesebb repülés (Etihad, egy átszállás) és a legolcsóbb konkrét útiterv.'],
+    ['Sri Lanka', 'Sri Lanka', '#/d/srilanka', 'asia', 4, 3, 5, 2, 3, 5, 0, 'Sokféle egzotikus élmény nagyon kis pénzből.'],
+    ['Maldív-szigetek', 'Maldív-szigetek', '#/d/maldiv', 'asia', 5, 5, 3, 1, 5, 5, 0, 'Közvetlen, 9 órás járat Bécsből, türkiz lagúna, snorkel már a partról.'],
+    ['Dél-Afrika', 'Dél-Afrika', '#/utitervek/af-c', 'africa', 3, 2, 5, 4, 4, 5, 0, 'Pingvinek, Table Mountain, autós körút, szinte jetlag nélkül.', 'Hideg óceán (15–20 °C) – nem strandnyaralás.'],
+    ['Kenya + Zanzibár', 'Kenya + Zanzibár', '#/utitervek/af-b', 'africa', 5, 4, 5, 2, 3, 4, 1, 'Állatok és trópusi strand egy úton.', 'Malária; a szafari külön költség.'],
+    ['Zanzibár', 'Zanzibár', '#/d/zanzibar', 'africa', 5, 4, 4, 2, 2, 4, 1, 'Fehér homok, Stone Town, teknősök.', 'Malária – utazásorvos kell.'],
+    ['Mexikó', 'Mexikó', '#/d/mexiko', 'carib', 5, 5, 4, 2, 3, 5, 0, 'Cenoték, maja romok, sekély strand Isla Mujeresen, snorkel Cozumelen.'],
+    ['Dominika (Bayahibe)', 'Dominikai K. (Bayahibe)', '#/d/dominika', 'carib', 4, 4, 4, 1, 3, 5, 0, 'Budapestről egy jeggyel (BA, 853 e Ft), kedvező szállásokkal.'],
+    ['Saint Lucia + Barbados', 'Saint Lucia + Barbados', '#/utitervek/cb-a', 'carib', 5, 4, 5, 1, 3, 5, 0, 'A legjobb új karibi kombináció: vulkáni hegyek és vízesések, majd strand és teknősök.', 'Londoni kitérő vagy Bécs; a sorrend számít (Saint Luciával kezdve).'],
+    ['Barbados', 'Barbados', '#/d/barbados', 'carib', 5, 4, 4, 1, 3, 4, 0, 'Kiegyensúlyozott családi nyaralás, december végére is erős.'],
+    ['Saint Lucia', 'Saint Lucia', '#/d/saintlucia', 'carib', 4, 4, 5, 1, 3, 5, 0, 'Esőerdő, Pitonok, vízesések – felfedezős karibi út.'],
+    ['Curaçao', 'Curaçao', '#/d/curacao', 'carib', 4, 5, 4, 2, 3, 5, 0, 'Autóval minden nap más öböl, partról elérhető snorkeling.'],
+    ['Curaçao + Aruba', 'Curaçao + Aruba', '#/utitervek/am-c', 'carib', 5, 5, 3, 1, 3, 4, 0, 'Két karakteres sziget 30 perc repüléssel, nagyváros nélkül.'],
+    ['Barbados + Antigua', 'Barbados + Antigua', '#/utitervek/cb-b', 'carib', 5, 4, 3, 1, 3, 4, 0, 'Két klasszikus homokos strandsziget, 65 perc repüléssel.'],
+    ['Jamaica', 'Jamaica', '#/d/jamaica', 'carib', 4, 3, 5, 1, 2, 4, 0, 'Reggae, dub, sound system – zenei és természeti élmény.', 'Közbiztonság és hurrikán utáni helyreállítás – ellenőrizni.'],
+    ['Costa Rica', 'Costa Rica', '#/utitervek/cr', 'america', 4, 3, 5, 1, 2, 4, 0, 'Lajhárok, tukánok, vulkán – Olinak is különleges.', 'A leghosszabb repülés (15–17 óra).'],
+    ['New York + Dominika', 'New York + Dominikai K.', '#/d/dominika', 'america', 4, 4, 4, 5, 3, 4, 0, '4 nap New York, utána Bayahibe – a legjobb ár-értékű amerikai-karibi út.'],
+    ['New York + Mexikó', 'New York + Mexikó', '#/d/mexiko', 'america', 5, 5, 4, 5, 3, 4, 0, 'Nagyváros és a legváltozatosabb karibi part.'],
+    ['Miami + Mexikó', 'Miami + Mexikó', '#/utitervek/am-b', 'america', 5, 5, 4, 4, 3, 4, 0, 'Ha Miami is kell: onnan ez a legjobb továbbutazás.'],
+    ['New York + Miami + Dominika', 'New York + Miami + Dominikai K.', '#/utitervek/am-a', 'america', 4, 4, 4, 5, 2, 4, 0, 'Két nagyváros és Bayahibe egy úton.', 'Három állomás, két regionális repülés.'],
+    ['Miami + Exuma', 'Miami + Exuma', '#/utitervek/am-d', 'america', 5, 4, 3, 4, 3, 2, 0, 'A bahamai álomstrand Miamival.', 'Drága – ár-értékben a mexikói/dominikai jobb.'],
+  ].map(a => ({ name: a[0], row: DB.find(r => r.name === a[1]), href: a[2], region: a[3], beach: a[4], snorkel: a[5], nature: a[6], city: a[7], comfort: a[8], value: a[9], malaria: a[10], why: a[11], warn: a[12] }));
+  const PRIO = [['beach', 'Strand'], ['snorkel', 'Snorkel'], ['nature', 'Természet, állatok'], ['city', 'Nagyváros is'], ['comfort', 'Kényelmes repülés'], ['value', 'Legjobb ár-érték']];
+  const PRIO_TXT = { beach: 'strand', snorkel: 'snorkel', nature: 'természet', city: 'nagyváros', comfort: 'repülési kényelem', value: 'ár-érték' };
+
   function viewHome() {
-    const itById = Object.fromEntries(ITINS.map(i => [i.id, i]));
-    const dbByName = Object.fromEntries(DB.map(r => [r.name, r]));
-    const PICKS = [
-      { name: 'Sri Lanka + Maldív', it: 'as-a', why: 'Összességében a legjobb ár-élmény kombináció: elefántok, teaültetvények, vonatozás, majd maldív lagúna.' },
-      { name: 'Abu-Dzabi + Maldív', it: 'as-b', why: 'A legkényelmesebb repülés (Etihad, egy átszállás) és a legolcsóbb konkrét útiterv.' },
-      { name: 'Dél-Afrika', it: 'af-c', why: 'Kiváló ár-érték, minimális időeltolódás, autós körút pingvinekkel – de hideg az óceán.' },
-      { name: 'Mexikó', db: 'Mexikó', dest: 'mexiko', why: 'Egzotikus és változatos: cenoték, maja romok, sekély karibi strand Isla Mujeresen.' },
-      { name: 'Costa Rica', it: 'cr', why: 'Lajhárok, tukánok, vulkán – Olinak is különleges. Két bázis, Miami nélkül.' },
-      { name: 'New York + Dominikai K.', db: 'New York + Dominikai K.', dest: 'dominika', why: 'A legjobb ár-értékű amerikai-karibi kombináció: 4 nap város, utána Bayahibe.' },
-      { name: 'Curaçao + Aruba', it: 'am-c', why: 'Két karakteres karibi sziget 30 perc repüléssel, nagyváros nélkül.' },
-      { name: 'Miami + Mexikó', it: 'am-b', why: 'Ha Miami is kell: onnan ez a legjobb továbbutazás, sokkal olcsóbb szállással.' },
-    ].map(p => {
-      const it = p.it && itById[p.it];
-      const prices = it ? it.totals : dbByName[p.db].feb;
-      const img = it ? it.img : destById[p.dest].hero;
-      const href = it ? '#/utitervek/' + it.id : '#/d/' + p.dest;
-      return { ...p, prices, img, href, concrete: !!it };
-    });
+    const h = state.helper = Object.assign({ region: 'all', period: 'feb', cat: 1, budget: 2.5, prio: 'value', nomal: 0 }, state.helper || {});
     const fmtT = t => t == null ? '–' : typeof t === 'number' ? dec(t, t * 10 % 1 ? 2 : 1) + ' M' : t;
 
-    // februári B-árak sávokba rendezve (frissített adatbázis)
-    const bands = [[0, 1.6, 'legfeljebb 1,6 M Ft'], [1.6, 2.0, '1,6–2,0 M Ft'], [2.0, 2.5, '2,0–2,5 M Ft'], [2.5, 3.0, '2,5–3,0 M Ft'], [3.0, 9, '3 M Ft felett']];
-    const febB = DB.filter(r => r.feb && r.feb[1] != null && !/Korábbi/.test(r.note || ''));
-    const rLink = r => r.it ? `<a href="#/utitervek/${r.it}">${r.name}</a>` : `<a href="#/d/${r.id || r.dests[r.dests.length - 1]}">${r.name}</a>`;
-
-    const GUIDE = [
-      ['arak', 'Ár-adatbázis', `${DB.length} útvonal, 3 időszak, 3 szállásszint – szűrés régióra, típusra, keretre.`],
-      ['utitervek', 'Konkrét útitervek', `${ITINS.length} kidolgozott út dátummal, járattal, szállásnévvel, linkekkel.`],
-      ['regio', 'Régiós kapcsolatok', 'Térkép a karibi továbbrepülésekről: mit érdemes összekötni.'],
-      ['linkek', 'Repjegy- és szálláslinkek', 'Minden konkrét Booking-keresés egy helyen.'],
-      ['bontas', 'Repjegy vs. szállás', 'Miért nem elég az olcsó repjegy – Miami vs. Sri Lanka.'],
-      ['kombo', 'Kombinált utak', 'Két hét felosztása, Miami-döntés, New York → Karib jegyek.'],
-      ['idozites', 'Időzítés és repülés', 'Február vs. december megtakarítás, repülési komfort.'],
-      ['keret', 'Mit kaptok a keretért?', 'Csúszkás keretkalkulátor a teljes nyaralásra.'],
-      ['elmeny', 'Élmény és időjárás', 'Strand, snorkel, természet, család pontok; februári éghajlat.'],
-      ['teendok', 'Teendők és korlátok', 'Kipipálható ellenőrzőlista foglalás előtt.'],
-    ];
+    const helperHtml = () => {
+      const res = HELPER.filter(x => x.row && (h.region === 'all' || x.region === h.region) && !(h.nomal && x.malaria)).map(x => {
+        const arr = x.row[h.period];
+        const p = arr ? (arr[h.cat] ?? arr[1]) : null;
+        const onlyB = arr && arr[h.cat] == null;
+        let score = null;
+        if (p != null && p <= h.budget + 1e-9) score = x.value * 1 + x.comfort * 0.6 + x.beach * 0.4 + x.nature * 0.4 + x.snorkel * 0.3 + x[h.prio] * 2.2 + (h.budget - p) * 0.6;
+        return { ...x, p, onlyB, score, arr };
+      });
+      const ok = res.filter(x => x.score != null).sort((a, b) => b.score - a.score);
+      const over = res.filter(x => x.p != null && x.p > h.budget).sort((a, b) => a.p - b.p).slice(0, 3);
+      const noData = res.filter(x => x.p == null).length;
+      const reasons = x => {
+        const r = [`${PRIO_TXT[h.prio]}: ${x[h.prio]}/5`];
+        r.push(`${fmtT(x.p)} Ft${x.onlyB ? ' (B)' : ''} – ${h.budget - x.p < 0.05 ? 'pont a keretben' : dec((h.budget - x.p) * 1000, 0) + ' e Ft marad'}`);
+        if (x.comfort >= 4) r.push('kényelmes repülés');
+        if (x.value >= 5 && h.prio !== 'value') r.push('kiváló ár-érték');
+        return r;
+      };
+      const top = ok.slice(0, 3), rest = ok.slice(3, 9);
+      return `
+        <div class="helper-out">
+          ${top.length ? `<div class="grid g3">${top.map((x, i) => `
+            <a class="pick ${i === 0 ? 'first' : ''}" href="${x.href}">
+              <div class="pick-rank">${i === 0 ? 'Első választás' : i + 1 + '. választás'}</div>
+              <h3>${x.name}</h3>
+              <div class="pick-price">${fmtT(x.p)} Ft</div>
+              <p>${x.why}</p>
+              <ul>${reasons(x).map(t => `<li>${t}</li>`).join('')}</ul>
+              ${x.warn ? `<div class="pick-warn">⚠ ${x.warn}</div>` : ''}
+              <span class="pick-go">Részletek →</span>
+            </a>`).join('')}</div>` : `<div class="warn">Ezzel a kerettel és szűréssel nincs találat. ${over.length ? 'A legközelebbiek: ' + over.map(x => `<a href="${x.href}">${x.name}</a> (${fmtT(x.p)} Ft)`).join(', ') + '.' : ''}</div>`}
+          ${rest.length ? `<p class="sub" style="margin-top:14px"><b style="color:var(--ink)">Szintén szóba jön:</b> ${rest.map(x => `<a href="${x.href}">${x.name}</a> <span class="num">(${fmtT(x.p)})</span>`).join(' · ')}</p>` : ''}
+          ${over.length && top.length ? `<p class="sub">Kicsivel a kereten felül: ${over.map(x => `<a href="${x.href}">${x.name}</a> (${fmtT(x.p)})`).join(' · ')}</p>` : ''}
+          ${noData ? `<p class="note">${noData} lehetőséghez erre az időszakra nincs megalapozott ár (főleg december/január kombinációk) – ezek kimaradtak.</p>` : ''}
+        </div>`;
+    };
 
     main.innerHTML = `
       <div class="kicker">Téli egzotikus családi utazás · 2026/2027</div>
       <h1>Hová és mikor érdemes mennetek?</h1>
-      <p class="lede">Öt kutatás eredménye egy helyen: azonos feltételekkel (2 felnőtt + egy hároméves, 14 nap, Bécs vagy Budapest), három szálláskategóriában, három időszakra – és konkrét, foglalható útitervekkel. Árak: 2026. november 28-i keresések.</p>
+      <p class="lede">Hét kutatás, ${DB.length} útvonal, ${ITINS.length} konkrét útiterv és ${DESTS.length} úti cél egy helyen – azonos feltételekkel: 2 felnőtt + egy hároméves, 14 nap, Budapest, Bécs vagy London. Árak: 2026. november 28-i keresések.</p>
 
-      <div class="callout sec" style="margin-top:22px">
-        <b>Röviden:</b> februárban utazzatok (akár 0,3–1,5 M Ft-tal olcsóbb, mint december végén). Ázsia felé a <a href="#/utitervek/as-a">Sri Lanka + Maldív</a> vagy az <a href="#/utitervek/as-b">Abu-Dzabi + Maldív</a> nehezen verhető (1,4–2,0 M Ft). Amerika felé a <a href="#/d/dominika">New York + Dominika</a>, a <a href="#/utitervek/am-c">Curaçao + Aruba</a> vagy a <a href="#/utitervek/am-b">Miami + Mexikó</a> a legjobb (2,2–2,8 M Ft). Miamit és New Yorkot önmagában két hétre nem érdemes választani.
+      <div class="callout sec" style="margin-top:22px;font-size:15.5px">
+        <b>A lényeg egy bekezdésben:</b> februárban utazzatok – szinte mindenhol 0,3–1,5 M Ft-tal olcsóbb, mint december végén. Ha nem kell nagyváros, az Indiai-óceán a legjobb ár-érték: <a href="#/utitervek/as-a">Sri Lanka + Maldív</a> vagy <a href="#/utitervek/as-b">Abu-Dzabi + Maldív</a>, 1,4–2,0 M Ft. A Karib-térségben az új győztes a <a href="#/utitervek/cb-a">Saint Lucia + Barbados</a> (kb. 2,5 M Ft), mellette <a href="#/d/curacao">Curaçao</a> és <a href="#/d/mexiko">Mexikó</a>. Várossal: <a href="#/d/dominika">New York + Bayahibe</a>. Miami és New York önmagában két hétre nem éri meg; Londonon át csak akkor, ha a jegy legalább 250–300 e Ft-tal olcsóbb.
+      </div>
+
+      <div class="sec card helper" id="helper">
+        <div class="sec-h"><div><h2>Döntéssegéd</h2><p class="sub">Állítsátok be, mi számít – a lista azonnal frissül. Repjegy + szállás, három főre.</p></div></div>
+        <div class="controls">
+          <div class="ctl">Irány ${seg('hr', [['all', 'Mindegy'], ['asia', 'Indiai-óceán'], ['carib', 'Karib-térség'], ['america', 'Amerika várossal'], ['africa', 'Afrika']], h.region)}</div>
+        </div>
+        <div class="controls">
+          <div class="ctl">Mi a legfontosabb? ${seg('hp', PRIO, h.prio)}</div>
+        </div>
+        <div class="controls">
+          <div class="ctl">Mikor ${seg('hpe', PERIODS.map(p => [p.id, p.label]), h.period)}</div>
+          <div class="ctl">Szállás ${seg('hc', CATS.map(c => [c.id, c.label]), h.cat)}</div>
+          <label class="ctl" style="cursor:pointer"><input type="checkbox" id="hnm" ${h.nomal ? 'checked' : ''} style="accent-color:var(--accent)"> malária nélkül</label>
+        </div>
+        <div class="controls" style="align-items:center">
+          <div class="ctl" style="flex:1;min-width:260px">Keret <input type="range" id="hb" min="1" max="4.5" step="0.1" value="${h.budget}" style="flex:1"> <b style="color:var(--ink);font-size:16px;min-width:70px">${dec(h.budget, 1)} M Ft</b></div>
+        </div>
+        <div id="hout">${helperHtml()}</div>
       </div>
 
       <div class="sec">
-        <div class="sec-h"><div><h2>Mennyiből mi jön ki?</h2><p class="sub">Februári indulás, középkategóriás szállás, repjegy + szállás, három főre (frissített ár-adatbázis)</p></div><a href="#/arak">→ Interaktív adatbázis</a></div>
-        <div class="tiles" style="margin-top:0">${bands.map(([lo, hi, lab]) => {
-          const rs = febB.filter(r => r.feb[1] > lo && r.feb[1] <= hi).sort((a, b) => a.feb[1] - b.feb[1]);
-          return rs.length ? `<div class="tile"><div class="tile-l">${rs.length} útvonal</div><div class="tile-v" style="font-size:24px">${lab}</div><div class="tile-d">${rs.map(rLink).join(', ')}</div></div>` : '';
+        <div class="sec-h"><div><h2>Három kérdés, ami eldönti</h2><p class="sub">Ha nem akartok csúszkázni – ez a gondolatmenet vezet el a legjobb opcióhoz</p></div></div>
+        <div class="tree">
+          <div class="tq"><b>1. Kell-e nagyvárosi élmény?</b>
+            <div class="ta"><span class="pill ok">Igen</span> → <a href="#/d/dominika">New York + Bayahibe</a> (2,3 M), <a href="#/d/mexiko">New York + Mexikó</a> (2,5 M) vagy <a href="#/utitervek/am-b">Miami + Mexikó</a> (2,7 M). Mindkét város: <a href="#/utitervek/am-a">NY + Miami + Dominika</a> (2,8 M).</div>
+            <div class="ta"><span class="pill">Nem</span> → tovább a 2. kérdésre.</div>
+          </div>
+          <div class="tq"><b>2. Indiai-óceán, Karib-térség vagy Afrika?</b>
+            <div class="ta"><span class="pill ok">Indiai-óceán</span> → olcsóbb, melegebb víz, kevesebb időeltolódás: <a href="#/utitervek/as-a">Sri Lanka + Maldív</a> (1,8 M) vagy <a href="#/utitervek/as-b">Abu-Dzabi + Maldív</a> (1,6 M).</div>
+            <div class="ta"><span class="pill ok">Afrika</span> → természet és autós út: <a href="#/utitervek/af-c">Dél-Afrika</a> (1,7 M); állatok + strand: <a href="#/utitervek/af-b">Kenya + Zanzibár</a> (malária!).</div>
+            <div class="ta"><span class="pill ok">Karib-térség</span> → tovább a 3. kérdésre.</div>
+          </div>
+          <div class="tq"><b>3. Strand és pihenés, vagy felfedezés?</b>
+            <div class="ta"><span class="pill ok">Felfedezés</span> → <a href="#/utitervek/cb-a">Saint Lucia + Barbados</a> (2,5 M), <a href="#/d/curacao">Curaçao</a> (2,15 M), <a href="#/d/mexiko">Mexikó</a> (1,7 M), <a href="#/utitervek/cr">Costa Rica</a> (2,0 M).</div>
+            <div class="ta"><span class="pill ok">Strand</span> → <a href="#/d/barbados">Barbados</a> (1,9 M), <a href="#/utitervek/cb-b">Barbados + Antigua</a> (2,6 M), <a href="#/utitervek/am-c">Curaçao + Aruba</a> (2,8 M), <a href="#/d/dominika">Bayahibe</a> (1,65 M).</div>
+          </div>
+        </div>
+        <p class="note">Februári, középkategóriás repjegy + szállás árak, három főre.</p>
+      </div>
+
+      <div class="sec">
+        <div class="sec-h"><div><h2>Irányonként a győztes</h2></div></div>
+        <div class="grid g3">${[
+          ['Indiai-óceán', 'Sri Lanka + Maldív', 'as-a', 'Dhoani_view_of_Ukulhas.jpg', 'Alternatíva: Abu-Dzabi + Maldív (a legkényelmesebb repülés).'],
+          ['Karib-térség', 'Saint Lucia + Barbados', 'cb-a', 'Pitons-aerial.jpg', 'Alternatíva: Curaçao önállóan vagy Mexikó.'],
+          ['Amerika várossal', 'New York + Bayahibe', null, 'Saona_Island_December_2020.jpg', 'Alternatíva: Miami + Mexikó.', '#/d/dominika', 'New York + Dominikai K.'],
+          ['Afrika', 'Dél-Afrika', 'af-c', 'Boulders_Beach_Suedafrika.jpg', 'Alternatíva: Kenya + Zanzibár (malária, szafari külön).'],
+        ].map(([dir, n, it, img, alt, href, dbn]) => {
+          const i = it && ITINS.find(x => x.id === it);
+          const pr = i ? i.totals : DB.find(r => r.name === dbn).feb;
+          return `<a class="fcard" href="${href || '#/utitervek/' + it}"><div class="ph" style="background-image:url('${IMG(img, 700)}')"></div><div class="bd"><div class="rank">${dir}</div><h3>${n}</h3><div class="abc">${pr.map((v, k) => `<span><i>${CATS[k].short}</i>${fmtT(v)}</span>`).join('')}</div><p>${alt}</p></div></a>`;
         }).join('')}</div>
-        <p class="note">Étkezés, helyi közlekedés, autó, szafari nélkül. A teljes nyaralás költségéhez lásd: <a href="#/keret">Mit kaptok a keretért?</a></p>
       </div>
 
       <div class="sec">
-        <div class="sec-h"><div><h2>A legjobb opciók</h2><p class="sub">A / B / C szállásszint, február. ✓ = konkrét útiterv dátummal, járattal és szállásnevekkel</p></div><a href="#/utitervek">→ Összes útiterv</a></div>
-        <div class="grid g3">${PICKS.map((p, i) => `
-          <a class="fcard" href="${p.href}">
-            <div class="ph" style="background-image:url('${IMG(p.img, 700)}')"></div>
-            <div class="bd"><div class="rank">${i + 1}.${p.concrete ? ' · ✓ konkrét útiterv' : ''}</div><h3>${p.name}</h3>
-            <div class="abc">${p.prices.map((v, k) => `<span><i>${CATS[k].short} · ${CATS[k].label}</i>${fmtT(v)}</span>`).join('')}</div><p>${p.why}</p></div>
-          </a>`).join('')}</div>
-      </div>
-
-      <div class="sec">
-        <div class="sec-h"><div><h2>Utazási tanácsadóként így rangsorolnám</h2><p class="sub">Költség, változatosság, kényelem hároméves gyerekkel, időjárás és közlekedés együtt – szubjektív értékelés</p></div></div>
-        <div class="card tbl-wrap"><table><thead><tr><th>Útvonal</th><th class="r">Középkat. célár</th><th>Változatosság</th><th>Utazási kényelem</th><th>Ár-érték</th></tr></thead><tbody>
-          ${ADVISOR.map(([n, it, p, v, k, e, d]) => `<tr><td>${it ? `<a href="#/utitervek/${it}">${n}</a>` : destLink(d, n)}</td><td class="r">${p}</td><td>${stars(v)}</td><td>${stars(k)}</td><td>${stars(e)}</td></tr>`).join('')}
-        </tbody></table><p class="note">* A szafari külön költség. A családi egészségügyi kockázatokat külön kell mérlegelni.</p></div>
+        <div class="sec-h"><div><h2>Mennyiből mi jön ki?</h2><p class="sub">Február, középkategória, repjegy + szállás – a frissített ár-adatbázisból</p></div><a href="#/arak">→ Interaktív adatbázis</a></div>
+        <div class="tiles" style="margin-top:0">${[[0, 1.6, 'legfeljebb 1,6 M Ft'], [1.6, 2.0, '1,6–2,0 M Ft'], [2.0, 2.5, '2,0–2,5 M Ft'], [2.5, 3.0, '2,5–3,0 M Ft'], [3.0, 9, '3 M Ft felett']].map(([lo, hi, lab]) => {
+          const rs = DB.filter(r => r.feb && r.feb[1] != null && !/Korábbi/.test(r.note || '') && r.feb[1] > lo && r.feb[1] <= hi).sort((a, b) => a.feb[1] - b.feb[1]);
+          return rs.length ? `<div class="tile"><div class="tile-l">${rs.length} útvonal</div><div class="tile-v" style="font-size:22px">${lab}</div><div class="tile-d">${rs.map(r => r.it ? `<a href="#/utitervek/${r.it}">${r.name}</a>` : `<a href="#/d/${r.id || r.dests[r.dests.length - 1]}">${r.name}</a>`).join(', ')}</div></div>` : '';
+        }).join('')}</div>
       </div>
 
       <div class="sec">
         <div class="sec-h"><div><h2>A legfontosabb felismerések</h2></div></div>
         <div class="grid g3">
-          ${KEY_INSIGHTS.map(t => `<div class="callout">${t}</div>`).join('')}
-          <div class="callout">A Bahamák + Curaçao helyett <a href="#/regio">Curaçao + Aruba</a>: a regionális jegyen 600 e Ft-tal olcsóbb (148 e vs. 764 e), és egy utazással töltött nappal kevesebb.</div>
-          <div class="callout">Hiába olcsóbb a Miami-jegy, mint a Sri Lanka-i – <a href="#/bontas">a szálláson akár 1 M Ft-tal többet költtök</a>. Miami 3–5 napra kiindulópont, nem úti cél.</div>
-          <div class="callout">New Yorkból <a href="#/kombo">kedden repülni tovább</a> a Karibra akár félmillióval olcsóbb, mint szombaton – a városi napok számát érdemes ehhez igazítani.</div>
+          <div class="callout"><b>Időzítés:</b> február a legolcsóbb szinte mindenhol (Curaçao −1,5 M, Costa Rica −1 M Ft középkategóriában). <a href="#/idozites">→</a></div>
+          <div class="callout"><b>Miami ≠ úti cél:</b> olcsó jegy, de drága szállás – 3–5 napos kiindulópontnak jó. <a href="#/bontas">→</a></div>
+          <div class="callout"><b>Regionális kapcsolat:</b> Curaçao + Aruba 148 e Ft, Bahamák + Curaçao 764 e Ft. Barbadosról Saint Lucia 162 e, Antigua 217 e. <a href="#/regio">→</a></div>
+          <div class="callout"><b>A sorrend számít:</b> London → Saint Lucia → Barbados 1,22 M Ft, fordítva 2,13 M Ft. <a href="#/utitervek/cb-a">→</a></div>
+          <div class="callout"><b>London:</b> a fő előny a közvetlen karibi járat, nem az ár; a kitérő 200–390 e Ft. December végén London–Cancún 927 e (Budapestről 1,67 M). <a href="#/london">→</a></div>
+          <div class="callout"><b>New Yorkból kedden</b> akár félmillióval olcsóbb továbbrepülni a Karibra, mint szombaton. <a href="#/kombo">→</a></div>
         </div>
       </div>
 
       <div class="sec grid g2">
         <div class="card">
-          <h3 style="font-family:var(--serif);font-weight:650">Időzítés</h3>
-          <ul class="ticks" style="margin-top:8px">
-            <li><b>Február</b> a legolcsóbb szinte mindenhol; középkategóriában Curaçao 1,5 M, Costa Rica 1 M, Zanzibár 0,9 M Ft-tal olcsóbb, mint december végén.</li>
-            <li><b>Január eleje</b> Sri Lankán, Zanzibáron, Curaçaón és Miamiban is kedvező.</li>
-            <li><b>Február vége</b>: Sri Lanka 802 e Ft-os repjeggyel (febr. 22. – márc. 8.).</li>
-          </ul>
-          <p class="note"><a href="#/idozites">→ Időzítés és repülés</a></p>
+          <h3 style="font-family:var(--serif);font-weight:650">Honnan induljatok?</h3>
+          <table style="margin-top:6px"><tbody>${ORIGIN_STRATEGY.map(r => `<tr><td>${r[0]}</td><td><b>${r[1]}</b></td></tr>`).join('')}</tbody></table>
+          <p class="note"><a href="#/london">→ London-kalkulátor</a></p>
         </div>
         <div class="card">
           <h3 style="font-family:var(--serif);font-weight:650">Repülés kisgyerekkel</h3>
           <ul class="ticks" style="margin-top:8px">
             <li>Legkényelmesebb: <b>Maldív</b> (közvetlen, 9 óra) és <b>New York</b> (közvetlen, 9–10 óra).</li>
-            <li>Ázsia felé stopoverrel (Abu-Dzabi, Doha), Amerika felé a nagyváros legyen a stopover.</li>
+            <li>Ázsia felé stopoverrel (Abu-Dzabi, Doha); Amerika felé a nagyváros legyen a stopover.</li>
+            <li>Londonból közvetlen: Barbados, Saint Lucia, Antigua, Cancún, Punta Cana, Nassau.</li>
             <li>Leghosszabb: Costa Rica (15–17 óra) és a Bahamák (15–18+ óra).</li>
           </ul>
-          <p class="note"><a href="#/idozites">→ Repülési komfort táblázat</a></p>
         </div>
       </div>
 
       <div class="sec grid g2">
-        <div class="warn">
-          <b>Amit nem ajánlunk</b>
-          <ul>
-            <li>Miami vagy New York önmagában, két hétre</li>
-            <li><a href="#/utitervek/am-e">Miami + Bahamák + Curaçao</a> – drága regionális repülés, sok energia</li>
-            <li>Nassau december végén – nagyon szűk szálláskínálat, 5 M Ft felett</li>
-            <li>Három különböző mexikói szálláshely két hét alatt</li>
-          </ul>
-        </div>
-        <div class="warn">
-          <b>Amire figyelni kell</b>
-          <ul>
-            <li>Kenya, Tanzánia, Zanzibár: malária – utazásorvosi konzultáció kell; a szafari külön költség</li>
-            <li>Fokváros: hideg óceán (15–20 °C), nem strandnyaralás</li>
-            <li>Maldív helyi szigetek: bikinis strand, hajómenetrend, orvosi ellátás</li>
-            <li>Több szakaszos jegyeknél: poggyász (pl. Frontier), csatlakozási idők</li>
-          </ul>
-          <p class="note" style="color:inherit"><a href="#/teendok">→ Teljes ellenőrzőlista</a></p>
-        </div>
+        <div class="warn"><b>Amit nem ajánlunk</b><ul>
+          <li>Miami vagy New York önmagában, két hétre</li>
+          <li><a href="#/utitervek/am-e">Miami + Bahamák + Curaçao</a> – drága regionális repülés</li>
+          <li>London + Miami + Mexikó – a kitérő nem éri meg (1,65 vs. 1,79 M Ft)</li>
+          <li>Barbados → Saint Lucia sorrend (910 e Ft-tal drágább)</li>
+          <li>Három sziget két hét alatt (Saint Lucia + Barbados + Antigua: inkább 17–20 napra)</li>
+        </ul></div>
+        <div class="warn"><b>Amire figyelni kell</b><ul>
+          <li>Kenya, Tanzánia, Zanzibár: malária – utazásorvos; szafari külön költség</li>
+          <li>Jamaica: közbiztonság, hurrikán utáni helyreállítás</li>
+          <li>London: brit ETA mindhárom főre, reptérváltás, poggyász</li>
+          <li>Fokváros: hideg óceán; Maldív helyi sziget: bikinis strand, hajómenetrend</li>
+        </ul><p class="note" style="color:inherit"><a href="#/teendok">→ Teljes ellenőrzőlista</a></p></div>
       </div>
 
-      <div class="sec">
-        <div class="sec-h"><div><h2>A legjobb lehetőségek keretenként</h2><p class="sub">Repjegy + szállás, febr. · teljes nyaralásra lásd a keretkalkulátort</p></div><a href="#/keret">→ Keretkalkulátor</a></div>
-        <div class="ladder">${BEST_BY_BUDGET.map(b => `<div class="lad" style="grid-template-columns:120px 1fr"><div class="k">${b[0]}</div><div>${b[1]}</div></div>`).join('')}</div>
+      <div class="sec card">
+        <h3 style="font-family:var(--serif);font-weight:650">Hogyan tovább?</h3>
+        <ol class="steps">
+          <li><b>Döntsétek el az irányt</b> a döntéssegéddel vagy a három kérdéssel (Indiai-óceán / Karib / Amerika várossal / Afrika).</li>
+          <li><b>Válasszatok 2–3 döntőst</b>, és nézzétek meg a <a href="#/utitervek">konkrét útitervüket</a> és a <a href="#/d/saintlucia">célpont-oldalakat</a> (képek, vlog).</li>
+          <li><b>Rögzítsétek az időpontot</b> – február 9–23. körül a legjobbak az árak; New Yorknál a kedd–szerdai továbbrepülés.</li>
+          <li><b>Előbb a repülőjegyet</b> foglaljátok (multi-city linkek), utána a szállásokat a pontos dátumokra (<a href="#/linkek">linkgyűjtemény</a>).</li>
+          <li><b>Pipáljátok végig</b> a <a href="#/teendok">teendőlistát</a>: poggyász, ETA/ESTA, utasbiztosítás, utazásorvos.</li>
+        </ol>
       </div>
 
       <div class="sec">
         <div class="sec-h"><div><h2>Az oldal részei</h2></div></div>
-        <div class="grid g3">${GUIDE.map(([id, t, d]) => `<a class="card guide" href="#/${id}"><b>${t} →</b><p class="sub" style="margin-top:4px">${d}</p></a>`).join('')}</div>
+        <div class="grid g3">${[
+          ['arak', 'Ár-adatbázis', `${DB.length} útvonal, 3 időszak, 3 szállásszint – szűrés régióra, típusra, keretre.`],
+          ['utitervek', 'Konkrét útitervek', `${ITINS.length} kidolgozott út dátummal, járattal, szállásnévvel, linkekkel.`],
+          ['karib', 'Karibi szigetek', 'Új rangsor, árlista, szigetpontok, kombinációk – Saint Lucia, Barbados, Antigua, Jamaica.'],
+          ['london', 'London mint kiindulópont', 'Kitérő-kalkulátor, londoni jegyek, indulási stratégia.'],
+          ['regio', 'Régiós kapcsolatok', 'Térkép a karibi továbbrepülésekről.'],
+          ['linkek', 'Repjegy- és szálláslinkek', 'Minden konkrét Booking-keresés egy helyen.'],
+          ['bontas', 'Repjegy vs. szállás', 'Miért nem elég az olcsó repjegy.'],
+          ['kombo', 'Kombinált utak', 'Két hét felosztása, Miami-döntés, New York → Karib.'],
+          ['idozites', 'Időzítés és repülés', 'Február vs. december, repülési komfort.'],
+          ['keret', 'Mit kaptok a keretért?', 'Keretkalkulátor a teljes nyaralásra.'],
+          ['elmeny', 'Élmény és időjárás', 'Pontok, rangsorok, februári éghajlat.'],
+          ['teendok', 'Teendők és korlátok', 'Kipipálható ellenőrzőlista.'],
+        ].map(([id, t, d]) => `<a class="card guide" href="#/${id}"><b>${t} →</b><p class="sub" style="margin-top:4px">${d}</p></a>`).join('')}</div>
       </div>
 
       <details class="sec card">
         <summary style="cursor:pointer;font-weight:600">Összehasonlítási feltételek és szálláskategóriák</summary>
         <div class="grid g2" style="margin-top:14px">
           <ul class="ticks">
-            <li>2 felnőtt és 1 hároméves gyerek</li>
-            <li>14 napos utazás, jellemzően 12–13 szálláson töltött éjszaka</li>
-            <li>Budapest vagy Bécs, az ár és az utazási komfort alapján</li>
+            <li>2 felnőtt és 1 hároméves gyerek, 14 nap, jellemzően 12–13 éjszaka</li>
+            <li>Budapest, Bécs vagy London, az ár és a komfort alapján</li>
             <li>Lehetőleg legfeljebb egy átszállás irányonként, 1,5–4 órás csatlakozással</li>
-            <li>Hosszabb útnál inkább egy kellemes stopover, mint egy 20 órás reptéri tortúra</li>
             <li>Kombinált utaknál lehetőleg két fő szálláshely</li>
+            <li>Repjegy + szállás árak: étkezés, transzfer, autó, szafari nélkül</li>
           </ul>
-          <div>${CATS.map((c, i) => `<div style="display:flex;gap:10px;margin:0 0 10px"><i class="sw sq" style="background:${TIER_COL[i]};width:14px;height:14px;flex:none;margin-top:4px"></i><div><b>${c.short} – ${c.label}</b><br><span class="sub">${c.desc}</span></div></div>`).join('')}
-          <p class="note">Mindhárom kategóriában economy repülőjeggyel és azonos utazási komforttal.</p></div>
+          <div>${CATS.map((c, i) => `<div style="display:flex;gap:10px;margin:0 0 10px"><i class="sw sq" style="background:${TIER_COL[i]};width:14px;height:14px;flex:none;margin-top:4px"></i><div><b>${c.short} – ${c.label}</b><br><span class="sub">${c.desc}</span></div></div>`).join('')}</div>
         </div>
       </details>
 
       <div class="sec">
-        <div class="sec-h"><div><h2>Úti célok</h2><p class="sub">Képek, rövid bemutató, vlog videó, árak, szállások és linkek minden helyszínhez</p></div></div>
-        <div class="grid g3">
-          ${DESTS.map(d => `
-            <a class="fcard" href="#/d/${d.id}">
-              <div class="ph" style="background-image:url('${IMG(d.hero, 600)}')"></div>
-              <div class="bd"><h3>${d.name}</h3><p>${d.tagline}</p></div>
-            </a>`).join('')}
-        </div>
+        <div class="sec-h"><div><h2>Úti célok</h2><p class="sub">Képek, rövid bemutató, vlog, árak, szállások és linkek</p></div></div>
+        <div class="grid g3">${DESTS.map(d => `<a class="fcard" href="#/d/${d.id}"><div class="ph" style="background-image:url('${IMG(d.hero, 600)}')"></div><div class="bd"><h3>${d.name}</h3><p>${d.tagline}</p></div></a>`).join('')}</div>
       </div>`;
+
+    const upd = () => { save(); $('#hout').innerHTML = helperHtml(); };
+    const bindSeg = (attr, key, num) => main.querySelectorAll(`[data-${attr}]`).forEach(b => b.onclick = () => {
+      h[key] = num ? +b.dataset[attr] : b.dataset[attr];
+      main.querySelectorAll(`[data-${attr}]`).forEach(x => x.classList.toggle('on', x === b));
+      upd();
+    });
+    bindSeg('hr', 'region'); bindSeg('hp', 'prio'); bindSeg('hpe', 'period'); bindSeg('hc', 'cat', true);
+    $('#hnm').onchange = e => { h.nomal = e.target.checked ? 1 : 0; upd(); };
+    const hb = $('#hb'); hb.oninput = () => { h.budget = +hb.value; hb.nextElementSibling.textContent = dec(h.budget, 1) + ' M Ft'; upd(); };
   }
 
   // ═════════ ÁR-ÖSSZEHASONLÍTÁS ═════════
@@ -325,7 +406,7 @@
       bindTips(main, i => {
         const r = rows[i];
         const line = p => r[p] ? `<div class="tr"><span>${PERIODS.find(x => x.id === p).label}</span><span>${r[p].map(M).join(' / ')}</span></div>` : `<div class="tr"><span>${PERIODS.find(x => x.id === p).label}</span><span>${r[p + 'Note'] || '–'}</span></div>`;
-        return `<b>${esc(r.name)}</b>${['dec', 'jan', 'feb'].map(line).join('')}<div class="tn">A / B / C, millió Ft${r.note ? ' · ' + r.note : ''}${r.it ? '<br>Kattints a konkrét útitervért →' : ''}</div>`;
+        return `<b>${esc(r.name)}</b>${['dec', 'jan', 'feb'].map(line).join('')}<div class="tn">A / B / C, millió Ft${r.origin ? '<br>Febr. indulás: ' + r.origin : ''}${r.note ? '<br>' + r.note : ''}${r.it ? '<br>Kattints a konkrét útitervért →' : ''}</div>`;
       });
     };
     render();
@@ -540,6 +621,146 @@
       </div>`;
   }
 
+  // ═════════ LONDON ═════════
+  function viewLondon() {
+    state.detour = state.detour || 250;
+    const render = () => {
+      const D = state.detour;
+      const rows = LON_VS_VIE.filter(r => r.vie != null).map(r => ({ ...r, lonTot: r.lon + D, diff: r.vie - (r.lon + D) })).sort((a, b) => b.diff - a.diff);
+      const max = Math.max(...rows.map(r => Math.max(r.vie, r.lonTot)));
+      const win = rows.filter(r => r.diff > 0).length;
+      main.innerHTML = `
+        <div class="kicker">London mint kiindulópont</div>
+        <h1>Megéri Londonon keresztül utazni?</h1>
+        <p class="lede">Londonból sok olyan karibi és amerikai célra van közvetlen járat, ahová Budapestről vagy Bécsből csak átszállással lehet eljutni. A kérdés: a londoni jegy annyival olcsóbb-e, hogy a kitérő is megérje?</p>
+
+        <div class="sec callout"><b>Röviden:</b> London legnagyobb előnye nem feltétlenül az ár, hanem a sokkal szélesebb közvetlen karibi járatkínálat. Februárban a 250 e Ft-os kitérővel együtt csak Curaçaónál és a Bahamáknál (átszállásos londoni jeggyel) jön ki megtakarítás; <b>december végén</b> viszont a közvetlen London–Cancún járat (927 e vs. 1,67 M Ft Budapestről) kifejezetten ígéretes. Miamira Budapestről van a legolcsóbb jegy (KLM, 661 e Ft).</div>
+
+        <div class="sec card">
+          <div class="sec-h"><div><h2>Kitérő-kalkulátor</h2><p class="sub">Bécsi jegy vs. londoni jegy + a londoni kitérő teljes költsége (Budapest–London, poggyász, szállás, transzfer, ETA), febr. 9–23., 3 fő</p></div></div>
+          <div class="controls" style="align-items:center">
+            <div class="ctl" style="flex:1;min-width:260px">Kitérő költsége <input type="range" id="det" min="150" max="400" step="10" value="${D}" style="flex:1"> <b style="color:var(--ink);font-size:15px;min-width:70px">${D} e Ft</b></div>
+            <div class="sub">A kutatás becslése: ${DETOUR_TOTAL}. <b style="color:var(--ink)">${win}</b> célnál olcsóbb Londonon át.</div>
+          </div>
+          <div class="legend" style="margin-bottom:8px"><span><i class="sw sq" style="background:var(--s1)"></i>Bécsből</span><span><i class="sw sq" style="background:var(--s2)"></i>Londonból + kitérő</span></div>
+          ${rows.map(r => `<div class="lv-row">
+            <div class="lv-lab">${destLink(r.dest, r.name)}</div>
+            <div class="lv-bars"><div class="lv-bar" style="width:${r.vie / max * 100}%;background:var(--s1)"></div><div class="lv-bar" style="width:${r.lonTot / max * 100}%;background:var(--s2)"></div></div>
+            <div class="lv-res ${r.diff > 0 ? 'win' : ''}"><b>${r.diff > 0 ? r.diff + ' e megtakarítás' : -r.diff + ' e többlet'}</b><span>${r.vie} e vs. ${r.lonTot} e</span></div></div>`).join('')}
+          <p class="note">A londoni ár a legolcsóbb talált februári jegy (Bahamák, Maldív: átszállásos). Bécsi összehasonlító árak a korábbi keresésekből, néhol eltérő februári dátumra.</p>
+        </div>
+
+        <div class="sec">
+          <div class="sec-h"><div><h2>Londoni repülőjegyek – február 9–23.</h2><p class="sub">Retúr, economy, 2 felnőtt + 1 hároméves</p></div></div>
+          <div class="card tbl-wrap"><table><thead><tr><th>Úti cél</th><th>Londonból</th><th>Bécsből</th><th class="r">London előnye (kitérő nélkül)</th></tr></thead><tbody>
+            ${LON_VS_VIE.map(r => `<tr><td>${destLink(r.dest, r.name)}</td><td><a href="${r.url}" target="_blank" rel="noopener">${r.lonTxt}</a></td><td>${r.vieTxt}${r.bud ? `<br><span class="sub">Budapest: ${r.bud} e Ft</span>` : ''}</td><td class="r">${r.vie == null ? (r.note || '–') : r.vie - r.lon > 0 ? `<b>${r.vie - r.lon} e Ft</b>` : 'nincs'}${r.note && r.vie != null ? `<br><span class="sub">${r.note}</span>` : ''}</td></tr>`).join('')}
+          </tbody></table></div>
+        </div>
+
+        <div class="sec">
+          <div class="sec-h"><div><h2>Londonból időszakonként</h2><p class="sub">Retúr, 3 fő, ezer Ft – a linkek az adott dátumra mutatnak</p></div></div>
+          <div class="card tbl-wrap"><table><thead><tr><th>Úti cél</th><th>Dec. 29. – jan. 12.</th><th>Jan. 5–19.</th><th>Febr. 9–23.</th></tr></thead><tbody>
+            ${LON_PERIODS.map(r => `<tr><td>${destLink(r.dest, r.name)}</td>${['dec', 'jan', 'feb'].map(p => `<td>${r[p] ? `<a href="${r.urls[p]}" target="_blank" rel="noopener">${r[p]}</a>` : '–'}</td>`).join('')}</tr>`).join('')}
+          </tbody></table><p class="note">* átszállásos. A többi szigetes jegyet a kereső közvetlenként jelölte.</p></div>
+        </div>
+
+        <div class="sec grid g2">
+          <div class="card">
+            <h3 style="font-family:var(--serif);font-weight:650">Mennyibe kerül eljutni Londonba?</h3>
+            <table style="margin-top:8px"><tbody>${DETOUR.map(d => `<tr><td>${d[2] ? `<a href="${d[2]}" target="_blank" rel="noopener">${d[0]}</a>` : d[0]}</td><td class="r">${d[1]}</td></tr>`).join('')}
+            <tr><td><b>Teljes többletköltség</b></td><td class="r"><b>${DETOUR_TOTAL}</b></td></tr></tbody></table>
+            <p class="note">Magyar útlevéllel brit ETA kellhet, a gyereknek is, ha átlépitek a határellenőrzést.</p>
+          </div>
+          <div class="card">
+            <h3 style="font-family:var(--serif);font-weight:650">Budapestről egy jegyen (febr. 9–23.)</h3>
+            <ul class="clean fl-list" style="margin-top:6px">${BUD_OFFERS.map(o => `<li><span><a href="${o.url}" target="_blank" rel="noopener">${o.name}</a> · ${o.airline}${o.note ? `<br><span class="sub">${o.note}</span>` : ''}</span><span class="p">${Ft(o.price)}</span></li>`).join('')}</ul>
+            <p class="note">Mindhárom összesen két átszállással oda-vissza. Gyakran ez jobb, mint a külön londoni jegy.</p>
+          </div>
+        </div>
+
+        <div class="sec">
+          <div class="sec-h"><div><h2>London mint plusz állomás</h2></div></div>
+          <div class="grid g3">${LON_COMBOS.map(c => `<div class="card"><span class="pill ${VERDICT[c.verdict][0]}">${VERDICT[c.verdict][1]}</span><h3 style="font-family:var(--serif);font-weight:650;margin-top:6px">${c.name}</h3><p class="sub" style="margin-top:6px">${c.text}</p><a class="btn" href="${c.url}" target="_blank" rel="noopener">${c.price} – keresés →</a></div>`).join('')}</div>
+        </div>
+
+        <div class="sec grid g2">
+          <div>
+            <div class="sec-h"><div><h2>Teljes ár a legjobb indulási ponttal</h2><p class="sub">Febr., repjegy + szállás, M Ft; Londonnál 250 e kitérővel</p></div></div>
+            <div class="card tbl-wrap"><table><thead><tr><th>Úti cél</th>${CATS.map(c => `<th class="r">${c.short}</th>`).join('')}<th>Indulás</th></tr></thead><tbody>
+              ${LON_TOTALS.map(r => `<tr><td>${destLink(r[1], r[0])}</td>${r[2].map(v => `<td class="r">${dec(v, 2)}</td>`).join('')}<td>${r[3]}</td></tr>`).join('')}
+            </tbody></table><p class="note">* A dominikai szállásárak a rövidebb Bayahibe-mintákból extrapolálva.</p></div>
+          </div>
+          <div>
+            <div class="sec-h"><div><h2>Honnan induljatok?</h2><p class="sub">Keresési stratégia régiónként</p></div></div>
+            <div class="card tbl-wrap"><table><thead><tr><th>Régió</th><th>Elsődleges</th><th>Alternatíva</th></tr></thead><tbody>
+              ${ORIGIN_STRATEGY.map(r => `<tr><td>${r[0]}</td><td><b>${r[1]}</b></td><td>${r[2]}</td></tr>`).join('')}
+            </tbody></table></div>
+          </div>
+        </div>`;
+      const sl = $('#det'); sl.oninput = () => { state.detour = +sl.value; save(); render(); $('#det').focus(); };
+    };
+    render();
+  }
+
+  // ═════════ KARIBI SZIGETEK ═════════
+  function viewCarib() {
+    state.cbCat = state.cbCat ?? 1;
+    const render = () => {
+      const c = state.cbCat;
+      const rows = CARIB_LIST.map(n => DB.find(r => r.name === n)).filter(Boolean).map(r => ({ r, v: r.feb && r.feb[c] != null ? r.feb[c] : null }))
+        .sort((a, b) => (a.v ?? 99) - (b.v ?? 99));
+      const max = Math.max(...rows.map(x => x.v || 0));
+      const sc = n => `<span class="dots">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= n ? 'f' : ''}"></i>`).join('')}</span>`;
+      main.innerHTML = `
+        <div class="kicker">Karibi szigetek</div>
+        <h1>Melyik karibi sziget – és melyikkel kötnétek össze?</h1>
+        <p class="lede">A korábbi célok (Curaçao, Aruba, Bahamák, Dominika, Mexikó) mellé négy új sziget került: Saint Lucia, Barbados, Antigua és Jamaica. Közülük Saint Lucia és Barbados különösen ígéretes – akár jobb és olcsóbb nyaralás, mint egy Miami + Bahamák út.</p>
+
+        <div class="sec">
+          <div class="sec-h"><div><h2>Az új karibi rangsor</h2></div></div>
+          <div class="grid g3">${CARIB_RANK.map((x, i) => `<a class="fcard" href="${x.href}"><div class="ph" style="background-image:url('${IMG(x.img, 700)}')"></div><div class="bd"><div class="rank">${i + 1}. · ${x.tag}</div><h3>${x.name}</h3><p>${x.why}</p></div></a>`).join('')}</div>
+        </div>
+
+        <div class="sec card">
+          <div class="sec-h"><div><h2>Kibővített karibi árlista</h2><p class="sub">Februári indulás, Magyarországról vagy Bécsből szervezve, a londoni kitérővel együtt ahol indokolt. Repjegy + szállás, 3 fő.</p></div>
+          <div class="ctl">${seg('cbc', CATS.map(k => [k.id, k.label]), c)}</div></div>
+          ${rows.map(({ r, v }) => `<div class="hb-row" style="grid-template-columns:220px 1fr"><div style="font-size:14px">${r.it ? `<a href="#/utitervek/${r.it}">${r.name}</a>` : `<a href="#/d/${r.id || r.dests[r.dests.length - 1]}">${r.name}</a>`}${r.isl || r.name.includes('Saint Lucia') || r.name.includes('Barbados') ? ' <span class="pill ok" style="font-size:10px">új</span>' : ''}</div>
+            <div>${v != null ? `<div class="hb-bar" style="width:${v / max * 80}%;background:${TIER_COL[c]}"><span class="hb-val">${dec(v, 2)} M Ft</span></div>` : `<span class="sub">nincs ${CATS[c].label.toLowerCase()} becslés (B: ${M(r.feb[1])})</span>`}</div></div>`).join('')}
+          <p class="note">Az új szigeteknél az A és C érték becsült. A kombinált utak szállásösszegei a 14 éjszakás mintákból arányosítva.</p>
+        </div>
+
+        <div class="sec">
+          <div class="sec-h"><div><h2>Melyik sziget milyen élményt ad?</h2><p class="sub">1–5 pont, szubjektív értékelés a családi szempontokra (nem hivatalos biztonsági minősítés)</p></div></div>
+          <div class="card tbl-wrap"><table><thead><tr><th>Úti cél</th><th>Strand</th><th>Snorkel</th><th>Természet</th><th>Család</th><th>Ár-érték</th></tr></thead><tbody>
+            ${CARIB_SCORES.map(([n, id, ...s]) => `<tr><td>${destLink(id, n)}</td>${s.map(v => `<td>${sc(v)}</td>`).join('')}</tr>`).join('')}
+          </tbody></table></div>
+        </div>
+
+        <div class="sec grid g2">
+          <div>
+            <div class="sec-h"><div><h2>Kombinációk</h2></div></div>
+            <div class="card tbl-wrap"><table><tbody>${CARIB_COMBOS.map(([n, k, t, h]) => `<tr><td>${h ? `<a href="${h}">${n}</a>` : n}</td><td><span class="pill ${k}">${t}</span></td></tr>`).join('')}</tbody></table>
+            <p class="note">Regionális jegyek (febr. 16., 3 fő, egy irány): Barbados → Saint Lucia 162 e Ft (40 perc), Barbados → Antigua 217 e Ft (65 perc).</p></div>
+          </div>
+          <div>
+            <div class="sec-h"><div><h2>Honnan induljatok? (február)</h2><p class="sub">Retúr, 3 fő</p></div></div>
+            <div class="card tbl-wrap"><table><thead><tr><th>Sziget</th><th class="r">Budapest</th><th class="r">Bécs</th><th class="r">London</th></tr></thead><tbody>
+              ${ISLAND_ORIGINS.map(r => `<tr><td>${destLink(r[1], r[0])}</td><td class="r">${r[2]}</td><td class="r">${r[3]}</td><td class="r">${r[4]}</td></tr>`).join('')}
+            </tbody></table><p class="note">* több átszállás. A 200–390 e Ft-os londoni kitérővel Barbadosra, Saint Luciára és Antiguára inkább Bécsből érdemes indulni, ha megfelelő a csatlakozás.</p></div>
+          </div>
+        </div>
+
+        <div class="sec">
+          <div class="sec-h"><div><h2>Téli időjárás</h2></div></div>
+          <div class="card tbl-wrap"><table><thead><tr><th>Úti cél</th><th class="r">Nappal</th><th class="r">Tengervíz</th><th>Jelleg</th></tr></thead><tbody>
+            ${[['Barbados', '28–30 °C', '26–28 °C', 'Meleg, viszonylag száraz'], ['Saint Lucia', '28–30 °C', '27 °C', 'Meleg, időnként záporos'], ['Antigua', '27–29 °C', '26–27 °C', 'Viszonylag száraz'], ['Jamaica', '28–30 °C', '27 °C', 'Meleg, többnyire napos'], ['Curaçao', '29–31 °C', '26–27 °C', 'Meleg, szárazabb'], ['Bahamák', '24–27 °C', '23–25 °C', 'Változékonyabb'], ['Miami', '23–26 °C', '22–24 °C', 'Hidegfrontok is lehetnek']].map(w => `<tr><td>${w[0]}</td><td class="r">${w[1]}</td><td class="r">${w[2]}</td><td>${w[3]}</td></tr>`).join('')}
+          </tbody></table></div>
+        </div>`;
+      main.querySelectorAll('[data-cbc]').forEach(b => b.onclick = () => { state.cbCat = +b.dataset.cbc; save(); render(); });
+    };
+    render();
+  }
+
   // ═════════ REPJEGY VS SZÁLLÁS ═════════
   function viewSplit() {
     const stayBy = Object.fromEntries(STAY_BANDS.map(s => [s.name, s]));
@@ -745,6 +966,13 @@
       <p class="lede">A Maldív-szigeteken, Curaçaón és Cozumelen a legjobb az esély a víz alatti élményre. Egy hároméves gyereknél viszont a nyugodt, sekély strand legalább annyira fontos, mint a korallzátony.</p>
 
       <div class="sec">
+        <div class="sec-h"><div><h2>Utazási tanácsadói rangsor</h2><p class="sub">Költség, változatosság, kényelem hároméves gyerekkel, időjárás és közlekedés együtt</p></div></div>
+        <div class="card tbl-wrap"><table><thead><tr><th>Útvonal</th><th class="r">Középkat. célár</th><th>Változatosság</th><th>Utazási kényelem</th><th>Ár-érték</th></tr></thead><tbody>
+          ${ADVISOR.map(([n, it, p, v, k, e, d]) => `<tr><td>${it ? `<a href="#/utitervek/${it}">${n}</a>` : destLink(d, n)}</td><td class="r">${p}</td><td>${dots(v)}</td><td>${dots(k)}</td><td>${dots(e)}</td></tr>`).join('')}
+        </tbody></table><p class="note">* A szafari külön költség. Karibi szigetek részletes pontozása: <a href="#/karib">Karibi szigetek →</a></p></div>
+      </div>
+
+      <div class="sec">
         <div class="sec-h"><div><h2>Élménypontok</h2><p class="sub">A kutató saját értékelése a ti szempontjaitokra, ötfokú skálán</p></div></div>
         <div class="card tbl-wrap"><table><thead><tr><th>Úti cél</th><th>Strand</th><th>Snorkel</th><th>Természet</th><th>Család</th></tr></thead><tbody>
           ${SCORES.map(([n, id, ...s]) => `<tr><td>${destLink(id, n)}</td>${s.map(v => `<td>${dots(v)} <span class="sub" style="display:inline">${v}</span></td>`).join('')}</tr>`).join('')}
@@ -871,6 +1099,11 @@
         ${d.nyStays ? `<div class="card tbl-wrap" style="margin-top:12px"><p style="font-weight:600;margin-bottom:6px">New York, 14 éjszaka, 8/10 felett</p><table><thead><tr><th>Időszak</th><th class="r">Kedvező</th><th class="r">Közép</th><th class="r">Felső közép</th><th class="r">Medián</th></tr></thead><tbody>${d.nyStays.map(r => `<tr><td>${r[0]}</td>${r.slice(1).map(v => `<td class="r">${v}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : ''}
         ${d.stayTable ? `<div class="card tbl-wrap" style="margin-top:12px"><table><thead><tr><th>Helyszín</th><th class="r">Kedvező</th><th class="r">Középkategória</th></tr></thead><tbody>${d.stayTable.map(r => `<tr><td>${r[0]}</td><td class="r">${r[1]}</td><td class="r">${r[2]}</td></tr>`).join('')}</tbody></table></div>` : ''}
       </div>` : ''}
+
+      ${d.periodStays ? `<div class="sec"><div class="sec-h"><div><h2>Szállások más időszakokra</h2><p class="sub">14 éjszakás minták, kedvező / közép / felső közép – a link a Booking.com-keresést nyitja meg</p></div></div>
+        <div class="card tbl-wrap"><table><thead><tr><th>Időszak</th>${CATS.map(k => `<th>${k.label}</th>`).join('')}</tr></thead><tbody>
+        ${[['dec', 'December vége', '2026-12-29', '2027-01-12'], ['jan', 'Január eleje', '2027-01-05', '2027-01-19']].map(([k, lab, ci, co]) => `<tr><td>${lab}</td>${d.periodStays[k].map(([n, p]) => `<td><a href="${BKS(n, d.periodStays.place, ci, co)}" target="_blank" rel="noopener">${n}</a><div class="num" style="font-weight:600">${p} Ft</div></td>`).join('')}</tr>`).join('')}
+        </tbody></table></div></div>` : ''}
 
       ${d.costs ? `<div class="sec"><div class="sec-h"><div><h2>Költségbecslés</h2></div></div><div class="card"><table><tbody>${d.costs.map(c => `<tr><td>${c[0]}</td><td class="r">${c[1]}</td></tr>`).join('')}</tbody></table></div></div>` : ''}
       ${d.id === 'srilanka' ? slMaldivBudget() : ''}
