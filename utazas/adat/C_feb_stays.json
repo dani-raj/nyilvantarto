@@ -1,62 +1,1568 @@
 {
-  "_info": "C rész, 4. kör: szállások, Booking.com, 2027-02-09 → 02-16 (7 éj), 2 felnőtt + 1 gyerek (3 év), 8+ értékelés, keresve: 2026-11-28. med/lo/hi = éjszakai ár a teljes családra (HUF). examples: [név, értékelés, éjszakai ár, Booking-slug]. warn = megbízhatósági figyelmeztetés.",
-  "locations": {
-    "nyc": { "name": "Manhattan", "ss": "Manhattan, New York",
-      "A": { "n": 16, "med": 79498, "lo": 62476, "hi": 91116, "ex": [["Motto By Hilton Times Square", 8.3, 62476, "us/motto-by-hilton-new-york-city-times-square"], ["Homewood Suites Midtown Times Square South", 8.6, 79736, "us/homewood-suites-midtown-manhattan-times-square-south"], ["Eurostars Wall Street", 8.0, 91116, "us/exchange-manhattan"]] },
-      "B": { "n": 28, "med": 106856, "lo": 92063, "hi": 156587, "ex": [["Hampton Inn Times Square Central", 8.6, 92063, "us/hampton-inn-times-square-central"], ["The Beekman Tower", 8.2, 107285, "us/the-beekman-tower-new-york"], ["Club Quarters Times Square", 8.5, 156587, "us/club-quarters-midtown-nyc"]] },
-      "C": { "n": 6, "med": 105820, "lo": 90692, "hi": 130237, "ex": [["Hotel Boutique at Grand Central", 8.7, 90692, "us/boutique-at-grand-central"], ["The Benjamin Royal Sonesta", 8.3, 106493, "us/the-benjamin-royal-sonesta-new-york"], ["Margaritaville Resort Times Square", 8.4, 130237, "us/margaritaville-resort-times-square"]], "warn": "A C medián kicsit alacsonyabb a B-nél (kis minta)." } },
-    "mia": { "name": "Miami (belváros / Brickell)", "ss": "Downtown Miami",
-      "A": { "n": 16, "med": 126824, "lo": 96521, "hi": 144732, "ex": [["The Crosby Miami Worldcenter (apartman)", 8.7, 96521, "us/the-crosby-2br-luxury-city-views-balcony"], ["Devereaux Miami Luxury Studios", 8.1, 130174, "us/tr-miami-luxury-condo"], ["Miami Bay Million-Dollar View Condo", 9.0, 144732, "us/miami-bay-million-dollar-view-private-condo"]] },
-      "B": { "n": 10, "med": 175830, "lo": 148657, "hi": 221559, "ex": [["AC Hotel Miami Brickell", 8.0, 148657, "us/ac-by-marriott-miami-downtown"], ["Hampton Inn & Suites Miami Brickell", 8.9, 179645, "us/miami-50-southwest12th"], ["Fortune House Hotel", 9.0, 221559, "us/fortune-house"]] },
-      "C": { "n": 5, "med": 230288, "lo": 198767, "hi": 300262, "ex": [["Downtown by Miami Vacation Rentals", 8.6, 198767, "us/downtown-by-miami-vacation-rentals"], ["EAST Miami", 8.5, 230288, "us/east-miami"], ["InterContinental Miami", 8.9, 300262, "us/inter-continental-miami"]] } },
-    "miab": { "name": "Miami Beach", "ss": "Miami Beach",
-      "A": { "n": 9, "med": 132072, "lo": 92900, "hi": 146812, "ex": [["Bellio in Sobe", 8.3, 92900, "us/bellio-in-sobe-miami-beach"], ["Franklin Suites South Beach", 8.7, 132072, "us/stylish-boutique-room-in-south-beach"], ["Dolce by Wyndham Miami Beach", 8.7, 146812, "us/dolce-by-wyndham-miami-beach"]] },
-      "B": { "n": 8, "med": 184678, "lo": 151386, "hi": 214593, "ex": [["Residence Inn Sunny Isles Beach", 8.5, 151386, "us/residence-inn-miami-sunny-isles-beach"], ["Bentley Hotel South Beach", 8.6, 205449, "us/the-bentley"], ["Casa Ocean", 8.3, 214593, "us/ocean-miami-beach1"]] },
-      "C": { "n": 27, "med": 171638, "lo": 69024, "hi": 389500, "ex": [["Sherbrooke All Suites Hotel", 8.6, 69024, "us/sherbrooke-all-suites"], ["Trump International Beach Resort", 8.2, 171638, "us/trump-international-beach-resort"], ["The Shelborne by Proper", 8.8, 389500, "us/shelborne-beach-resort-south-beach"]], "warn": "Vegyes minta (olcsó és luxus) – a C medián a B alatt van." } },
-    "pdc": { "name": "Playa del Carmen", "ss": "Playa del Carmen",
-      "A": { "n": 14, "med": 26467, "lo": 19042, "hi": 31544, "ex": [["Departamentos K&B", 9.4, 19042, "mx/departamentos-k-b"], ["Suites Corazon", 8.6, 26579, "mx/suites-corazon"], ["Corasol (terasz, medence)", 9.2, 31544, "mx/relaxed-stay-with-terrace-amp-full-amenities"]] },
-      "B": { "n": 10, "med": 44614, "lo": 37465, "hi": 85429, "ex": [["Fiesta Inn Playa del Carmen", 8.5, 37465, "mx/fiesta-inn-playa-del-carmen"], ["Holiday Inn Express & Suites", 8.7, 45667, "mx/holiday-inn-express-suites-playa-del-carmen"], ["MARQUEE Playa Hotel", 8.1, 85429, "mx/kayak-luna-playa-del-carmen"]] },
-      "C": { "n": 18, "med": 66764, "lo": 19491, "hi": 156270, "ex": [["Posada Mariposa Boutique (5th Ave)", 8.5, 19491, "mx/posada-mariposa"], ["Playa Palms Beach Hotel", 8.3, 69258, "mx/playa-palms-beachfront"], ["Ocean Riviera Paradise All Inclusive", 8.6, 156270, "mx/ocean-riviera-paradise-eden-by-the-beach"]], "warn": "All-inclusive és önellátó árak vegyesen." } },
-    "laf": { "name": "La Fortuna (Costa Rica)", "ss": "La Fortuna, Costa Rica",
-      "A": { "n": 11, "med": 27800, "lo": 14106, "hi": 33046, "ex": [["Cabinas Arenal Home", 9.2, 14106, "cr/arenal-home-tanque"], ["Departamento Ángeles del Arenal", 9.1, 27800, "cr/departamento-angeles-del-arenal-1"], ["Villas las Palmas", 9.2, 33046, "cr/volcano-view-villas"]] },
-      "B": { "n": 3, "med": 69303, "lo": 35516, "hi": 261628, "ex": [["Essence Arenal Hotel, Spa & Bio Farm", 8.4, 35516, "cr/essence-arenal"], ["Cabañas SyC", 8.6, 69303, "cr/cabanas-syc"], ["Paradise Hot Springs", 8.9, 261628, "cr/paradise-hot-springs"]], "warn": "Kis minta, nagy szórás." },
-      "C": { "n": 6, "med": 361497, "lo": 33314, "hi": 699929, "ex": [["Hotel Iris Arenal", 8.1, 33314, "cr/iris-arenal-la-fortuna"], ["Arenal Springs Resort & Spa", 9.3, 422124, "cr/arenal-springs-resort-amp-spa"], ["Nayara Gardens", 9.8, 699929, "cr/arenal-nayara-gardens"]], "warn": "Luxusresortok dominálnak – a C medián nem megbízható.", "unreliable": true } },
-    "man": { "name": "Manuel Antonio (Costa Rica)", "ss": "Manuel Antonio, Costa Rica",
-      "A": { "n": 5, "med": 22789, "lo": 13523, "hi": 41700, "ex": [["Rose House Manuel Antonio", 8.1, 13523, "cr/second-floor-rose-house"], ["Pura Natura Lodge", 8.6, 22789, "cr/hostel-vista-serena"], ["Hotel Tres Banderas", 8.0, 41700, "cr/tres-banderas"]] },
-      "B": { "n": 3, "med": 93593, "lo": 75638, "hi": 177750, "ex": [["El Faro Containers Beach Hotel", 8.5, 75638, "cr/el-faro-beach"], ["Alma Vida Hotel", 8.5, 93593, "cr/alma-vida-quepos"], ["Mango Moon Villa", 8.9, 177750, "cr/mango-moon"]], "warn": "Kis minta." },
-      "C": { "n": 2, "med": 516179, "lo": 78978, "hi": 953380, "ex": [["Kika Zaru (park túra, reggeli)", 9.1, 78978, "cr/kika-zaru-free-park-tour-massage-and-breakfast"], ["Arenas Del Mar Beachfront Resort", 9.0, 953380, "cr/arenas-del-mar-beachfront-amp-rainforest-resort"]], "warn": "Csak 2 találat, egy luxus kiugró érték – nem megbízható.", "unreliable": true } },
-    "cur": { "name": "Curaçao", "ss": "Curaçao",
-      "A": { "n": 12, "med": 40831, "lo": 19757, "hi": 62777, "ex": [["Terrakota Apartments", 9.0, 19757, "cw/terrakota-apartments"], ["Quints Travelers Inn", 8.7, 41382, "cw/quints-travelodge"], ["4BlessingsCuracao1 (medence)", 8.0, 62777, "cw/top-location-swimming-pool-playground-nearby-beaches-4blessings"]] },
-      "B": { "n": 8, "med": 111320, "lo": 69246, "hi": 220705, "ex": [["Bed & Bike Curacao – Jan Thiel", 8.2, 69246, "cw/bed-amp-bike-curacao-jan-thiel"], ["Courtyard by Marriott Curacao", 8.7, 115440, "cw/courtyard-by-marriott-curacao"], ["Pietermaai Oasis", 9.1, 220705, "cw/pietermaai-oasis-willemstad"]] },
-      "C": { "n": 16, "med": 173787, "lo": 37801, "hi": 567049, "ex": [["Adonai Hotel Boutique", 8.5, 37801, "cw/adonai-guest-house"], ["Blue Bay Curaçao Golf & Beach Resort", 8.5, 179591, "cw/blue-bay-curacao"], ["The Kontiki", 8.2, 567049, "cw/kontiki-beach-resort"]], "warn": "Luxus felső szélsőérték – óvatosan." } },
-    "aua": { "name": "Aruba (Eagle / Palm Beach)", "ss": "Palm Beach, Aruba",
-      "A": { "n": 8, "med": 197263, "lo": 131997, "hi": 279319, "ex": [["Beach Walk Residences", 9.3, 131997, "aw/beach-walk-residences"], ["Aracari Residences by Bocobay", 9.4, 210735, "aw/aracari-residences-aruba"], ["AtMonchi Stylish Condo", 10, 279319, "aw/atmonchi-stylish-condo"]], "warn": "A kiemelt strandövezet nagyon drága; Oranjestad / Noord olcsóbb lehet." },
-      "B": { "n": 6, "med": 197263, "lo": 131997, "hi": 369696, "ex": [["Beach Walk Residences", 9.3, 131997, "aw/beach-walk-residences"], ["Aracari Residences by Bocobay", 9.4, 210735, "aw/aracari-residences-aruba"], ["Bubali Bliss Studios & Villas", 9.2, 369696, "aw/bubali-bliss-studios"]], "warn": "Aparthotelek; részben átfed az A-val." },
-      "C": { "n": 18, "med": 418799, "lo": 146329, "hi": 1083894, "ex": [["Aruba Beach Villas", 8.1, 146329, "aw/aruba-beach-villas"], ["O Condominium Beachfront Residences", 9.5, 423308, "aw/o-condominium-noord1"], ["Aruba Marriott Resort", 8.7, 1083894, "aw/aruba-marriott-resort-stellaris-casino"]], "warn": "Luxusszállodák is – a C medián nem megbízható.", "unreliable": true } },
-    "bay": { "name": "Bayahibe (Dominika)", "ss": "Bayahibe",
-      "A": { "n": 6, "med": 43083, "lo": 25672, "hi": 53770, "ex": [["Xarraca apartman", 9.0, 25672, "do/xarraca-apartamento-reformado-a-estrenar"], ["Esprit Caribbean Bayahibe", 8.8, 43083, "do/paraiso-bayahibe-g-209"], ["Casual Green Village Bayahibe", 8.7, 53770, "do/soficu-green-village"]] },
-      "B": { "n": 5, "med": 53770, "lo": 43083, "hi": 79344, "ex": [["Paraíso Bayahibe", 8.4, 43083, "do/paraiso-bayahibe-los-melones"], ["Casual Green Village Bayahibe", 8.7, 53770, "do/soficu-green-village"], ["All Seasons Hotel", 8.3, 79344, "do/all-seasons-spa"]] },
-      "C": { "n": 10, "med": 158949, "lo": 31372, "hi": 354231, "ex": [["Vista Bayahibe Paradise", 8.6, 31372, "do/bayahibe-paradise"], ["Sunscape Dominicus – All Inclusive", 8.1, 247831, "do/sunscape-dominicus-la-romana"], ["Iberostar Hacienda Dominicus – All Inclusive", 8.4, 354231, "do/iberostar-hacienda-dominicus"]], "warn": "Apartmanok és all-inclusive resortok vegyesen." } },
-    "bgi": { "name": "Barbados", "ss": "Christ Church, Barbados",
-      "A": { "n": 7, "med": 38159, "lo": 26031, "hi": 44624, "ex": [["Jem Gems", 8.9, 26031, "bb/jen-gems"], ["Hopeville Apartments", 9.1, 38159, "bb/hopeville-guest-house"], ["Edtricica Apartment", 9.4, 44624, "bb/edtricica-apartment-bridgetown"]] },
-      "B": { "n": 3, "med": 161385, "lo": 155668, "hi": 228747, "ex": [["South Point Hotel", 8.5, 155668, "bb/south-point-bridgetown"], ["The Palms Resort", 8.6, 161385, "bb/saint-james-palm-avenue-sunset-crest"], ["Hotel Manyana by Surfers Bay", 8.2, 228747, "bb/surfers-bay"]], "warn": "Csak 3 szálloda." },
-      "C": { "n": 3, "med": 68365, "lo": 68029, "hi": 70184, "ex": [["Green Garden Apartment", 9.3, 68029, "bb/green-garden-apartment"], ["Yellow Bird Apartment", 9.4, 68365, "bb/yellow-bird-apartment"], ["Two Palms Apartment", 10, 70184, "bb/two-palms-apartment-in-sweet-jewel-apartments"]], "warn": "Valójában jól értékelt apartmanok, nem felső közép hotelek – nem megbízható.", "unreliable": true } },
-    "slu": { "name": "Saint Lucia (Rodney Bay)", "ss": "Rodney Bay, Saint Lucia",
-      "A": { "n": 3, "med": 37975, "lo": 31938, "hi": 43469, "ex": [["Apartment Joanna", 8.5, 31938, "lc/apartment-joanna"], ["Hilltop Villa Chez Coco", 9.6, 37975, "lc/hilltop-villa-chez-coco"], ["Chalet Belizomi Tropical Villas #2", 8.4, 43469, "lc/cozy-1-bed-1bath-villa"]] },
-      "B": null,
-      "C": { "n": 5, "med": 111100, "lo": 79880, "hi": 1049770, "ex": [["Beachfront Cottage (Gros Islet)", 9.1, 79880, "lc/beachfront-cottage-gros-islet"], ["Harbor Club, Curio by Hilton", 8.3, 111100, "lc/the-harbor-club"], ["Windjammer Landing Resort", 8.5, 1049770, "lc/windjammer-landing-villa-beach-resort"]], "warn": "Kevés találat, egy luxus kiugró érték." },
-      "_noteB": "Nem volt minden feltételnek megfelelő 3–4 csillagos szálloda." },
-    "sls": { "name": "Sri Lanka – déli part", "ss": "Unawatuna, Sri Lanka",
-      "A": { "n": 27, "med": 17579, "lo": 6085, "hi": 26638, "ex": [["Hispaniola Inn, Mirissa", 9.1, 6085, "lk/hispaniola-inn-mirissa"], ["Lavendra Villa Mirissa", 8.3, 17579, "lk/lavenra-villa-mirissa"], ["Village Star Rest, Mirissa", 9.0, 26638, "lk/village-star-rest-bandaramulla-mirissa"]] },
-      "B": { "n": 13, "med": 44232, "lo": 32869, "hi": 77111, "ex": [["The Horizon Hill Top Villa", 8.9, 32869, "lk/the-horizon-hill-top-villa"], ["Grids by Epic Collection", 9.0, 44232, "lk/grids-by-epic-collection"], ["Green Escape Unawatuna", 9.1, 77111, "lk/green-escape-unawatuna"]] },
-      "C": { "n": 13, "med": 53549, "lo": 28011, "hi": 111887, "ex": [["Blue Sky Beach Resort", 8.6, 28011, "lk/blue-sky-beach-resort"], ["MIRISSA Reef Serenity", 9.1, 53549, "lk/mirissa-dive-resort"], ["Sea World Boutique Hotel", 8.5, 111887, "lk/seaworld-resort"]] } },
-    "sli": { "name": "Sri Lanka – belső terület", "ss": "Kandy, Sri Lanka",
-      "A": { "n": 31, "med": 11379, "lo": 4397, "hi": 15280, "ex": [["Haven Upon Hills, Kandy", 9.3, 4397, "lk/haven-upon-hills"], ["Kandy Hub Guest House", 9.1, 11379, "lk/kandy-hub-guest-house"], ["Lavendish Hills Kandy", 9.0, 15280, "lk/lagone-kandy-kandy"]] },
-      "B": { "n": 12, "med": 32047, "lo": 18979, "hi": 56845, "ex": [["Serene Sigiriya", 9.3, 18979, "lk/seren-sigiriya"], ["Ever Breeze Ella Hotel", 8.7, 33046, "lk/ever-breeze-ella-ella1"], ["La Cloudz Sigiriya", 9.1, 56845, "lk/cloudz-sigiriya-sigiriya"]] },
-      "C": { "n": 7, "med": 20483, "lo": 16917, "hi": 60668, "ex": [["Sigiri Heritage Villa", 8.1, 16917, "lk/sigiri-heritance-villa"], ["Samadhi Nature Resort", 9.2, 20483, "lk/samadhi-nature-resort"], ["Habarana Village by Cinnamon", 8.7, 60668, "lk/chaaya-village-habarana"]], "warn": "Vegyes; valódi felső közép referencia: Habarana Village (~61 e/éj)." } },
-    "mle": { "name": "Maldív – helyi sziget", "ss": "Ukulhas, Maldives",
-      "A": { "n": 18, "med": 38110, "lo": 23269, "hi": 48916, "ex": [["Blue Haven Retreat, Thulusdhoo", 9.0, 23269, "mv/blue-haven-retreat"], ["Kuredhi View, Thulusdhoo", 9.1, 39221, "mv/kuredhi-view"], ["Ocean Blue Lagoon, Thulusdhoo", 9.2, 48916, "mv/ocean-blue-maldives"]] },
-      "B": { "n": 14, "med": 70222, "lo": 49107, "hi": 117685, "ex": [["La Solara Villa, Ukulhas", 9.0, 49107, "mv/la-solara-villa"], ["Kaani Village & Spa, Maafushi", 8.0, 70226, "mv/kaani-village-amp-spa"], ["iCom Blue Seaview, Maafushi", 8.7, 117685, "mv/icom-blue-seaview"]] },
-      "C": { "n": 15, "med": 64015, "lo": 50569, "hi": 94332, "ex": [["Blissview Maldives, Thulusdhoo", 8.5, 50569, "mv/blissview-maldives-thulusdhoo"], ["Ostrov Beach, Ukulhas", 8.9, 64015, "mv/ostrov-beach"], ["Nala Veli Beach & Spa, Ukulhas", 9.2, 94332, "mv/nala-veli-beach-amp-spa"]], "warn": "A C medián a B alatt van ebben a mintában." } }
+ "_info": "C rész, 4. kör: szállások, Booking.com, 2027-02-09 → 02-16 (7 éj), 2 felnőtt + 1 gyerek (3 év), 8+ értékelés, keresve: 2026-11-28. med/lo/hi = éjszakai ár a teljes családra (HUF). examples: [név, értékelés, éjszakai ár, Booking-slug]. warn = megbízhatósági figyelmeztetés.",
+ "locations": {
+  "nyc": {
+   "name": "Manhattan",
+   "ss": "Manhattan, New York",
+   "A": {
+    "n": 16,
+    "med": 79498,
+    "lo": 62476,
+    "hi": 91116,
+    "ex": [
+     [
+      "Motto By Hilton Times Square",
+      8.3,
+      62476,
+      "us/motto-by-hilton-new-york-city-times-square"
+     ],
+     [
+      "Homewood Suites Midtown Times Square South",
+      8.6,
+      79736,
+      "us/homewood-suites-midtown-manhattan-times-square-south"
+     ],
+     [
+      "Eurostars Wall Street",
+      8.0,
+      91116,
+      "us/exchange-manhattan"
+     ]
+    ]
+   },
+   "B": {
+    "n": 28,
+    "med": 106856,
+    "lo": 92063,
+    "hi": 156587,
+    "ex": [
+     [
+      "Hampton Inn Times Square Central",
+      8.6,
+      92063,
+      "us/hampton-inn-times-square-central"
+     ],
+     [
+      "The Beekman Tower",
+      8.2,
+      107285,
+      "us/the-beekman-tower-new-york"
+     ],
+     [
+      "Club Quarters Times Square",
+      8.5,
+      156587,
+      "us/club-quarters-midtown-nyc"
+     ]
+    ]
+   },
+   "C": {
+    "n": 6,
+    "med": 105820,
+    "lo": 90692,
+    "hi": 130237,
+    "ex": [
+     [
+      "Hotel Boutique at Grand Central",
+      8.7,
+      90692,
+      "us/boutique-at-grand-central"
+     ],
+     [
+      "The Benjamin Royal Sonesta",
+      8.3,
+      106493,
+      "us/the-benjamin-royal-sonesta-new-york"
+     ],
+     [
+      "Margaritaville Resort Times Square",
+      8.4,
+      130237,
+      "us/margaritaville-resort-times-square"
+     ]
+    ],
+    "warn": "A C medián kicsit alacsonyabb a B-nél (kis minta)."
+   }
+  },
+  "mia": {
+   "name": "Miami (belváros / Brickell)",
+   "ss": "Downtown Miami",
+   "A": {
+    "n": 16,
+    "med": 126824,
+    "lo": 96521,
+    "hi": 144732,
+    "ex": [
+     [
+      "The Crosby Miami Worldcenter (apartman)",
+      8.7,
+      96521,
+      "us/the-crosby-2br-luxury-city-views-balcony"
+     ],
+     [
+      "Devereaux Miami Luxury Studios",
+      8.1,
+      130174,
+      "us/tr-miami-luxury-condo"
+     ],
+     [
+      "Miami Bay Million-Dollar View Condo",
+      9.0,
+      144732,
+      "us/miami-bay-million-dollar-view-private-condo"
+     ]
+    ]
+   },
+   "B": {
+    "n": 10,
+    "med": 175830,
+    "lo": 148657,
+    "hi": 221559,
+    "ex": [
+     [
+      "AC Hotel Miami Brickell",
+      8.0,
+      148657,
+      "us/ac-by-marriott-miami-downtown"
+     ],
+     [
+      "Hampton Inn & Suites Miami Brickell",
+      8.9,
+      179645,
+      "us/miami-50-southwest12th"
+     ],
+     [
+      "Fortune House Hotel",
+      9.0,
+      221559,
+      "us/fortune-house"
+     ]
+    ]
+   },
+   "C": {
+    "n": 5,
+    "med": 230288,
+    "lo": 198767,
+    "hi": 300262,
+    "ex": [
+     [
+      "Downtown by Miami Vacation Rentals",
+      8.6,
+      198767,
+      "us/downtown-by-miami-vacation-rentals"
+     ],
+     [
+      "EAST Miami",
+      8.5,
+      230288,
+      "us/east-miami"
+     ],
+     [
+      "InterContinental Miami",
+      8.9,
+      300262,
+      "us/inter-continental-miami"
+     ]
+    ]
+   }
+  },
+  "miab": {
+   "name": "Miami Beach",
+   "ss": "Miami Beach",
+   "A": {
+    "n": 9,
+    "med": 132072,
+    "lo": 92900,
+    "hi": 146812,
+    "ex": [
+     [
+      "Bellio in Sobe",
+      8.3,
+      92900,
+      "us/bellio-in-sobe-miami-beach"
+     ],
+     [
+      "Franklin Suites South Beach",
+      8.7,
+      132072,
+      "us/stylish-boutique-room-in-south-beach"
+     ],
+     [
+      "Dolce by Wyndham Miami Beach",
+      8.7,
+      146812,
+      "us/dolce-by-wyndham-miami-beach"
+     ]
+    ]
+   },
+   "B": {
+    "n": 8,
+    "med": 184678,
+    "lo": 151386,
+    "hi": 214593,
+    "ex": [
+     [
+      "Residence Inn Sunny Isles Beach",
+      8.5,
+      151386,
+      "us/residence-inn-miami-sunny-isles-beach"
+     ],
+     [
+      "Bentley Hotel South Beach",
+      8.6,
+      205449,
+      "us/the-bentley"
+     ],
+     [
+      "Casa Ocean",
+      8.3,
+      214593,
+      "us/ocean-miami-beach1"
+     ]
+    ]
+   },
+   "C": {
+    "n": 27,
+    "med": 171638,
+    "lo": 69024,
+    "hi": 389500,
+    "ex": [
+     [
+      "Sherbrooke All Suites Hotel",
+      8.6,
+      69024,
+      "us/sherbrooke-all-suites"
+     ],
+     [
+      "Trump International Beach Resort",
+      8.2,
+      171638,
+      "us/trump-international-beach-resort"
+     ],
+     [
+      "The Shelborne by Proper",
+      8.8,
+      389500,
+      "us/shelborne-beach-resort-south-beach"
+     ]
+    ],
+    "warn": "Vegyes minta (olcsó és luxus) – a C medián a B alatt van."
+   }
+  },
+  "pdc": {
+   "name": "Playa del Carmen",
+   "ss": "Playa del Carmen",
+   "A": {
+    "n": 14,
+    "med": 26467,
+    "lo": 19042,
+    "hi": 31544,
+    "ex": [
+     [
+      "Departamentos K&B",
+      9.4,
+      19042,
+      "mx/departamentos-k-b"
+     ],
+     [
+      "Suites Corazon",
+      8.6,
+      26579,
+      "mx/suites-corazon"
+     ],
+     [
+      "Corasol (terasz, medence)",
+      9.2,
+      31544,
+      "mx/relaxed-stay-with-terrace-amp-full-amenities"
+     ]
+    ]
+   },
+   "B": {
+    "n": 10,
+    "med": 44614,
+    "lo": 37465,
+    "hi": 85429,
+    "ex": [
+     [
+      "Fiesta Inn Playa del Carmen",
+      8.5,
+      37465,
+      "mx/fiesta-inn-playa-del-carmen"
+     ],
+     [
+      "Holiday Inn Express & Suites",
+      8.7,
+      45667,
+      "mx/holiday-inn-express-suites-playa-del-carmen"
+     ],
+     [
+      "MARQUEE Playa Hotel",
+      8.1,
+      85429,
+      "mx/kayak-luna-playa-del-carmen"
+     ]
+    ]
+   },
+   "C": {
+    "n": 18,
+    "med": 66764,
+    "lo": 19491,
+    "hi": 156270,
+    "ex": [
+     [
+      "Posada Mariposa Boutique (5th Ave)",
+      8.5,
+      19491,
+      "mx/posada-mariposa"
+     ],
+     [
+      "Playa Palms Beach Hotel",
+      8.3,
+      69258,
+      "mx/playa-palms-beachfront"
+     ],
+     [
+      "Ocean Riviera Paradise All Inclusive",
+      8.6,
+      156270,
+      "mx/ocean-riviera-paradise-eden-by-the-beach"
+     ]
+    ],
+    "warn": "All-inclusive és önellátó árak vegyesen."
+   }
+  },
+  "laf": {
+   "name": "La Fortuna (Costa Rica)",
+   "ss": "La Fortuna, Costa Rica",
+   "A": {
+    "n": 11,
+    "med": 27800,
+    "lo": 14106,
+    "hi": 33046,
+    "ex": [
+     [
+      "Cabinas Arenal Home",
+      9.2,
+      14106,
+      "cr/arenal-home-tanque"
+     ],
+     [
+      "Departamento Ángeles del Arenal",
+      9.1,
+      27800,
+      "cr/departamento-angeles-del-arenal-1"
+     ],
+     [
+      "Villas las Palmas",
+      9.2,
+      33046,
+      "cr/volcano-view-villas"
+     ]
+    ]
+   },
+   "B": {
+    "n": 3,
+    "med": 69303,
+    "lo": 35516,
+    "hi": 261628,
+    "ex": [
+     [
+      "Essence Arenal Hotel, Spa & Bio Farm",
+      8.4,
+      35516,
+      "cr/essence-arenal"
+     ],
+     [
+      "Cabañas SyC",
+      8.6,
+      69303,
+      "cr/cabanas-syc"
+     ],
+     [
+      "Paradise Hot Springs",
+      8.9,
+      261628,
+      "cr/paradise-hot-springs"
+     ]
+    ],
+    "warn": "Kis minta, nagy szórás."
+   },
+   "C": {
+    "n": 6,
+    "med": 361497,
+    "lo": 33314,
+    "hi": 699929,
+    "ex": [
+     [
+      "Hotel Iris Arenal",
+      8.1,
+      33314,
+      "cr/iris-arenal-la-fortuna"
+     ],
+     [
+      "Arenal Springs Resort & Spa",
+      9.3,
+      422124,
+      "cr/arenal-springs-resort-amp-spa"
+     ],
+     [
+      "Nayara Gardens",
+      9.8,
+      699929,
+      "cr/arenal-nayara-gardens"
+     ]
+    ],
+    "warn": "Luxusresortok dominálnak – a C medián nem megbízható.",
+    "unreliable": true
+   }
+  },
+  "man": {
+   "name": "Manuel Antonio (Costa Rica)",
+   "ss": "Manuel Antonio, Costa Rica",
+   "A": {
+    "n": 5,
+    "med": 22789,
+    "lo": 13523,
+    "hi": 41700,
+    "ex": [
+     [
+      "Rose House Manuel Antonio",
+      8.1,
+      13523,
+      "cr/second-floor-rose-house"
+     ],
+     [
+      "Pura Natura Lodge",
+      8.6,
+      22789,
+      "cr/hostel-vista-serena"
+     ],
+     [
+      "Hotel Tres Banderas",
+      8.0,
+      41700,
+      "cr/tres-banderas"
+     ]
+    ]
+   },
+   "B": {
+    "n": 3,
+    "med": 93593,
+    "lo": 75638,
+    "hi": 177750,
+    "ex": [
+     [
+      "El Faro Containers Beach Hotel",
+      8.5,
+      75638,
+      "cr/el-faro-beach"
+     ],
+     [
+      "Alma Vida Hotel",
+      8.5,
+      93593,
+      "cr/alma-vida-quepos"
+     ],
+     [
+      "Mango Moon Villa",
+      8.9,
+      177750,
+      "cr/mango-moon"
+     ]
+    ],
+    "warn": "Kis minta."
+   },
+   "C": {
+    "n": 2,
+    "med": 516179,
+    "lo": 78978,
+    "hi": 953380,
+    "ex": [
+     [
+      "Kika Zaru (park túra, reggeli)",
+      9.1,
+      78978,
+      "cr/kika-zaru-free-park-tour-massage-and-breakfast"
+     ],
+     [
+      "Arenas Del Mar Beachfront Resort",
+      9.0,
+      953380,
+      "cr/arenas-del-mar-beachfront-amp-rainforest-resort"
+     ]
+    ],
+    "warn": "Csak 2 találat, egy luxus kiugró érték – nem megbízható.",
+    "unreliable": true
+   }
+  },
+  "cur": {
+   "name": "Curaçao",
+   "ss": "Curaçao",
+   "A": {
+    "n": 12,
+    "med": 40831,
+    "lo": 19757,
+    "hi": 62777,
+    "ex": [
+     [
+      "Terrakota Apartments",
+      9.0,
+      19757,
+      "cw/terrakota-apartments"
+     ],
+     [
+      "Quints Travelers Inn",
+      8.7,
+      41382,
+      "cw/quints-travelodge"
+     ],
+     [
+      "4BlessingsCuracao1 (medence)",
+      8.0,
+      62777,
+      "cw/top-location-swimming-pool-playground-nearby-beaches-4blessings"
+     ]
+    ]
+   },
+   "B": {
+    "n": 8,
+    "med": 111320,
+    "lo": 69246,
+    "hi": 220705,
+    "ex": [
+     [
+      "Bed & Bike Curacao – Jan Thiel",
+      8.2,
+      69246,
+      "cw/bed-amp-bike-curacao-jan-thiel"
+     ],
+     [
+      "Courtyard by Marriott Curacao",
+      8.7,
+      115440,
+      "cw/courtyard-by-marriott-curacao"
+     ],
+     [
+      "Pietermaai Oasis",
+      9.1,
+      220705,
+      "cw/pietermaai-oasis-willemstad"
+     ]
+    ]
+   },
+   "C": {
+    "n": 16,
+    "med": 173787,
+    "lo": 37801,
+    "hi": 567049,
+    "ex": [
+     [
+      "Adonai Hotel Boutique",
+      8.5,
+      37801,
+      "cw/adonai-guest-house"
+     ],
+     [
+      "Blue Bay Curaçao Golf & Beach Resort",
+      8.5,
+      179591,
+      "cw/blue-bay-curacao"
+     ],
+     [
+      "The Kontiki",
+      8.2,
+      567049,
+      "cw/kontiki-beach-resort"
+     ]
+    ],
+    "warn": "Luxus felső szélsőérték – óvatosan."
+   }
+  },
+  "aua": {
+   "name": "Aruba (Eagle / Palm Beach)",
+   "ss": "Palm Beach, Aruba",
+   "A": {
+    "n": 8,
+    "med": 197263,
+    "lo": 131997,
+    "hi": 279319,
+    "ex": [
+     [
+      "Beach Walk Residences",
+      9.3,
+      131997,
+      "aw/beach-walk-residences"
+     ],
+     [
+      "Aracari Residences by Bocobay",
+      9.4,
+      210735,
+      "aw/aracari-residences-aruba"
+     ],
+     [
+      "AtMonchi Stylish Condo",
+      10,
+      279319,
+      "aw/atmonchi-stylish-condo"
+     ]
+    ],
+    "warn": "A kiemelt strandövezet nagyon drága; Oranjestad / Noord olcsóbb lehet."
+   },
+   "B": {
+    "n": 6,
+    "med": 197263,
+    "lo": 131997,
+    "hi": 369696,
+    "ex": [
+     [
+      "Beach Walk Residences",
+      9.3,
+      131997,
+      "aw/beach-walk-residences"
+     ],
+     [
+      "Aracari Residences by Bocobay",
+      9.4,
+      210735,
+      "aw/aracari-residences-aruba"
+     ],
+     [
+      "Bubali Bliss Studios & Villas",
+      9.2,
+      369696,
+      "aw/bubali-bliss-studios"
+     ]
+    ],
+    "warn": "Aparthotelek; részben átfed az A-val."
+   },
+   "C": {
+    "n": 18,
+    "med": 418799,
+    "lo": 146329,
+    "hi": 1083894,
+    "ex": [
+     [
+      "Aruba Beach Villas",
+      8.1,
+      146329,
+      "aw/aruba-beach-villas"
+     ],
+     [
+      "O Condominium Beachfront Residences",
+      9.5,
+      423308,
+      "aw/o-condominium-noord1"
+     ],
+     [
+      "Aruba Marriott Resort",
+      8.7,
+      1083894,
+      "aw/aruba-marriott-resort-stellaris-casino"
+     ]
+    ],
+    "warn": "Luxusszállodák is – a C medián nem megbízható.",
+    "unreliable": true
+   }
+  },
+  "bay": {
+   "name": "Bayahibe (Dominika)",
+   "ss": "Bayahibe",
+   "A": {
+    "n": 6,
+    "med": 43083,
+    "lo": 25672,
+    "hi": 53770,
+    "ex": [
+     [
+      "Xarraca apartman",
+      9.0,
+      25672,
+      "do/xarraca-apartamento-reformado-a-estrenar"
+     ],
+     [
+      "Esprit Caribbean Bayahibe",
+      8.8,
+      43083,
+      "do/paraiso-bayahibe-g-209"
+     ],
+     [
+      "Casual Green Village Bayahibe",
+      8.7,
+      53770,
+      "do/soficu-green-village"
+     ]
+    ]
+   },
+   "B": {
+    "n": 5,
+    "med": 53770,
+    "lo": 43083,
+    "hi": 79344,
+    "ex": [
+     [
+      "Paraíso Bayahibe",
+      8.4,
+      43083,
+      "do/paraiso-bayahibe-los-melones"
+     ],
+     [
+      "Casual Green Village Bayahibe",
+      8.7,
+      53770,
+      "do/soficu-green-village"
+     ],
+     [
+      "All Seasons Hotel",
+      8.3,
+      79344,
+      "do/all-seasons-spa"
+     ]
+    ]
+   },
+   "C": {
+    "n": 10,
+    "med": 158949,
+    "lo": 31372,
+    "hi": 354231,
+    "ex": [
+     [
+      "Vista Bayahibe Paradise",
+      8.6,
+      31372,
+      "do/bayahibe-paradise"
+     ],
+     [
+      "Sunscape Dominicus – All Inclusive",
+      8.1,
+      247831,
+      "do/sunscape-dominicus-la-romana"
+     ],
+     [
+      "Iberostar Hacienda Dominicus – All Inclusive",
+      8.4,
+      354231,
+      "do/iberostar-hacienda-dominicus"
+     ]
+    ],
+    "warn": "Apartmanok és all-inclusive resortok vegyesen."
+   }
+  },
+  "bgi": {
+   "name": "Barbados",
+   "ss": "Christ Church, Barbados",
+   "A": {
+    "n": 7,
+    "med": 38159,
+    "lo": 26031,
+    "hi": 44624,
+    "ex": [
+     [
+      "Jem Gems",
+      8.9,
+      26031,
+      "bb/jen-gems"
+     ],
+     [
+      "Hopeville Apartments",
+      9.1,
+      38159,
+      "bb/hopeville-guest-house"
+     ],
+     [
+      "Edtricica Apartment",
+      9.4,
+      44624,
+      "bb/edtricica-apartment-bridgetown"
+     ]
+    ]
+   },
+   "B": {
+    "n": 3,
+    "med": 161385,
+    "lo": 155668,
+    "hi": 228747,
+    "ex": [
+     [
+      "South Point Hotel",
+      8.5,
+      155668,
+      "bb/south-point-bridgetown"
+     ],
+     [
+      "The Palms Resort",
+      8.6,
+      161385,
+      "bb/saint-james-palm-avenue-sunset-crest"
+     ],
+     [
+      "Hotel Manyana by Surfers Bay",
+      8.2,
+      228747,
+      "bb/surfers-bay"
+     ]
+    ],
+    "warn": "Csak 3 szálloda."
+   },
+   "C": {
+    "n": 3,
+    "med": 68365,
+    "lo": 68029,
+    "hi": 70184,
+    "ex": [
+     [
+      "Green Garden Apartment",
+      9.3,
+      68029,
+      "bb/green-garden-apartment"
+     ],
+     [
+      "Yellow Bird Apartment",
+      9.4,
+      68365,
+      "bb/yellow-bird-apartment"
+     ],
+     [
+      "Two Palms Apartment",
+      10,
+      70184,
+      "bb/two-palms-apartment-in-sweet-jewel-apartments"
+     ]
+    ],
+    "warn": "Valójában jól értékelt apartmanok, nem felső közép hotelek – nem megbízható.",
+    "unreliable": true
+   }
+  },
+  "slu": {
+   "name": "Saint Lucia (Rodney Bay)",
+   "ss": "Rodney Bay, Saint Lucia",
+   "A": {
+    "n": 3,
+    "med": 37975,
+    "lo": 31938,
+    "hi": 43469,
+    "ex": [
+     [
+      "Apartment Joanna",
+      8.5,
+      31938,
+      "lc/apartment-joanna"
+     ],
+     [
+      "Hilltop Villa Chez Coco",
+      9.6,
+      37975,
+      "lc/hilltop-villa-chez-coco"
+     ],
+     [
+      "Chalet Belizomi Tropical Villas #2",
+      8.4,
+      43469,
+      "lc/cozy-1-bed-1bath-villa"
+     ]
+    ]
+   },
+   "B": null,
+   "C": {
+    "n": 5,
+    "med": 111100,
+    "lo": 79880,
+    "hi": 1049770,
+    "ex": [
+     [
+      "Beachfront Cottage (Gros Islet)",
+      9.1,
+      79880,
+      "lc/beachfront-cottage-gros-islet"
+     ],
+     [
+      "Harbor Club, Curio by Hilton",
+      8.3,
+      111100,
+      "lc/the-harbor-club"
+     ],
+     [
+      "Windjammer Landing Resort",
+      8.5,
+      1049770,
+      "lc/windjammer-landing-villa-beach-resort"
+     ]
+    ],
+    "warn": "Kevés találat, egy luxus kiugró érték."
+   },
+   "_noteB": "Nem volt minden feltételnek megfelelő 3–4 csillagos szálloda."
+  },
+  "sls": {
+   "name": "Sri Lanka – déli part",
+   "ss": "Unawatuna, Sri Lanka",
+   "A": {
+    "n": 27,
+    "med": 17579,
+    "lo": 6085,
+    "hi": 26638,
+    "ex": [
+     [
+      "Hispaniola Inn, Mirissa",
+      9.1,
+      6085,
+      "lk/hispaniola-inn-mirissa"
+     ],
+     [
+      "Lavendra Villa Mirissa",
+      8.3,
+      17579,
+      "lk/lavenra-villa-mirissa"
+     ],
+     [
+      "Village Star Rest, Mirissa",
+      9.0,
+      26638,
+      "lk/village-star-rest-bandaramulla-mirissa"
+     ]
+    ]
+   },
+   "B": {
+    "n": 13,
+    "med": 44232,
+    "lo": 32869,
+    "hi": 77111,
+    "ex": [
+     [
+      "The Horizon Hill Top Villa",
+      8.9,
+      32869,
+      "lk/the-horizon-hill-top-villa"
+     ],
+     [
+      "Grids by Epic Collection",
+      9.0,
+      44232,
+      "lk/grids-by-epic-collection"
+     ],
+     [
+      "Green Escape Unawatuna",
+      9.1,
+      77111,
+      "lk/green-escape-unawatuna"
+     ]
+    ]
+   },
+   "C": {
+    "n": 13,
+    "med": 53549,
+    "lo": 28011,
+    "hi": 111887,
+    "ex": [
+     [
+      "Blue Sky Beach Resort",
+      8.6,
+      28011,
+      "lk/blue-sky-beach-resort"
+     ],
+     [
+      "MIRISSA Reef Serenity",
+      9.1,
+      53549,
+      "lk/mirissa-dive-resort"
+     ],
+     [
+      "Sea World Boutique Hotel",
+      8.5,
+      111887,
+      "lk/seaworld-resort"
+     ]
+    ]
+   }
+  },
+  "sli": {
+   "name": "Sri Lanka – belső terület",
+   "ss": "Kandy, Sri Lanka",
+   "A": {
+    "n": 31,
+    "med": 11379,
+    "lo": 4397,
+    "hi": 15280,
+    "ex": [
+     [
+      "Haven Upon Hills, Kandy",
+      9.3,
+      4397,
+      "lk/haven-upon-hills"
+     ],
+     [
+      "Kandy Hub Guest House",
+      9.1,
+      11379,
+      "lk/kandy-hub-guest-house"
+     ],
+     [
+      "Lavendish Hills Kandy",
+      9.0,
+      15280,
+      "lk/lagone-kandy-kandy"
+     ]
+    ]
+   },
+   "B": {
+    "n": 12,
+    "med": 32047,
+    "lo": 18979,
+    "hi": 56845,
+    "ex": [
+     [
+      "Serene Sigiriya",
+      9.3,
+      18979,
+      "lk/seren-sigiriya"
+     ],
+     [
+      "Ever Breeze Ella Hotel",
+      8.7,
+      33046,
+      "lk/ever-breeze-ella-ella1"
+     ],
+     [
+      "La Cloudz Sigiriya",
+      9.1,
+      56845,
+      "lk/cloudz-sigiriya-sigiriya"
+     ]
+    ]
+   },
+   "C": {
+    "n": 7,
+    "med": 20483,
+    "lo": 16917,
+    "hi": 60668,
+    "ex": [
+     [
+      "Sigiri Heritage Villa",
+      8.1,
+      16917,
+      "lk/sigiri-heritance-villa"
+     ],
+     [
+      "Samadhi Nature Resort",
+      9.2,
+      20483,
+      "lk/samadhi-nature-resort"
+     ],
+     [
+      "Habarana Village by Cinnamon",
+      8.7,
+      60668,
+      "lk/chaaya-village-habarana"
+     ]
+    ],
+    "warn": "Vegyes; valódi felső közép referencia: Habarana Village (~61 e/éj)."
+   }
+  },
+  "mle": {
+   "name": "Maldív – helyi sziget",
+   "ss": "Ukulhas, Maldives",
+   "A": {
+    "n": 18,
+    "med": 38110,
+    "lo": 23269,
+    "hi": 48916,
+    "ex": [
+     [
+      "Blue Haven Retreat, Thulusdhoo",
+      9.0,
+      23269,
+      "mv/blue-haven-retreat"
+     ],
+     [
+      "Kuredhi View, Thulusdhoo",
+      9.1,
+      39221,
+      "mv/kuredhi-view"
+     ],
+     [
+      "Ocean Blue Lagoon, Thulusdhoo",
+      9.2,
+      48916,
+      "mv/ocean-blue-maldives"
+     ]
+    ]
+   },
+   "B": {
+    "n": 14,
+    "med": 70222,
+    "lo": 49107,
+    "hi": 117685,
+    "ex": [
+     [
+      "La Solara Villa, Ukulhas",
+      9.0,
+      49107,
+      "mv/la-solara-villa"
+     ],
+     [
+      "Kaani Village & Spa, Maafushi",
+      8.0,
+      70226,
+      "mv/kaani-village-amp-spa"
+     ],
+     [
+      "iCom Blue Seaview, Maafushi",
+      8.7,
+      117685,
+      "mv/icom-blue-seaview"
+     ]
+    ]
+   },
+   "C": {
+    "n": 15,
+    "med": 64015,
+    "lo": 50569,
+    "hi": 94332,
+    "ex": [
+     [
+      "Blissview Maldives, Thulusdhoo",
+      8.5,
+      50569,
+      "mv/blissview-maldives-thulusdhoo"
+     ],
+     [
+      "Ostrov Beach, Ukulhas",
+      8.9,
+      64015,
+      "mv/ostrov-beach"
+     ],
+     [
+      "Nala Veli Beach & Spa, Ukulhas",
+      9.2,
+      94332,
+      "mv/nala-veli-beach-amp-spa"
+     ]
+    ],
+    "warn": "A C medián a B alatt van ebben a mintában."
+   }
+  },
+  "jc": {
+   "name": "Jersey City (NJ)",
+   "ss": "Jersey City",
+   "zone": true,
+   "transit": "PATH-vonattal Manhattan 5–25 perc",
+   "A": {
+    "n": null,
+    "med": 68436,
+    "lo": 44895,
+    "hi": 68436,
+    "ex": [
+     [
+      "Hyatt House Jersey City (PATH mellett, WTC 1 megálló)",
+      8.3,
+      68436,
+      "us/hyatt-house-jersey-city"
+     ],
+     [
+      "Genevieve's Comfort Pad (apartman)",
+      9.1,
+      44895,
+      "us/genevieves-comfort-pad"
+     ]
+    ],
+    "warn": "Összesített mintamedián (8+ értékelés), nincs külön A/B/C bontás – mindhárom szintnél ezzel számol."
+   },
+   "B": {
+    "n": null,
+    "med": 68436,
+    "lo": 44895,
+    "hi": 68436,
+    "ex": [
+     [
+      "Hyatt House Jersey City (PATH mellett, WTC 1 megálló)",
+      8.3,
+      68436,
+      "us/hyatt-house-jersey-city"
+     ],
+     [
+      "Genevieve's Comfort Pad (apartman)",
+      9.1,
+      44895,
+      "us/genevieves-comfort-pad"
+     ]
+    ],
+    "warn": "Összesített mintamedián (8+ értékelés), nincs külön A/B/C bontás – mindhárom szintnél ezzel számol."
+   },
+   "C": {
+    "n": null,
+    "med": 68436,
+    "lo": 44895,
+    "hi": 68436,
+    "ex": [
+     [
+      "Hyatt House Jersey City (PATH mellett, WTC 1 megálló)",
+      8.3,
+      68436,
+      "us/hyatt-house-jersey-city"
+     ],
+     [
+      "Genevieve's Comfort Pad (apartman)",
+      9.1,
+      44895,
+      "us/genevieves-comfort-pad"
+     ]
+    ],
+    "warn": "Összesített mintamedián (8+ értékelés), nincs külön A/B/C bontás – mindhárom szintnél ezzel számol."
+   }
+  },
+  "lic": {
+   "name": "Long Island City (Queens)",
+   "ss": "Long Island City",
+   "zone": true,
+   "transit": "metróval Midtown 10–20 perc",
+   "A": {
+    "n": null,
+    "med": 77346,
+    "lo": 49713,
+    "hi": 77346,
+    "ex": [
+     [
+      "Vista LIC Hotel",
+      8.2,
+      49713,
+      "us/four-points-by-sheraton-long-island-city"
+     ]
+    ],
+    "warn": "Összesített mintamedián (8+ értékelés), nincs külön A/B/C bontás – mindhárom szintnél ezzel számol."
+   },
+   "B": {
+    "n": null,
+    "med": 77346,
+    "lo": 49713,
+    "hi": 77346,
+    "ex": [
+     [
+      "Vista LIC Hotel",
+      8.2,
+      49713,
+      "us/four-points-by-sheraton-long-island-city"
+     ]
+    ],
+    "warn": "Összesített mintamedián (8+ értékelés), nincs külön A/B/C bontás – mindhárom szintnél ezzel számol."
+   },
+   "C": {
+    "n": null,
+    "med": 77346,
+    "lo": 49713,
+    "hi": 77346,
+    "ex": [
+     [
+      "Vista LIC Hotel",
+      8.2,
+      49713,
+      "us/four-points-by-sheraton-long-island-city"
+     ]
+    ],
+    "warn": "Összesített mintamedián (8+ értékelés), nincs külön A/B/C bontás – mindhárom szintnél ezzel számol."
+   }
+  },
+  "sec": {
+   "name": "Secaucus (NJ)",
+   "ss": "Secaucus",
+   "zone": true,
+   "transit": "busszal Manhattan 25–45 perc, forgalomfüggő",
+   "A": {
+    "n": null,
+    "med": 66174,
+    "lo": 42272,
+    "hi": 66174,
+    "ex": [
+     [
+      "Best Western Plus Meadowlands (320-as busz a Times Square-hez)",
+      8.6,
+      42272,
+      "us/meadowlands-river-inn"
+     ]
+    ],
+    "warn": "Összesített mintamedián (8+ értékelés), nincs külön A/B/C bontás – mindhárom szintnél ezzel számol."
+   },
+   "B": {
+    "n": null,
+    "med": 66174,
+    "lo": 42272,
+    "hi": 66174,
+    "ex": [
+     [
+      "Best Western Plus Meadowlands (320-as busz a Times Square-hez)",
+      8.6,
+      42272,
+      "us/meadowlands-river-inn"
+     ]
+    ],
+    "warn": "Összesített mintamedián (8+ értékelés), nincs külön A/B/C bontás – mindhárom szintnél ezzel számol."
+   },
+   "C": {
+    "n": null,
+    "med": 66174,
+    "lo": 42272,
+    "hi": 66174,
+    "ex": [
+     [
+      "Best Western Plus Meadowlands (320-as busz a Times Square-hez)",
+      8.6,
+      42272,
+      "us/meadowlands-river-inn"
+     ]
+    ],
+    "warn": "Összesített mintamedián (8+ értékelés), nincs külön A/B/C bontás – mindhárom szintnél ezzel számol."
+   }
+  },
+  "nbg": {
+   "name": "North Bergen (NJ)",
+   "ss": "North Bergen",
+   "zone": true,
+   "transit": "Manhattan 20–45 perc",
+   "A": {
+    "n": null,
+    "med": 89282,
+    "lo": 42143,
+    "hi": 89282,
+    "ex": [],
+    "warn": "Összesített mintamedián (8+ értékelés), nincs külön A/B/C bontás – mindhárom szintnél ezzel számol."
+   },
+   "B": {
+    "n": null,
+    "med": 89282,
+    "lo": 42143,
+    "hi": 89282,
+    "ex": [],
+    "warn": "Összesített mintamedián (8+ értékelés), nincs külön A/B/C bontás – mindhárom szintnél ezzel számol."
+   },
+   "C": {
+    "n": null,
+    "med": 89282,
+    "lo": 42143,
+    "hi": 89282,
+    "ex": [],
+    "warn": "Összesített mintamedián (8+ értékelés), nincs külön A/B/C bontás – mindhárom szintnél ezzel számol."
+   }
+  },
+  "ftl": {
+   "name": "Fort Lauderdale",
+   "ss": "Fort Lauderdale",
+   "zone": true,
+   "transit": "Brightline-vonattal Downtown Miami 30–40 perc; saját strand",
+   "A": {
+    "n": null,
+    "med": 102827,
+    "lo": 61886,
+    "hi": 102827,
+    "ex": [
+     [
+      "Napoli Belmar Resort (medence, strandközeli)",
+      9.1,
+      61886,
+      "us/napoli-belmar-resort"
+     ],
+     [
+      "Deco Boutique Hotel (medence)",
+      8.5,
+      90273,
+      "us/deco-boutique"
+     ]
+    ],
+    "warn": "Összesített mintamedián (8+ értékelés), nincs külön A/B/C bontás – mindhárom szintnél ezzel számol."
+   },
+   "B": {
+    "n": null,
+    "med": 102827,
+    "lo": 61886,
+    "hi": 102827,
+    "ex": [
+     [
+      "Napoli Belmar Resort (medence, strandközeli)",
+      9.1,
+      61886,
+      "us/napoli-belmar-resort"
+     ],
+     [
+      "Deco Boutique Hotel (medence)",
+      8.5,
+      90273,
+      "us/deco-boutique"
+     ]
+    ],
+    "warn": "Összesített mintamedián (8+ értékelés), nincs külön A/B/C bontás – mindhárom szintnél ezzel számol."
+   },
+   "C": {
+    "n": null,
+    "med": 102827,
+    "lo": 61886,
+    "hi": 102827,
+    "ex": [
+     [
+      "Napoli Belmar Resort (medence, strandközeli)",
+      9.1,
+      61886,
+      "us/napoli-belmar-resort"
+     ],
+     [
+      "Deco Boutique Hotel (medence)",
+      8.5,
+      90273,
+      "us/deco-boutique"
+     ]
+    ],
+    "warn": "Összesített mintamedián (8+ értékelés), nincs külön A/B/C bontás – mindhárom szintnél ezzel számol."
+   }
+  },
+  "msp": {
+   "name": "Miami Springs (reptér)",
+   "ss": "Miami Springs",
+   "zone": true,
+   "transit": "reptérközeli, köztes állomásnak praktikus",
+   "A": {
+    "n": null,
+    "med": 92316,
+    "lo": 73000,
+    "hi": 92316,
+    "ex": [
+     [
+      "Best Western Plus Miami Airport North (medence)",
+      8.2,
+      83803,
+      "us/best-western-plus-miami-airport-north-amp-suites"
+     ]
+    ],
+    "warn": "Összesített mintamedián (8+ értékelés), nincs külön A/B/C bontás – mindhárom szintnél ezzel számol."
+   },
+   "B": {
+    "n": null,
+    "med": 92316,
+    "lo": 73000,
+    "hi": 92316,
+    "ex": [
+     [
+      "Best Western Plus Miami Airport North (medence)",
+      8.2,
+      83803,
+      "us/best-western-plus-miami-airport-north-amp-suites"
+     ]
+    ],
+    "warn": "Összesített mintamedián (8+ értékelés), nincs külön A/B/C bontás – mindhárom szintnél ezzel számol."
+   },
+   "C": {
+    "n": null,
+    "med": 92316,
+    "lo": 73000,
+    "hi": 92316,
+    "ex": [
+     [
+      "Best Western Plus Miami Airport North (medence)",
+      8.2,
+      83803,
+      "us/best-western-plus-miami-airport-north-amp-suites"
+     ]
+    ],
+    "warn": "Összesített mintamedián (8+ értékelés), nincs külön A/B/C bontás – mindhárom szintnél ezzel számol."
+   }
+  },
+  "dor": {
+   "name": "Doral",
+   "ss": "Doral, Miami",
+   "zone": true,
+   "transit": "inkább autóval; Everglades közel",
+   "A": {
+    "n": null,
+    "med": 113935,
+    "lo": 71109,
+    "hi": 113935,
+    "ex": [
+     [
+      "SpringHill Suites by Marriott Doral (medence)",
+      8.6,
+      71109,
+      "us/springhill-suites-by-marriott-miami-doral"
+     ]
+    ],
+    "warn": "Összesített mintamedián (8+ értékelés), nincs külön A/B/C bontás – mindhárom szintnél ezzel számol."
+   },
+   "B": {
+    "n": null,
+    "med": 113935,
+    "lo": 71109,
+    "hi": 113935,
+    "ex": [
+     [
+      "SpringHill Suites by Marriott Doral (medence)",
+      8.6,
+      71109,
+      "us/springhill-suites-by-marriott-miami-doral"
+     ]
+    ],
+    "warn": "Összesített mintamedián (8+ értékelés), nincs külön A/B/C bontás – mindhárom szintnél ezzel számol."
+   },
+   "C": {
+    "n": null,
+    "med": 113935,
+    "lo": 71109,
+    "hi": 113935,
+    "ex": [
+     [
+      "SpringHill Suites by Marriott Doral (medence)",
+      8.6,
+      71109,
+      "us/springhill-suites-by-marriott-miami-doral"
+     ]
+    ],
+    "warn": "Összesített mintamedián (8+ értékelés), nincs külön A/B/C bontás – mindhárom szintnél ezzel számol."
+   }
+  },
+  "cgr": {
+   "name": "Coconut Grove",
+   "ss": "Coconut Grove, Miami",
+   "zone": true,
+   "transit": "Metroraillel a belváros",
+   "A": {
+    "n": null,
+    "med": 186973,
+    "lo": 65121,
+    "hi": 186973,
+    "ex": [
+     [
+      "GroveO5 (apartman)",
+      8.5,
+      65121,
+      "us/groveo5-10-minutes-from-miami-beach"
+     ]
+    ],
+    "warn": "Mintamedián nagy szórással (a GroveO5 65 e/éj) – a medián nem reprezentatív."
+   },
+   "B": {
+    "n": null,
+    "med": 186973,
+    "lo": 65121,
+    "hi": 186973,
+    "ex": [
+     [
+      "GroveO5 (apartman)",
+      8.5,
+      65121,
+      "us/groveo5-10-minutes-from-miami-beach"
+     ]
+    ],
+    "warn": "Mintamedián nagy szórással (a GroveO5 65 e/éj) – a medián nem reprezentatív."
+   },
+   "C": {
+    "n": null,
+    "med": 186973,
+    "lo": 65121,
+    "hi": 186973,
+    "ex": [
+     [
+      "GroveO5 (apartman)",
+      8.5,
+      65121,
+      "us/groveo5-10-minutes-from-miami-beach"
+     ]
+    ],
+    "warn": "Mintamedián nagy szórással (a GroveO5 65 e/éj) – a medián nem reprezentatív."
+   }
   }
+ },
+ "_info2": "Külső szállásövezetek: 2027-02-09 → 02-16, 8+ értékelés, összesített mintamediánok (nincs A/B/C bontás). Keresve: 2026-11-28."
 }

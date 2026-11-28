@@ -93,9 +93,7 @@
   // Döntéssegéd jelöltjei: [név, DB-sor, link, régió, strand, snorkel, természet, város, repülési kényelem, ár-érték, malária, miért, figyelmeztetés]
   const HELPER = [
     ['Sri Lanka + Maldív', 'Sri Lanka + Maldív', '#/utitervek/as-a', 'asia', 5, 5, 5, 2, 4, 5, 0, 'Elefántok, teaültetvények, vonatozás, majd maldív lagúna – a legjobb ár-élmény kombináció.'],
-    ['Abu-Dzabi + Maldív', 'Abu-Dzabi + Maldív', '#/utitervek/as-b', 'asia', 5, 5, 3, 3, 5, 5, 0, 'A legkényelmesebb repülés (Etihad, egy átszállás) és a legolcsóbb konkrét útiterv.'],
     ['Sri Lanka', 'Sri Lanka', '#/d/srilanka', 'asia', 4, 3, 5, 2, 3, 5, 0, 'Sokféle egzotikus élmény nagyon kis pénzből.'],
-    ['Maldív-szigetek', 'Maldív-szigetek', '#/d/maldiv', 'asia', 5, 5, 3, 1, 5, 5, 0, 'Közvetlen, 9 órás járat Bécsből, türkiz lagúna, snorkel már a partról.'],
     ['Dél-Afrika', 'Dél-Afrika', '#/utitervek/af-c', 'africa', 3, 2, 5, 4, 4, 5, 0, 'Pingvinek, Table Mountain, autós körút, szinte jetlag nélkül.', 'Hideg óceán (15–20 °C) – nem strandnyaralás.'],
     ['Kenya + Zanzibár', 'Kenya + Zanzibár', '#/utitervek/af-b', 'africa', 5, 4, 5, 2, 3, 4, 1, 'Állatok és trópusi strand egy úton.', 'Malária; a szafari külön költség.'],
     ['Zanzibár', 'Zanzibár', '#/d/zanzibar', 'africa', 5, 4, 4, 2, 2, 4, 1, 'Fehér homok, Stone Town, teknősök.', 'Malária – utazásorvos kell.'],
@@ -106,8 +104,6 @@
     ['Saint Lucia', 'Saint Lucia', '#/d/saintlucia', 'carib', 4, 4, 5, 1, 3, 5, 0, 'Esőerdő, Pitonok, vízesések – felfedezős karibi út.'],
     ['Curaçao', 'Curaçao', '#/d/curacao', 'carib', 4, 5, 4, 2, 3, 5, 0, 'Autóval minden nap más öböl, partról elérhető snorkeling.'],
     ['Curaçao + Aruba', 'Curaçao + Aruba', '#/utitervek/am-c', 'carib', 5, 5, 3, 1, 3, 4, 0, 'Két karakteres sziget 30 perc repüléssel, nagyváros nélkül.'],
-    ['Barbados + Antigua', 'Barbados + Antigua', '#/utitervek/cb-b', 'carib', 5, 4, 3, 1, 3, 4, 0, 'Két klasszikus homokos strandsziget, 65 perc repüléssel.'],
-    ['Jamaica', 'Jamaica', '#/d/jamaica', 'carib', 4, 3, 5, 1, 2, 4, 0, 'Reggae, dub, sound system – zenei és természeti élmény.', 'Közbiztonság és hurrikán utáni helyreállítás – ellenőrizni.'],
     ['Costa Rica', 'Costa Rica', '#/utitervek/cr', 'america', 4, 3, 5, 1, 2, 4, 0, 'Lajhárok, tukánok, vulkán – Olinak is különleges.', 'A leghosszabb repülés (15–17 óra).'],
     ['New York + Dominika', 'New York + Dominikai K.', '#/d/dominika', 'america', 4, 4, 4, 5, 3, 4, 0, '4 nap New York, utána Bayahibe – a legjobb ár-értékű amerikai-karibi út.'],
     ['New York + Mexikó', 'New York + Mexikó', '#/d/mexiko', 'america', 5, 5, 4, 5, 3, 4, 0, 'Nagyváros és a legváltozatosabb karibi part.'],
@@ -166,7 +162,7 @@
       <p class="lede">Hét kutatás, ${DB.length} útvonal, ${ITINS.length} konkrét útiterv és ${DESTS.length} úti cél egy helyen – azonos feltételekkel: 2 felnőtt + egy hároméves, 14 nap, Budapest, Bécs vagy London. Árak: 2026. november 28-i keresések.</p>
 
       <div class="callout sec" style="margin-top:22px;font-size:15.5px">
-        <b>A lényeg egy bekezdésben:</b> februárban utazzatok – szinte mindenhol 0,3–1,5 M Ft-tal olcsóbb, mint december végén. Ha nem kell nagyváros, az Indiai-óceán a legjobb ár-érték: <a href="#/utitervek/as-a">Sri Lanka + Maldív</a> vagy <a href="#/utitervek/as-b">Abu-Dzabi + Maldív</a>, 1,4–2,0 M Ft. A Karib-térségben az új győztes a <a href="#/utitervek/cb-a">Saint Lucia + Barbados</a> (kb. 2,5 M Ft), mellette <a href="#/d/curacao">Curaçao</a> és <a href="#/d/mexiko">Mexikó</a>. Várossal: <a href="#/d/dominika">New York + Bayahibe</a>. Miami és New York önmagában két hétre nem éri meg; Londonon át csak akkor, ha a jegy legalább 250–300 e Ft-tal olcsóbb.
+        <b>A lényeg egy bekezdésben:</b> februárban utazzatok – szinte mindenhol 0,3–1,5 M Ft-tal olcsóbb, mint december végén. Ha nem kell nagyváros, az Indiai-óceán a legjobb ár-érték: <a href="#/utitervek/as-a">Sri Lanka + Maldív</a> (kb. 1,7 M Ft) vagy Sri Lanka önmagában (1,3 M Ft) – a Maldív-szigetek nálunk csak Sri Lankával együtt. A Karib-térségben az új győztes a <a href="#/utitervek/cb-a">Saint Lucia + Barbados</a> (kb. 2,5 M Ft), mellette <a href="#/d/curacao">Curaçao</a> és <a href="#/d/mexiko">Mexikó</a>. Várossal: <a href="#/d/dominika">New York + Bayahibe</a>. Városoknál a külső övezet (Jersey City, Fort Lauderdale) szálláson akár a felét megspórolja. Miami és New York önmagában két hétre nem éri meg; Londonon át csak akkor, ha a jegy legalább 250–300 e Ft-tal olcsóbb.
       </div>
 
       <a class="sec card tb-cta" href="#/epito"><div><div class="kicker">Új · Útvonal-építő</div><b>Kedvenc városok + célok → az oldal összerakja és darabonként beárazza az útvonalakat</b><p class="sub" style="margin-top:4px">New York, Miami, Karib-térség, Sri Lanka, Maldív – hosszú távú jegy, regionális járatok, szállás, mind konkrét Booking-linkkel. Bármelyik elem cserélhető (pl. Mexikó → Costa Rica).</p></div><span class="btn">Megnyitás →</span></a>
@@ -198,13 +194,13 @@
             <div class="ta"><span class="pill">Nem</span> → tovább a 2. kérdésre.</div>
           </div>
           <div class="tq"><b>2. Indiai-óceán, Karib-térség vagy Afrika?</b>
-            <div class="ta"><span class="pill ok">Indiai-óceán</span> → olcsóbb, melegebb víz, kevesebb időeltolódás: <a href="#/utitervek/as-a">Sri Lanka + Maldív</a> (1,8 M) vagy <a href="#/utitervek/as-b">Abu-Dzabi + Maldív</a> (1,6 M).</div>
+            <div class="ta"><span class="pill ok">Indiai-óceán</span> → olcsóbb, melegebb víz, kevesebb időeltolódás: <a href="#/utitervek/as-a">Sri Lanka + Maldív</a> (1,7–1,8 M) vagy Sri Lanka önmagában (1,3 M).</div>
             <div class="ta"><span class="pill ok">Afrika</span> → természet és autós út: <a href="#/utitervek/af-c">Dél-Afrika</a> (1,7 M); állatok + strand: <a href="#/utitervek/af-b">Kenya + Zanzibár</a> (malária!).</div>
             <div class="ta"><span class="pill ok">Karib-térség</span> → tovább a 3. kérdésre.</div>
           </div>
           <div class="tq"><b>3. Strand és pihenés, vagy felfedezés?</b>
             <div class="ta"><span class="pill ok">Felfedezés</span> → <a href="#/utitervek/cb-a">Saint Lucia + Barbados</a> (2,5 M), <a href="#/d/curacao">Curaçao</a> (2,15 M), <a href="#/d/mexiko">Mexikó</a> (1,7 M), <a href="#/utitervek/cr">Costa Rica</a> (2,0 M).</div>
-            <div class="ta"><span class="pill ok">Strand</span> → <a href="#/d/barbados">Barbados</a> (1,9 M), <a href="#/utitervek/cb-b">Barbados + Antigua</a> (2,6 M), <a href="#/utitervek/am-c">Curaçao + Aruba</a> (2,8 M), <a href="#/d/dominika">Bayahibe</a> (1,65 M).</div>
+            <div class="ta"><span class="pill ok">Strand</span> → <a href="#/d/barbados">Barbados</a> (1,9 M), <a href="#/utitervek/am-c">Curaçao + Aruba</a> (2,8 M), <a href="#/d/dominika">Bayahibe</a> (1,65 M).</div>
           </div>
         </div>
         <p class="note">Februári, középkategóriás repjegy + szállás árak, három főre.</p>
@@ -213,7 +209,7 @@
       <div class="sec">
         <div class="sec-h"><div><h2>Irányonként a győztes</h2></div></div>
         <div class="grid g3">${[
-          ['Indiai-óceán', 'Sri Lanka + Maldív', 'as-a', 'Dhoani_view_of_Ukulhas.jpg', 'Alternatíva: Abu-Dzabi + Maldív (a legkényelmesebb repülés).'],
+          ['Indiai-óceán', 'Sri Lanka + Maldív', 'as-a', 'Dhoani_view_of_Ukulhas.jpg', 'Alternatíva: Sri Lanka önmagában (1,3 M Ft).'],
           ['Karib-térség', 'Saint Lucia + Barbados', 'cb-a', 'Pitons-aerial.jpg', 'Alternatíva: Curaçao önállóan vagy Mexikó.'],
           ['Amerika várossal', 'New York + Bayahibe', null, 'Saona_Island_December_2020.jpg', 'Alternatíva: Miami + Mexikó.', '#/d/dominika', 'New York + Dominikai K.'],
           ['Afrika', 'Dél-Afrika', 'af-c', 'Boulders_Beach_Suedafrika.jpg', 'Alternatíva: Kenya + Zanzibár (malária, szafari külön).'],
@@ -237,7 +233,7 @@
         <div class="grid g3">
           <div class="callout"><b>Időzítés:</b> február a legolcsóbb szinte mindenhol (Curaçao −1,5 M, Costa Rica −1 M Ft középkategóriában). <a href="#/idozites">→</a></div>
           <div class="callout"><b>Miami ≠ úti cél:</b> olcsó jegy, de drága szállás – 3–5 napos kiindulópontnak jó. <a href="#/bontas">→</a></div>
-          <div class="callout"><b>Regionális kapcsolat:</b> Curaçao + Aruba 148 e Ft, Bahamák + Curaçao 764 e Ft. Barbadosról Saint Lucia 162 e, Antigua 217 e. <a href="#/regio">→</a></div>
+          <div class="callout"><b>Regionális kapcsolat:</b> Curaçao + Aruba 148 e Ft, Bahamák + Curaçao 764 e Ft. Saint Lucia → Barbados 180 e, 40 perc. <a href="#/regio">→</a></div>
           <div class="callout"><b>A sorrend számít:</b> London → Saint Lucia → Barbados 1,22 M Ft, fordítva 2,13 M Ft. <a href="#/utitervek/cb-a">→</a></div>
           <div class="callout"><b>London:</b> a fő előny a közvetlen karibi járat, nem az ár; a kitérő 200–390 e Ft. December végén London–Cancún 927 e (Budapestről 1,67 M). <a href="#/london">→</a></div>
           <div class="callout"><b>New Yorkból kedden</b> akár félmillióval olcsóbb továbbrepülni a Karibra, mint szombaton. <a href="#/kombo">→</a></div>
@@ -254,8 +250,8 @@
           <h3 style="font-family:var(--serif);font-weight:650">Repülés kisgyerekkel</h3>
           <ul class="ticks" style="margin-top:8px">
             <li>Legkényelmesebb: <b>Maldív</b> (közvetlen, 9 óra) és <b>New York</b> (közvetlen, 9–10 óra).</li>
-            <li>Ázsia felé stopoverrel (Abu-Dzabi, Doha); Amerika felé a nagyváros legyen a stopover.</li>
-            <li>Londonból közvetlen: Barbados, Saint Lucia, Antigua, Cancún, Punta Cana, Nassau.</li>
+            <li>Ázsia felé stopoverrel (Doha, Dubai); Amerika felé a nagyváros legyen a stopover.</li>
+            <li>Londonból közvetlen: Barbados, Saint Lucia, Cancún, Punta Cana, Nassau.</li>
             <li>Leghosszabb: Costa Rica (15–17 óra) és a Bahamák (15–18+ óra).</li>
           </ul>
         </div>
@@ -267,11 +263,11 @@
           <li><a href="#/utitervek/am-e">Miami + Bahamák + Curaçao</a> – drága regionális repülés</li>
           <li>London + Miami + Mexikó – a kitérő nem éri meg (1,65 vs. 1,79 M Ft)</li>
           <li>Barbados → Saint Lucia sorrend (910 e Ft-tal drágább)</li>
-          <li>Három sziget két hét alatt (Saint Lucia + Barbados + Antigua: inkább 17–20 napra)</li>
+          <li>Három sziget két hét alatt – kisgyerekkel túl sok költözés</li>
         </ul></div>
         <div class="warn"><b>Amire figyelni kell</b><ul>
           <li>Kenya, Tanzánia, Zanzibár: malária – utazásorvos; szafari külön költség</li>
-          <li>Jamaica: közbiztonság, hurrikán utáni helyreállítás</li>
+          <li>Miami külső övezeteinél (Fort Lauderdale, Doral) autóbérlés és parkolás is kell</li>
           <li>London: brit ETA mindhárom főre, reptérváltás, poggyász</li>
           <li>Fokváros: hideg óceán; Maldív helyi sziget: bikinis strand, hajómenetrend</li>
         </ul><p class="note" style="color:inherit"><a href="#/teendok">→ Teljes ellenőrzőlista</a></p></div>
@@ -294,7 +290,7 @@
           ['epito', 'Útvonal-építő', 'Kedvenc városok és célok alapján összerakott, darabonként beárazott útvonalak, cserélhető elemekkel.'],
           ['arak', 'Ár-adatbázis', `${DB.length} útvonal, 3 időszak, 3 szállásszint – szűrés régióra, típusra, keretre.`],
           ['utitervek', 'Konkrét útitervek', `${ITINS.length} kidolgozott út dátummal, járattal, szállásnévvel, linkekkel.`],
-          ['karib', 'Karibi szigetek', 'Új rangsor, árlista, szigetpontok, kombinációk – Saint Lucia, Barbados, Antigua, Jamaica.'],
+          ['karib', 'Karibi szigetek', 'Rangsor, árlista, snorkel- és családpontok, kombinációk – csak jó snorkelű, biztonságos szigetek.'],
           ['london', 'London mint kiindulópont', 'Kitérő-kalkulátor, londoni jegyek, indulási stratégia.'],
           ['regio', 'Régiós kapcsolatok', 'Térkép a karibi továbbrepülésekről.'],
           ['linkek', 'Repjegy- és szálláslinkek', 'Minden konkrét Booking-keresés egy helyen.'],
@@ -512,7 +508,7 @@
         <div class="card">
           <h3 style="font-family:var(--serif);font-weight:650">Ázsia</h3>
           <ul class="ticks" style="margin-top:8px">
-            <li>A Közel-Kelet nemcsak átszállás, hanem önálló rövid élmény is lehet: <a href="#/utitervek/as-b">Abu-Dzabi + Maldív</a>.</li>
+            <li>A Maldív-szigetek nálunk csak Sri Lankával együtt: nyitott jegy (oda Colombo, haza Malé) + Colombo → Malé közvetlen (171 e Ft).</li>
             <li>Colombo → Malé külön vásárolva a Skyscanneren 40–43 e Ft/fő körül is megjelent – érdemes összevetni a multi-city jeggyel (<a href="#/utitervek/as-a">Sri Lanka + Maldív</a>).</li>
           </ul>
         </div>
@@ -718,7 +714,7 @@
       main.innerHTML = `
         <div class="kicker">Karibi szigetek</div>
         <h1>Melyik karibi sziget – és melyikkel kötnétek össze?</h1>
-        <p class="lede">A korábbi célok (Curaçao, Aruba, Bahamák, Dominika, Mexikó) mellé négy új sziget került: Saint Lucia, Barbados, Antigua és Jamaica. Közülük Saint Lucia és Barbados különösen ígéretes – akár jobb és olcsóbb nyaralás, mint egy Miami + Bahamák út.</p>
+        <p class="lede">A korábbi célok (Curaçao, Aruba, Bahamák, Dominika, Mexikó) mellé két új sziget került: Saint Lucia és Barbados (Antigua a gyengébb snorkel, Jamaica a biztonság miatt kimaradt). Különösen ígéretesek – akár jobb és olcsóbb nyaralás, mint egy Miami + Bahamák út.</p>
 
         <div class="sec">
           <div class="sec-h"><div><h2>Az új karibi rangsor</h2></div></div>
@@ -744,7 +740,7 @@
           <div>
             <div class="sec-h"><div><h2>Kombinációk</h2></div></div>
             <div class="card tbl-wrap"><table><tbody>${CARIB_COMBOS.map(([n, k, t, h]) => `<tr><td>${h ? `<a href="${h}">${n}</a>` : n}</td><td><span class="pill ${k}">${t}</span></td></tr>`).join('')}</tbody></table>
-            <p class="note">Regionális jegyek (febr. 16., 3 fő, egy irány): Barbados → Saint Lucia 162 e Ft (40 perc), Barbados → Antigua 217 e Ft (65 perc).</p></div>
+            <p class="note">Regionális jegyek (febr. 16., 3 fő, egy irány): Barbados → Saint Lucia 162 e Ft (40 perc).</p></div>
           </div>
           <div>
             <div class="sec-h"><div><h2>Honnan induljatok? (február)</h2><p class="sub">Retúr, 3 fő</p></div></div>
@@ -757,7 +753,7 @@
         <div class="sec">
           <div class="sec-h"><div><h2>Téli időjárás</h2></div></div>
           <div class="card tbl-wrap"><table><thead><tr><th>Úti cél</th><th class="r">Nappal</th><th class="r">Tengervíz</th><th>Jelleg</th></tr></thead><tbody>
-            ${[['Barbados', '28–30 °C', '26–28 °C', 'Meleg, viszonylag száraz'], ['Saint Lucia', '28–30 °C', '27 °C', 'Meleg, időnként záporos'], ['Antigua', '27–29 °C', '26–27 °C', 'Viszonylag száraz'], ['Jamaica', '28–30 °C', '27 °C', 'Meleg, többnyire napos'], ['Curaçao', '29–31 °C', '26–27 °C', 'Meleg, szárazabb'], ['Bahamák', '24–27 °C', '23–25 °C', 'Változékonyabb'], ['Miami', '23–26 °C', '22–24 °C', 'Hidegfrontok is lehetnek']].map(w => `<tr><td>${w[0]}</td><td class="r">${w[1]}</td><td class="r">${w[2]}</td><td>${w[3]}</td></tr>`).join('')}
+            ${[['Barbados', '28–30 °C', '26–28 °C', 'Meleg, viszonylag száraz'], ['Saint Lucia', '28–30 °C', '27 °C', 'Meleg, időnként záporos'], ['Curaçao', '29–31 °C', '26–27 °C', 'Meleg, szárazabb'], ['Bahamák', '24–27 °C', '23–25 °C', 'Változékonyabb'], ['Miami', '23–26 °C', '22–24 °C', 'Hidegfrontok is lehetnek']].map(w => `<tr><td>${w[0]}</td><td class="r">${w[1]}</td><td class="r">${w[2]}</td><td>${w[3]}</td></tr>`).join('')}
           </tbody></table></div>
         </div>`;
       main.querySelectorAll('[data-cbc]').forEach(b => b.onclick = () => { state.cbCat = +b.dataset.cbc; save(); render(); });
@@ -836,7 +832,7 @@
       <div class="sec grid g2">
         <div class="card">
           <h3 style="font-family:var(--serif);font-weight:650">Ázsia felé: stopoverrel</h3>
-          <p class="sub" style="margin-top:6px">Két emészthető hosszúságú repülés, közte rendes alvással és akár egy kis városnézéssel (Abu-Dzabi, Doha, Dubai).</p>
+          <p class="sub" style="margin-top:6px">Két emészthető hosszúságú repülés, közte rendes alvással és akár egy kis városnézéssel (Doha, Dubai).</p>
         </div>
         <div class="card">
           <h3 style="font-family:var(--serif);font-weight:650">Amerika felé: a nagyváros legyen a stopover</h3>

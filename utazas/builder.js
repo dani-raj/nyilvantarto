@@ -16,7 +16,7 @@ window.TripBuilder = (() => {
     BGI: { name: 'Barbados', sub: 'déli part', stays: [['bgi', 1]], region: 'karib', dest: 'barbados' },
     UVF: { name: 'Saint Lucia', sub: 'Rodney Bay', stays: [['slu', 1]], region: 'karib', dest: 'saintlucia' },
     CMB: { name: 'Sri Lanka', sub: 'belső terület + déli part', stays: [['sli', 0.4], ['sls', 0.6]], region: 'asia', dest: 'srilanka' },
-    MLE: { name: 'Maldív', sub: 'helyi sziget', stays: [['mle', 1]], region: 'asia', dest: 'maldiv' },
+    MLE: { name: 'Maldív', sub: 'helyi sziget – csak Sri Lankával', stays: [['mle', 1]], region: 'asia', dest: 'maldiv', pairOnly: true },
   };
   // Két tengerparti hely egy úton: [érkezés, hazaindulás]
   const PAIRS = [['UVF', 'BGI'], ['CMB', 'MLE'], ['CUR', 'AUA']];
@@ -24,6 +24,11 @@ window.TripBuilder = (() => {
   const NY_TUE = { PUJ: 229000, AUA: 312000, CUN: 414000 };
   // Korábbi konkrét multi-city jegy (nincs nyitott állású adat rá)
   const KNOWN = { 'CUR-AUA': { VIE: 1373000, url: FLM([['VIE', 'CUR', '2027-02-09'], ['CUR', 'AUA', '2027-02-18'], ['AUA', 'VIE', '2027-02-23']]), airline: 'multi-city (5. kutatás)' } };
+  // Városi szállásövezetek (külső övezet: olcsóbb, 20–40 perc a látnivalókig)
+  const ZONES = {
+    NYC: [['jc', 'Jersey City – PATH, 5–25 perc'], ['lic', 'Long Island City – metró, 10–20 perc'], ['sec', 'Secaucus – busz, 25–45 perc'], ['nbg', 'North Bergen – 20–45 perc'], ['nyc', 'Manhattan (központ)']],
+    MIA: [['ftl', 'Fort Lauderdale – Brightline 30–40 perc, saját strand'], ['msp', 'Miami Springs – reptér'], ['dor', 'Doral – autóval'], ['cgr', 'Coconut Grove – Metrorail'], ['mia', 'Belváros / Brickell (központ)'], ['miab', 'Miami Beach']],
+  };
   const CAT = ['A', 'B', 'C'], CATN = ['Kedvező', 'Közép', 'Felső közép'];
 
   const ft = n => Math.round(n).toLocaleString('hu-HU').replace(/ /g, ' ') + ' Ft';
@@ -108,7 +113,7 @@ window.TripBuilder = (() => {
     // szállások
     let lo = 0, hi = 0;
     stops.forEach(s => {
-      const list = s.kind === 'city' ? [[CITIES[s.code].stay, 1]] : BEACHES[s.code].stays;
+      const list = s.kind === 'city' ? [[(opt.zones && opt.zones[s.code]) || CITIES[s.code].stay, 1]] : BEACHES[s.code].stays;
       let dd = s.ci;
       list.forEach(([loc, share], j) => {
         const n = j === list.length - 1 ? s.nights - list.slice(0, -1).reduce((a, [, sh]) => a + Math.round(s.nights * sh), 0) : Math.round(s.nights * share);
@@ -118,10 +123,12 @@ window.TripBuilder = (() => {
         const ci_ = dd, co_ = addDays(dd, n); dd = co_;
         if (!rec) { missing = missing || `nincs szállásadat (${L.name})`; return; }
         const { r } = rec;
-        parts.push({ kind: 'stay', label: `${L.name} · ${n} éj`, sub: `${CATN[rec.used]} medián ${ft(r.med)}/éj · sáv ${ft(r.lo)}–${ft(r.hi)}/éj · ${r.n} találatból`, price: r.med * n, date: `${ci_} → ${co_}`,
+        parts.push({ kind: 'stay', label: `${L.name} · ${n} éj`, sub: `${L.transit ? L.transit + ' · ' : ''}${L.zone ? 'övezeti medián' : CATN[rec.used] + ' medián'} ${ft(r.med)}/éj · sáv ${ft(r.lo)}–${ft(r.hi)}/éj · ${r.n} találatból`, price: r.med * n, date: `${ci_} → ${co_}`,
           ex: r.ex.map(e => ({ name: e[0], rating: e[1], pn: e[2], url: BK(e[3], ci_, co_) })), search: BKS(L.ss, '', ci_, co_).replace('%2C%20&', '&') });
         lo += r.lo * n; hi += r.hi * n;
-        if (rec.fallback) warns.push(`${L.name}: nincs ${CATN[ci].toLowerCase()} adat – ${CATN[rec.used].toLowerCase()} árral számolva`);
+        if (L.zone && ci !== 1) warns.push(`${L.name}: nincs A/B/C bontás – az övezeti mediánnal számolva`);
+        if (L.zone && /Fort Lauderdale|Doral|Miami Springs/.test(L.name)) warns.push(`${L.name}: autóbérlés / parkolás külön költség lehet`);
+        if (rec.fallback && !L.zone) warns.push(`${L.name}: nincs ${CATN[ci].toLowerCase()} adat – ${CATN[rec.used].toLowerCase()} árral számolva`);
         if (r.unreliable || (r.warn && rec.used === ci && r.unreliable)) warns.push(`${L.name}: ${r.warn}`);
       });
     });
@@ -151,21 +158,23 @@ window.TripBuilder = (() => {
     if (opt.cities.includes('NYC')) cityCombos.push(['NYC']);
     if (opt.cities.includes('MIA')) cityCombos.push(['MIA']);
     if (opt.cities.includes('NYC') && opt.cities.includes('MIA')) cityCombos.push(['NYC', 'MIA']);
-    bs.forEach(b => cityCombos.forEach(cc => { if (!(cc.length && BEACHES[b].region === 'asia')) out.push({ cities: cc, beaches: [b] }); }));
+    bs.forEach(b => { if (BEACHES[b].pairOnly) return; cityCombos.forEach(cc => { if (!(cc.length && BEACHES[b].region === 'asia')) out.push({ cities: cc, beaches: [b] }); }); });
     PAIRS.forEach(p => { if (p.every(x => bs.includes(x))) out.push({ cities: [], beaches: p }); });
     return out;
   }
 
   // ── felület ──
   function render(main, ctx) {
-    const st = Object.assign({ origin: 'best', cat: 1, cities: ['NYC', 'MIA'], beaches: ['CUN', 'SJO', 'PUJ', 'CUR', 'AUA', 'BGI', 'UVF', 'CMB', 'MLE'], cityN: 4, family: true, nyTue: true, sel: null }, JSON.parse(localStorage.getItem('tb') || '{}'));
+    const st = Object.assign({ origin: 'best', cat: 1, cities: ['NYC', 'MIA'], beaches: ['CUN', 'SJO', 'PUJ', 'CUR', 'AUA', 'BGI', 'UVF', 'CMB', 'MLE'], cityN: 4, family: true, nyTue: true, sel: null, zNYC: 'jc', zMIA: 'ftl' }, JSON.parse(localStorage.getItem('tb') || '{}'));
+    if (!st.zNYC) st.zNYC = 'jc'; if (!st.zMIA) st.zMIA = 'ftl';
+    if (st.sel && st.sel.beaches && st.sel.beaches.length === 1 && st.sel.beaches[0] === 'MLE') st.sel = null;
     const save = () => localStorage.setItem('tb', JSON.stringify(st));
     main.innerHTML = `<div class="kicker">Útvonal-építő</div><h1>Rakjátok össze – az oldal beárazza</h1><p class="lede">Betöltöm az árazási modulokat…</p>`;
     load().then(() => draw()).catch(e => {
       main.innerHTML = `<div class="kicker">Útvonal-építő</div><h1>Az adatok nem tölthetők be</h1><p class="lede">Az útvonal-építő a <code>adat/</code> mappa fájljait olvassa, ehhez az oldalt helyi szerverről (Inditas.bat) vagy az élő linkről kell megnyitni. (${e.message})</p>`;
     });
 
-    function opts() { return { origin: st.origin, cities: st.cities, beaches: st.beaches, cityN: st.cityN, family: st.family, nyTue: st.nyTue }; }
+    function opts() { return { origin: st.origin, cities: st.cities, beaches: st.beaches, cityN: st.cityN, family: st.family, nyTue: st.nyTue, zones: { NYC: st.zNYC, MIA: st.zMIA } }; }
 
     function draw() {
       const o = opts();
@@ -190,7 +199,11 @@ window.TripBuilder = (() => {
         <div class="sec card helper">
           <div class="controls"><div class="ctl">Kedvenc városok ${['NYC', 'MIA'].map(c => chip('tc', c, CITIES[c].name, st.cities.includes(c))).join('')}</div>
             <div class="ctl">Városban töltött éjszakák ${seg('tn', [[3, '3'], [4, '4'], [5, '5']], st.cityN)}</div></div>
-          <div class="controls"><div class="ctl" style="flex-wrap:wrap">Célok ${Object.entries(BEACHES).map(([k, b]) => chip('tbch', k, b.name, st.beaches.includes(k))).join('')}
+          <div class="controls">
+            <div class="ctl">New York szállás <select id="tbzn">${ZONES.NYC.map(([v, l]) => `<option value="${v}" ${v === st.zNYC ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+            <div class="ctl">Miami szállás <select id="tbzm">${ZONES.MIA.map(([v, l]) => `<option value="${v}" ${v === st.zMIA ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+          </div>
+          <div class="controls"><div class="ctl" style="flex-wrap:wrap">Célok ${Object.entries(BEACHES).map(([k, b]) => chip('tbch', k, b.pairOnly ? b.name + ' (Sri Lankával)' : b.name, st.beaches.includes(k))).join('')}
             <button class="chip ghost" data-tball="karib">Karib mind</button><button class="chip ghost" data-tball="asia">Ázsia mind</button></div></div>
           <div class="controls">
             <div class="ctl">Indulás ${seg('to', [['best', 'Legolcsóbb'], ['VIE', 'Bécs'], ['BUD', 'Budapest']], st.origin)}</div>
@@ -224,6 +237,8 @@ window.TripBuilder = (() => {
       main.querySelectorAll('[data-tn]').forEach(b => b.onclick = () => { st.cityN = +b.dataset.tn; re(); });
       main.querySelectorAll('[data-to]').forEach(b => b.onclick = () => { st.origin = b.dataset.to; re(); });
       main.querySelectorAll('[data-tcat]').forEach(b => b.onclick = () => { st.cat = +b.dataset.tcat; re(); });
+      main.querySelector('#tbzn').onchange = e => { st.zNYC = e.target.value; re(); };
+      main.querySelector('#tbzm').onchange = e => { st.zMIA = e.target.value; re(); };
       main.querySelector('#tbfam').onchange = e => { st.family = e.target.checked; re(); };
       main.querySelector('#tbtue').onchange = e => { st.nyTue = e.target.checked; re(); };
       main.querySelectorAll('.tb-row').forEach(tr => tr.onclick = () => { st.sel = JSON.parse(tr.dataset.pick); save(); draw(); document.getElementById('tbdetail').scrollIntoView({ behavior: 'smooth' }); });
@@ -233,7 +248,7 @@ window.TripBuilder = (() => {
     function detail(spec, o) {
       const r = bestOrigin(spec, st.cat, o);
       const cityOpts = [[[], 'Nincs város'], [['NYC'], 'New York'], [['MIA'], 'Miami'], [['NYC', 'MIA'], 'New York + Miami']];
-      const beachOpts = [...Object.keys(BEACHES).map(k => [[k], `${BEACHES[k].name}${BEACHES[k].sub ? ' (' + BEACHES[k].sub + ')' : ''}`]), ...PAIRS.map(p => [p, p.map(stopName).join(' + ')])];
+      const beachOpts = [...Object.keys(BEACHES).filter(k => !BEACHES[k].pairOnly).map(k => [[k], `${BEACHES[k].name}${BEACHES[k].sub ? ' (' + BEACHES[k].sub + ')' : ''}`]), ...PAIRS.map(p => [p, p.map(stopName).join(' + ')])];
       const asia = spec.beaches.some(b => BEACHES[b].region === 'asia');
       return `<div class="card tb-detail">
         <div class="sec-h" style="margin-bottom:6px"><div><div class="kicker">Kiválasztott útvonal</div><h2>${specName(spec)}</h2></div>
