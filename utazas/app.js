@@ -34,54 +34,68 @@
     root.querySelectorAll('[data-tip]').forEach(el => {
       el.addEventListener('mousemove', e => showTip(getHtml(el.dataset.tip), e));
       el.addEventListener('mouseleave', hideTip);
+      el.addEventListener('touchstart', e => { const t = e.touches[0]; showTip(getHtml(el.dataset.tip), { clientX: t.clientX, clientY: t.clientY }); clearTimeout(el._tt); el._tt = setTimeout(hideTip, 2500); }, { passive: true });
     });
   }
 
   // ── navigáció ──
+  const rerender = () => route();
   const PAGES = [
-    { id: '', name: 'Áttekintés', fn: viewHome },
-    { id: 'epito', name: 'Útvonal-építő', fn: () => TripBuilder.render(main) },
-    { id: 'arak', name: 'Ár-adatbázis', fn: viewPrices },
-    { id: 'utitervek', name: 'Konkrét útitervek', fn: viewItins },
-    { id: 'karib', name: 'Karibi szigetek', fn: viewCarib },
-    { id: 'london', name: 'London mint kiindulópont', fn: viewLondon },
-    { id: 'regio', name: 'Régiós kapcsolatok', fn: viewRegion },
-    { id: 'linkek', name: 'Repjegy- és szálláslinkek', fn: viewLinks },
-    { id: 'bontas', name: 'Repjegy vs. szállás', fn: viewSplit },
-    { id: 'kombo', name: 'Kombinált utak', fn: viewCombos },
-    { id: 'idozites', name: 'Időzítés és repülés', fn: viewTiming },
-    { id: 'keret', name: 'Mit kaptok a keretért?', fn: viewBudget },
-    { id: 'elmeny', name: 'Élmény és időjárás', fn: viewExperience },
-    { id: 'teendok', name: 'Teendők és korlátok', fn: viewTodo },
+    { id: '', name: 'Ajánlások', fn: () => App.home(main, rerender), needs: true, main: true },
+    { id: 'osszehasonlitas', name: 'Összehasonlítás', fn: () => App.compare(main, rerender), needs: true, main: true },
+    { id: 'epito', name: 'Útvonal-építő', fn: () => TripBuilder.render(main), main: true },
+    { id: 'foglalas', name: 'Foglalási lépések', fn: () => App.booking(main, rerender), needs: true, main: true },
+    { id: 'celok', name: 'Úti célok', fn: () => App.dests(main), main: true },
+    { id: 'attekintes', name: 'Részletes áttekintés (korábbi)', fn: viewHome, hatter: true },
+    { id: 'arak', name: 'Ár-adatbázis', fn: viewPrices, hatter: true },
+    { id: 'utitervek', name: 'Konkrét útitervek', fn: viewItins, hatter: true },
+    { id: 'karib', name: 'Karibi szigetek', fn: viewCarib, hatter: true },
+    { id: 'london', name: 'London mint kiindulópont', fn: viewLondon, hatter: true },
+    { id: 'regio', name: 'Régiós kapcsolatok', fn: viewRegion, hatter: true },
+    { id: 'linkek', name: 'Repjegy- és szálláslinkek', fn: viewLinks, hatter: true },
+    { id: 'bontas', name: 'Repjegy vs. szállás', fn: viewSplit, hatter: true },
+    { id: 'kombo', name: 'Kombinált utak', fn: viewCombos, hatter: true },
+    { id: 'idozites', name: 'Időzítés és repülés', fn: viewTiming, hatter: true },
+    { id: 'keret', name: 'Mit kaptok a keretért?', fn: viewBudget, hatter: true },
+    { id: 'elmeny', name: 'Élmény és időjárás', fn: viewExperience, hatter: true },
+    { id: 'teendok', name: 'Teendők és korlátok', fn: viewTodo, hatter: true },
   ];
   function buildNav() {
-    let h = '<div class="nav-g">Döntés</div>';
-    h += PAGES.map(p => `<a class="nav-a" href="#/${p.id}" data-r="/${p.id}">${p.name}</a>`).join('');
-    REGIONS.forEach(r => {
-      h += `<div class="nav-g">${r.name}</div>`;
-      h += DESTS.filter(d => d.region === r.id).map(d =>
-        `<a class="nav-a" href="#/d/${d.id}" data-r="/d/${d.id}"><img class="thumb" loading="lazy" alt="" src="${IMG(d.hero, 80)}" onerror="this.style.visibility='hidden'">${d.name}</a>`).join('');
-    });
+    let h = PAGES.filter(p => p.main).map(p => `<a class="nav-a big" href="#/${p.id}" data-r="/${p.id}">${p.name}</a>`).join('');
+    h += `<details class="nav-h" ${localStorage.getItem('nav-h') === '1' ? 'open' : ''}><summary class="nav-g">Háttér és módszertan</summary>${PAGES.filter(p => p.hatter).map(p => `<a class="nav-a" href="#/${p.id}" data-r="/${p.id}">${p.name}</a>`).join('')}</details>`;
     $('#nav').innerHTML = h;
+    $('#nav').querySelector('.nav-h').addEventListener('toggle', e => localStorage.setItem('nav-h', e.target.open ? '1' : '0'));
+    if (!document.getElementById('menubtn')) {
+      const b = document.createElement('button'); b.id = 'menubtn'; b.className = 'menubtn'; b.innerHTML = '☰ Menü';
+      b.onclick = () => document.getElementById('side').classList.toggle('open');
+      document.body.appendChild(b);
+      const sc = document.createElement('div'); sc.id = 'scrim'; sc.onclick = () => document.getElementById('side').classList.remove('open'); document.body.appendChild(sc);
+    }
   }
-  function route() {
+  async function route() {
     hideTip();
-    const path = location.hash.replace(/^#/, '') || '/';
-    document.querySelectorAll('.nav-a').forEach(a => a.classList.toggle('on', a.dataset.r === path));
-    const on = document.querySelector('.nav-a.on');
-    if (on && innerWidth <= 900) on.scrollIntoView({ inline: 'center', block: 'nearest' });
+    document.getElementById('side').classList.remove('open');
+    let full = location.hash.replace(/^#/, '') || '/';
+    const qi = full.indexOf('?');
+    if (qi >= 0) { App.applyQuery(full.slice(qi + 1)); history.replaceState(null, '', '#' + full.slice(0, qi)); full = full.slice(0, qi); }
+    const path = full;
     const m = path.match(/^\/d\/(\w+)/);
     const sub = path.match(/^\/(\w+)\/([\w-]+)$/);
+    const pid = m ? '/celok' : sub ? '/' + sub[1] : path;
+    document.querySelectorAll('.nav-a').forEach(a => a.classList.toggle('on', a.dataset.r === pid));
     window.scrollTo(0, 0);
-    if (m && destById[m[1]]) viewDest(destById[m[1]]);
-    else if (sub && !m) {
-      const pg = PAGES.find(p => p.id === sub[1]);
-      document.querySelectorAll('.nav-a').forEach(a => a.classList.toggle('on', a.dataset.r === '/' + sub[1]));
-      (pg || PAGES[0]).fn();
-      const el = document.getElementById(sub[2]);
-      if (el) setTimeout(() => window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 64), 30);
+    const pg = m ? null : PAGES.find(p => p.id === (sub ? sub[1] : path.slice(1))) || PAGES[0];
+    if (pg && pg.needs && !TripBuilder.loaded()) {
+      main.innerHTML = '<p class="lede">Betöltöm az árakat…</p>';
+      try { await TripBuilder.load(); } catch (e) { main.innerHTML = `<h1>Az árak nem tölthetők be</h1><p class="lede">Az oldalt helyi szerverről (Inditas.bat) vagy az élő linkről nyissátok meg. (${e.message})</p>`; return; }
     }
-    else (PAGES.find(p => '/' + p.id === path) || PAGES[0]).fn();
+    if (m && destById[m[1]]) viewDest(destById[m[1]]);
+    else {
+      pg.fn();
+      if (pg.hatter) main.insertAdjacentHTML('afterbegin', `<div class="hatter-note">Háttér és módszertan – korábbi kutatási adatok. Az aktuális, egységes árak az <a href="#/osszehasonlitas">Összehasonlításban</a> és az <a href="#/epito">Útvonal-építőben</a> vannak.</div>`);
+      if (sub) { const el = document.getElementById(sub[2]); if (el) setTimeout(() => window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 64), 30); }
+    }
+    if (TripBuilder.loaded()) App.bottom(); else TripBuilder.load().then(() => App.bottom()).catch(() => {});
   }
 
   const seg = (name, opts, cur) =>
@@ -1058,6 +1072,10 @@
           <p class="note">Repjegy + szállás, a teljes családra (3 fő). Étkezés, transzfer, autó, programok nélkül.${inB ? ' Saját változatot az <a href="#/epito">útvonal-építőben</a> rakhattok össze.' : ''}</p>
         </div>`; })() : ''}
 
+      ${its.length ? `<div class="sec"><div class="sec-h"><div><h2>Útitervek ezzel a hellyel</h2><p class="sub">Repjegy + szállás A / B / C, február 9–23.</p></div><a href="#/epito">→ Saját változat az útvonal-építőben</a></div>
+        <div class="grid g3">${its.map(i => `<a class="fcard" href="#/utitervek/${i.id}"><div class="ph" style="background-image:url('${IMG(i.img, 600)}')"></div><div class="bd"><span class="pill ${VERDICT[i.verdict][0]}">${VERDICT[i.verdict][1]}</span><h3>${i.name}</h3><div class="abc">${i.totals.map((t, k) => `<span><i>${CATS[k].short}</i>${t == null ? '–' : typeof t === 'number' ? dec(t, 2) + ' M' : t}</span>`).join('')}</div><p>${i.nights.map(n => n[0] + ' ' + n[1] + ' éj').join(' → ')}</p></div></a>`).join('')}</div></div>` : ''}
+
+      ${d.cautions.length ? `<div class="sec riskbox"><b>🔺 Amire figyelni kell</b><ul>${d.cautions.map(c => `<li>${c}</li>`).join('')}</ul></div>` : ''}
       <div class="sec split">
         <div>
           <div class="kicker">Vlog</div>
@@ -1078,6 +1096,7 @@
         <div class="gallery">${d.gallery.map(([f, c]) => `<a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(f)}" target="_blank" rel="noopener"><figure><img loading="lazy" src="${IMG(f, 700)}" alt="${esc(c)}" onerror="this.closest('a').remove()"><figcaption>${c}</figcaption></figure></a>`).join('')}</div>
       </div>
 
+      <details class="sec more"><summary>Részletes adatok: árak, járatok, szállások, linkek</summary>
       ${(p || bt || sc || combos.length) ? `<div class="sec">
         <div class="sec-h"><div><h2>Árak és pontok</h2></div><a href="#/arak">→ Összevetés a többivel</a></div>
         <div class="grid g2">
@@ -1095,9 +1114,6 @@
 
       ${pf ? `<div class="sec"><div class="sec-h"><div><h2>Repjegy-keresések időszakonként</h2><p class="sub">Retúr, három főre – a link a beállított keresést nyitja meg</p></div></div>
         <div class="grid g3">${PERIODS.map(p => `<a class="card" href="${pf[p.id][1]}" target="_blank" rel="noopener" style="text-decoration:none;color:var(--ink)"><div class="sub">${p.long}</div><div style="font-family:var(--serif);font-size:22px;font-weight:650">${pf[p.id][0]}</div><div style="color:var(--accent);font-size:13.5px;font-weight:500">Keresés megnyitása →</div></a>`).join('')}</div></div>` : ''}
-
-      ${its.length ? `<div class="sec"><div class="sec-h"><div><h2>Konkrét útitervek ezzel a hellyel</h2><p class="sub">Repjegy + szállás A / B / C, február 9–23.</p></div></div>
-        <div class="grid g3">${its.map(i => `<a class="fcard" href="#/utitervek/${i.id}"><div class="ph" style="background-image:url('${IMG(i.img, 600)}')"></div><div class="bd"><span class="pill ${VERDICT[i.verdict][0]}">${VERDICT[i.verdict][1]}</span><h3>${i.name}</h3><div class="abc">${i.totals.map((t, k) => `<span><i>${CATS[k].short}</i>${t == null ? '–' : typeof t === 'number' ? dec(t, 2) + ' M' : t}</span>`).join('')}</div><p>${i.nights.map(n => n[0] + ' ' + n[1] + ' éj').join(' → ')}</p></div></a>`).join('')}</div></div>` : ''}
 
       ${itStays.length ? `<div class="sec"><div class="sec-h"><div><h2>Szállások az útitervekből</h2><p class="sub">Pontos dátumokra lekérve, három szálláskategóriában</p></div></div>
         <div class="card tbl-wrap"><table class="it-tbl"><thead><tr><th>Hely / útiterv</th>${CATS.map(k => `<th>${k.short} – ${k.label}</th>`).join('')}</tr></thead><tbody>
@@ -1118,7 +1134,7 @@
       ${d.costs ? `<div class="sec"><div class="sec-h"><div><h2>Költségbecslés</h2></div></div><div class="card"><table><tbody>${d.costs.map(c => `<tr><td>${c[0]}</td><td class="r">${c[1]}</td></tr>`).join('')}</tbody></table></div></div>` : ''}
       ${d.id === 'srilanka' ? slMaldivBudget() : ''}
       ${d.extra ? `<div class="sec card"><p style="margin:0">${d.extra}</p></div>` : ''}
-      ${d.cautions.length ? `<div class="sec warn"><b>Amire figyelni kell</b><ul>${d.cautions.map(c => `<li>${c}</li>`).join('')}</ul></div>` : ''}
+      </details>
     `;
   }
   function slMaldivBudget() {
