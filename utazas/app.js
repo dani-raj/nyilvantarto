@@ -1052,6 +1052,16 @@
       </div>
       ${facts.length ? `<div class="facts">${facts.map(f => `<div class="fact"><b>${f[0]}</b><span>${f[1]}</span></div>`).join('')}</div>` : ''}
 
+      ${BEST[d.id] ? (() => { const b = BEST[d.id]; const inB = ['mexiko','costarica','dominika','curacao','aruba','barbados','saintlucia','srilanka','maldiv','newyork','miami'].includes(d.id);
+        return `<div class="sec card best">
+          <div class="best-head"><div><div class="kicker">Így érdemes menni</div><h2>Mikor, honnan, hogyan – a legjobb konstrukció</h2></div>
+            <div class="best-price"><span>Tipikus végösszeg</span><b>${b.price}</b><span>${b.priceNote}</span></div></div>
+          <div class="best-grid">
+            ${[['Mikor', b.when], ['Repülés', b.flight], ['Átszállás, továbbutazás', b.transfer], ['Hol aludjatok', b.stay], ['Legjobb kombináció', b.combo], ['Tipp', b.tip]].map(([t, v]) => `<div class="best-row"><div class="best-k">${t}</div><div class="best-v">${v}</div></div>`).join('')}
+          </div>
+          <p class="note">Repjegy + szállás, a teljes családra (3 fő). Étkezés, transzfer, autó, programok nélkül.${inB ? ' Saját változatot az <a href="#/epito">útvonal-építőben</a> rakhattok össze.' : ''}</p>
+        </div>`; })() : ''}
+
       <div class="sec split">
         <div>
           <div class="kicker">Vlog</div>
