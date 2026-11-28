@@ -1,0 +1,31 @@
+{
+  "_info": "A rész, febr. 9–23., Bécsből, retúr. Booking.com, 2 felnőtt + 1 gyerek (3 év), keresve: 2026-11-28. stops = összesített átszállás oda-vissza. A link a FL(origin, arrive, depart, return, sort) mintából újraépíthető.",
+  "fields": ["period", "origin", "type", "arrive", "home_from", "offer", "price_huf", "airline", "stops_total", "sort", "note"],
+  "rows": [
+    ["feb", "VIE", "roundtrip", "NYC", "NYC", "cheapest", 442854, "SAS", 2, "CHEAPEST", ""],
+    ["feb", "VIE", "roundtrip", "NYC", "NYC", "fastest", 765804, "Austrian", 0, "FASTEST", "közvetlen"],
+    ["feb", "VIE", "roundtrip", "MIA", "MIA", "cheapest", 685905, "TAP Portugal", 2, "CHEAPEST", ""],
+    ["feb", "VIE", "roundtrip", "MIA", "MIA", "fastest", 875015, "Lufthansa, Swiss", 2, "FASTEST", ""],
+    ["feb", "VIE", "roundtrip", "CUN", "CUN", "cheapest", 938199, "Swiss, Air Canada", 2, "BEST", "3 átszállással 883 994 (BA)"],
+    ["feb", "VIE", "roundtrip", "CUN", "CUN", "fastest", 1450058, "KLM, Swiss", 2, "FASTEST", ""],
+    ["feb", "VIE", "roundtrip", "SJO", "SJO", "cheapest", 915535, "Air Canada", 2, "CHEAPEST", ""],
+    ["feb", "VIE", "roundtrip", "SJO", "SJO", "fastest", 1347828, "Lufthansa", 2, "FASTEST", ""],
+    ["feb", "VIE", "roundtrip", "PUJ", "PUJ", "cheapest", 864102, "Air Canada", 2, "CHEAPEST", ""],
+    ["feb", "VIE", "roundtrip", "PUJ", "PUJ", "fastest", 1683977, "Lufthansa, Condor", 2, "FASTEST", ""],
+    ["feb", "VIE", "roundtrip", "CUR", "CUR", "cheapest", 1326211, "KLM", 2, "BEST", "3 átszállással 1 214 776"],
+    ["feb", "VIE", "roundtrip", "CUR", "CUR", "fastest", 2997130, "Austrian, KLM", 2, "FASTEST", "nagy felár"],
+    ["feb", "VIE", "roundtrip", "AUA", "AUA", "cheapest", 942682, "Air Canada", 3, "CHEAPEST", "nincs ≤2 átszállásos"],
+    ["feb", "VIE", "roundtrip", "AUA", "AUA", "fastest", 4171543, "Austrian, KLM", 3, "FASTEST", "irreális"],
+    ["feb", "VIE", "roundtrip", "NAS", "NAS", "cheapest", 832736, "Air Canada", 2, "CHEAPEST", ""],
+    ["feb", "VIE", "roundtrip", "NAS", "NAS", "fastest", 1226258, "Lufthansa, United", 3, "FASTEST", ""],
+    ["feb", "VIE", "roundtrip", "BGI", "BGI", "cheapest", 940056, "British Airways", 2, "BEST", "3 átszállással 706 301 (Condor); londoni reptérváltás?"],
+    ["feb", "VIE", "roundtrip", "BGI", "BGI", "fastest", 3377108, "Austrian, KLM", 3, "FASTEST", "irreális"],
+    ["feb", "VIE", "roundtrip", "UVF", "UVF", "cheapest", 828097, "British Airways", 2, "CHEAPEST", "egyben a leggyorsabb is; londoni reptérváltás?"],
+    ["feb", "VIE", "roundtrip", "ANU", "ANU", "cheapest", 956995, "British Airways", 2, "CHEAPEST", "londoni reptérváltás?"],
+    ["feb", "VIE", "roundtrip", "ANU", "ANU", "alt3stop", 827878, "Condor", 3, "FASTEST", "olcsóbb, de 3 átszállás"],
+    ["feb", "VIE", "roundtrip", "CMB", "CMB", "cheapest", 800256, "Qatar Airways", 2, "CHEAPEST", ""],
+    ["feb", "VIE", "roundtrip", "CMB", "CMB", "fastest", 1826268, "Turkish Airlines", 2, "FASTEST", ""],
+    ["feb", "VIE", "roundtrip", "MLE", "MLE", "cheapest", 695422, "Qatar Airways", 2, "CHEAPEST", "szigettranszfer nélkül"],
+    ["feb", "VIE", "roundtrip", "MLE", "MLE", "fastest", 1437840, "Austrian", 0, "FASTEST", "közvetlen"]
+  ]
+}

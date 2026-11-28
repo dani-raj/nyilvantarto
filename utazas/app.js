@@ -40,6 +40,7 @@
   // ── navigáció ──
   const PAGES = [
     { id: '', name: 'Áttekintés', fn: viewHome },
+    { id: 'epito', name: 'Útvonal-építő', fn: () => TripBuilder.render(main) },
     { id: 'arak', name: 'Ár-adatbázis', fn: viewPrices },
     { id: 'utitervek', name: 'Konkrét útitervek', fn: viewItins },
     { id: 'karib', name: 'Karibi szigetek', fn: viewCarib },
@@ -168,6 +169,8 @@
         <b>A lényeg egy bekezdésben:</b> februárban utazzatok – szinte mindenhol 0,3–1,5 M Ft-tal olcsóbb, mint december végén. Ha nem kell nagyváros, az Indiai-óceán a legjobb ár-érték: <a href="#/utitervek/as-a">Sri Lanka + Maldív</a> vagy <a href="#/utitervek/as-b">Abu-Dzabi + Maldív</a>, 1,4–2,0 M Ft. A Karib-térségben az új győztes a <a href="#/utitervek/cb-a">Saint Lucia + Barbados</a> (kb. 2,5 M Ft), mellette <a href="#/d/curacao">Curaçao</a> és <a href="#/d/mexiko">Mexikó</a>. Várossal: <a href="#/d/dominika">New York + Bayahibe</a>. Miami és New York önmagában két hétre nem éri meg; Londonon át csak akkor, ha a jegy legalább 250–300 e Ft-tal olcsóbb.
       </div>
 
+      <a class="sec card tb-cta" href="#/epito"><div><div class="kicker">Új · Útvonal-építő</div><b>Kedvenc városok + célok → az oldal összerakja és darabonként beárazza az útvonalakat</b><p class="sub" style="margin-top:4px">New York, Miami, Karib-térség, Sri Lanka, Maldív – hosszú távú jegy, regionális járatok, szállás, mind konkrét Booking-linkkel. Bármelyik elem cserélhető (pl. Mexikó → Costa Rica).</p></div><span class="btn">Megnyitás →</span></a>
+
       <div class="sec card helper" id="helper">
         <div class="sec-h"><div><h2>Döntéssegéd</h2><p class="sub">Állítsátok be, mi számít – a lista azonnal frissül. Repjegy + szállás, három főre.</p></div></div>
         <div class="controls">
@@ -288,6 +291,7 @@
       <div class="sec">
         <div class="sec-h"><div><h2>Az oldal részei</h2></div></div>
         <div class="grid g3">${[
+          ['epito', 'Útvonal-építő', 'Kedvenc városok és célok alapján összerakott, darabonként beárazott útvonalak, cserélhető elemekkel.'],
           ['arak', 'Ár-adatbázis', `${DB.length} útvonal, 3 időszak, 3 szállásszint – szűrés régióra, típusra, keretre.`],
           ['utitervek', 'Konkrét útitervek', `${ITINS.length} kidolgozott út dátummal, járattal, szállásnévvel, linkekkel.`],
           ['karib', 'Karibi szigetek', 'Új rangsor, árlista, szigetpontok, kombinációk – Saint Lucia, Barbados, Antigua, Jamaica.'],

@@ -1,0 +1,17 @@
+{
+  "_info": "A rész, 1. kör: febr. 9–23., Budapestről, retúr, offer=family (legolcsóbb, összesen legfeljebb 2 átszállással; ha nincs ilyen, fallback). Booking.com, 2 felnőtt + 1 gyerek (3 év), keresve: 2026-11-28. A link a FL(origin, arrive, depart, return, sort) mintából újraépíthető.",
+  "fields": ["period", "origin", "type", "arrive", "home_from", "offer", "price_huf", "airline", "stops_total", "sort", "note"],
+  "rows": [
+    ["feb", "BUD", "roundtrip", "NYC", "NYC", "family", 688765, "LOT Polish Airlines", 2, "BEST", "3 átszállással 521 872 (SAS); közvetlen nincs"],
+    ["feb", "BUD", "roundtrip", "MIA", "MIA", "family", 660575, "KLM, Air France", 2, "CHEAPEST", ""],
+    ["feb", "BUD", "roundtrip", "CUN", "CUN", "family", 1128219, "Swiss", 2, "BEST", "4 átszállással 1 009 363"],
+    ["feb", "BUD", "roundtrip", "SJO", "SJO", "family", 1198419, "Lufthansa", 2, "BEST", "4 átszállással 955 888 (Air Canada)"],
+    ["feb", "BUD", "roundtrip", "PUJ", "PUJ", "family", 852751, "British Airways", 2, "CHEAPEST", "londoni reptérváltás?"],
+    ["feb", "BUD", "roundtrip", "CUR", "CUR", "family", 1306017, "KLM", 2, "BEST", "3 átszállással 1 211 827"],
+    ["feb", "BUD", "roundtrip", "NAS", "NAS", "fallback", 935545, "Air Canada", 4, "CHEAPEST", "nincs ≤2 átszállásos – Bécsből jobb (832 736, 2 átsz.)"],
+    ["feb", "BUD", "roundtrip", "BGI", "BGI", "family", 957829, "British Airways", 2, "BEST", "3 átszállással 874 905 (KLM); londoni reptérváltás?"],
+    ["feb", "BUD", "roundtrip", "UVF", "UVF", "fallback", 2099500, "Ryanair, WestJet", 6, "CHEAPEST", "kisgyerekkel nem ajánlott – Bécsből 828 097, 2 átsz."],
+    ["feb", "BUD", "roundtrip", "CMB", "CMB", "family", 1227587, "Emirates", 2, "BEST", "4 átszállással 836 317 – Bécsből jobb (800 256, Qatar)"],
+    ["feb", "BUD", "roundtrip", "MLE", "MLE", "family", 1056203, "Emirates", 2, "BEST", "4 átszállással 882 209 – Bécsből jobb (695 422, Qatar)"]
+  ]
+}
