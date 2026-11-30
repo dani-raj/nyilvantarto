@@ -15,7 +15,12 @@ window.App = (() => {
   const unit = () => G.pp ? 'fejenként (a családi ár harmada)' : '3 főre összesen';
   const CATN = ['Kedvező', 'Közép', 'Felső közép'];
   const selectTrip = spec => { G.trip = TB().specKey(spec); saveG(); location.hash = '#/foglalas'; };
-  const toBuilder = spec => { const t = JSON.parse(localStorage.getItem('tb') || '{}'); t.sel = spec; localStorage.setItem('tb', JSON.stringify(t)); location.hash = '#/epito'; };
+  const toBuilder = spec => {
+    const t = JSON.parse(localStorage.getItem('tb') || '{}');
+    t.sel = { cities: [...(spec.cities || [])], beaches: [...spec.beaches] }; t.focus = 1;
+    localStorage.setItem('tb', JSON.stringify(t));
+    if (location.hash === '#/epito') window.dispatchEvent(new HashChangeEvent('hashchange')); else location.hash = '#/epito';
+  };
   const seg = (name, opts, cur) => `<div class="seg" role="group">${opts.map(([v, l]) => `<button data-${name}="${v}" class="${String(v) === String(cur) ? 'on' : ''}">${l}</button>`).join('')}</div>`;
   const dots = n => `<span class="dots">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= n ? 'f' : ''}"></i>`).join('')}</span>`;
   const loadTxt = r => `≈${r.load.hours} óra oda${r.load.stops != null ? ` · ${r.load.stops} átszállás összesen` : ''}${r.load.regionals ? ` · ${r.load.regionals} regionális repülés` : ''} · ${r.load.tz > 0 ? '+' : ''}${String(r.load.tz).replace('.', ',')} óra`;

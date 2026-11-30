@@ -254,8 +254,13 @@ window.TripBuilder = (() => {
   // ── Útvonal-építő felület ──
   function render(main) {
     const st = Object.assign({ cities: ['NYC', 'MIA'], beaches: Object.keys(BEACHES), sel: null }, JSON.parse(localStorage.getItem('tb') || '{}'));
-    if (st.sel && st.sel.beaches && st.sel.beaches.length === 1 && st.sel.beaches[0] === 'MLE') st.sel = null;
+    if (st.sel && (!st.sel.beaches || !st.sel.beaches.length || !st.sel.beaches.every(b => BEACHES[b]) || !(st.sel.cities || []).every(c => CITIES[c]))) st.sel = null;
+    if (st.sel && st.sel.beaches.length === 1 && BEACHES[st.sel.beaches[0]].pairOnly) st.sel = null;
+    // A máshonnan (kezdőlap, összehasonlítás) kért útvonal mindig maradjon kiválasztva: a szűrőkbe is bekerül
+    if (st.sel) { st.cities = [...new Set([...(st.cities || []), ...(st.sel.cities || [])])]; st.beaches = [...new Set([...(st.beaches || []), ...st.sel.beaches])]; }
+    let focus = !!st.focus; delete st.focus;
     const save = () => localStorage.setItem('tb', JSON.stringify({ cities: st.cities, beaches: st.beaches, sel: st.sel }));
+    save();
     main.innerHTML = `<div class="kicker">Útvonal-építő</div><h1>Rakjátok össze – az oldal beárazza</h1><p class="lede">Betöltöm az árazási modulokat…</p>`;
     load().then(() => draw()).catch(e => { main.innerHTML = `<div class="kicker">Útvonal-építő</div><h1>Az adatok nem tölthetők be</h1><p class="lede">Az oldalt helyi szerverről (Inditas.bat) vagy az élő linkről kell megnyitni. (${e.message})</p>`; });
 
@@ -299,6 +304,7 @@ window.TripBuilder = (() => {
       main.querySelectorAll('[data-tball]').forEach(b => b.onclick = () => { const g = Object.keys(BEACHES).filter(k => BEACHES[k].region === b.dataset.tball); const allOn = g.every(k => st.beaches.includes(k)); st.beaches = allOn ? st.beaches.filter(k => !g.includes(k)) : [...new Set([...st.beaches, ...g])]; re(); });
       main.querySelectorAll('.tb-row').forEach(tr => tr.onclick = () => { st.sel = JSON.parse(tr.dataset.pick); save(); draw(); document.getElementById('tbdetail').scrollIntoView({ behavior: 'smooth' }); });
       bindDetail();
+      if (focus) { focus = false; setTimeout(() => { const el = document.getElementById('tbdetail'); if (el) window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 70); }, 60); }
     }
 
     function detail(spec) {
@@ -314,7 +320,7 @@ window.TripBuilder = (() => {
           <div class="ctl">Tengerpart <select id="tbsb">${beachOpts.map(([v, l]) => `<option value='${JSON.stringify(v)}' ${JSON.stringify(v) === JSON.stringify(spec.beaches) ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
           <button class="btn" id="tbpick">Ezt választom → foglalási lépések</button></div>
         ${timeline(r)}
-        ${r.missing ? `<div class="warn">Ehhez a kombinációhoz hiányzik adat: ${r.missing}.</div>` : ''}
+        ${r.missing ? `<div class="warn">Ehhez az úthoz a kiválasztott időszakban nincs adat (${r.missing}). <button class="btn ghost" id="tbper">Átváltás febr. 9–23.-ra</button></div>` : ''}
         <table class="tb-parts"><tbody>${partsRows(r)}
           <tr><td></td><td><b>Repülés összesen</b></td><td class="r"><b>${ft(r.flights)}</b></td></tr>
           <tr><td></td><td><b>Szállás összesen</b> <span class="sub">(medián éjszakai árral)</span></td><td class="r"><b>${ft(r.stays)}</b></td></tr>
@@ -337,6 +343,7 @@ window.TripBuilder = (() => {
       };
       sc.onchange = upd; sb.onchange = upd;
       main.querySelector('#tbpick').onclick = () => window.App.selectTrip(st.sel);
+      const tp = main.querySelector('#tbper'); if (tp) tp.onclick = () => { G().period = 'feb9'; localStorage.setItem('g', JSON.stringify(G())); draw(); };
     }
     function dPrompt(list) {
       const items = list.map(r => {
@@ -350,6 +357,7 @@ window.TripBuilder = (() => {
   }
   // Napi idővonal és tételsorok (a foglalási oldal is használja)
   function timeline(r) {
+    if (!r.stops || !r.stops.length) return '';
     const rows = [];
     const oName = r.origin === 'VIE' ? 'Bécs' : 'Budapest';
     rows.push([r.dates ? r.dates[0] : '2027-02-09', `✈ ${oName} → ${stopName(r.stops[0].code)}`]);
