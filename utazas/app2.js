@@ -1,6 +1,6 @@
 /* Új, döntésközpontú nézetek: közös beállítások, kezdőlap, összehasonlítás, foglalás, úti célok.
    Minden ár a TripBuilder motorból jön (egyetlen árforrás). */
-window.G = Object.assign({ origin: 'best', cat: 1, zNYC: 'jc', zMIA: 'ftl', budget: 2.5, pp: false, cityN: 4, family: true, nyTue: true, trip: null },
+window.G = Object.assign({ period: 'feb9', extra: 400000, origin: 'best', cat: 1, zNYC: 'jc', zMIA: 'ftl', budget: 2.5, pp: false, cityN: 4, family: true, nyTue: true, trip: null },
   JSON.parse(localStorage.getItem('g') || '{}'));
 window.App = (() => {
   const saveG = () => localStorage.setItem('g', JSON.stringify(G));
@@ -23,21 +23,27 @@ window.App = (() => {
   // ── közös beállítássáv ──
   function bar() {
     const z = TB().ZONES;
-    const sum = `${G.origin === 'best' ? 'Legolcsóbb indulás' : G.origin === 'VIE' ? 'Bécsből' : 'Budapestről'} · ${CATN[G.cat]} szállás · keret ${G.budget.toLocaleString('hu-HU')} M · ${G.pp ? 'fejenként' : 'család'}`;
+    const PER = { feb9: 'febr. 9–23.', feb16: 'febr. 16 – márc. 2.', jan: 'jan. 5–19.', dec: 'dec. 29 – jan. 12.' };
+    const sum = `${PER[G.period]} · ${G.period === 'feb9' ? (G.origin === 'best' ? 'legolcsóbb indulás' : G.origin === 'VIE' ? 'Bécsből' : 'Budapestről') : 'Budapestről'} · ${CATN[G.cat]} szállás · keret ${G.budget.toLocaleString('hu-HU')} M · ${G.pp ? 'fejenként' : 'család'}`;
     return `<details class="gbar" ${localStorage.getItem('gbar-closed') === '0' ? 'open' : ''}>
-      <summary><span class="gb-who">2 felnőtt + Oli (3 év) · febr. 9–23.</span><span class="gb-sum">${sum}</span><span class="gb-edit">Beállítások</span></summary>
+      <summary><span class="gb-who">2 felnőtt + Oli (3 év)</span><span class="gb-sum">${sum}</span><span class="gb-edit">Beállítások</span></summary>
       <div class="gb-body">
+        <div class="ctl">Időszak ${seg('gper', [['feb9', 'Febr. 9–23.'], ['feb16', 'Febr. 16 – márc. 2.'], ['jan', 'Jan. 5–19.'], ['dec', 'Szilveszter']], G.period)}</div>
         <div class="ctl">Indulás ${seg('go', [['best', 'Legolcsóbb'], ['VIE', 'Bécs'], ['BUD', 'Budapest']], G.origin)}</div>
         <div class="ctl">Szállás ${seg('gc', CATN.map((n, i) => [i, n]), G.cat)}</div>
         <div class="ctl">Ár ${seg('gp', [['0', 'Család'], ['1', 'Fejenként']], G.pp ? '1' : '0')}</div>
+        <div class="ctl">Kiegészítő költség <input type="range" id="gext" min="0" max="1000000" step="50000" value="${G.extra}"><b id="gextv">${Math.round(G.extra / 1000)} e Ft</b></div>
         <div class="ctl">Keret <input type="range" id="gbud" min="1" max="5" step="0.1" value="${G.budget}"><b id="gbudv">${G.budget.toLocaleString('hu-HU')} M Ft</b></div>
         <div class="ctl">New York szállás <select id="gzn">${z.NYC.map(([v, l]) => `<option value="${v}" ${v === G.zNYC ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
         <div class="ctl">Miami szállás <select id="gzm">${z.MIA.map(([v, l]) => `<option value="${v}" ${v === G.zMIA ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
-        <p class="note" style="margin:0;flex-basis:100%">Az árak 2026. november 28-i Booking.com-keresésekből vannak – foglalás előtt a linkeken ellenőrizzétek. Repjegy + szállás; a helyi költség külön becsült sor.</p>
+        <p class="note" style="margin:0;flex-basis:100%">Árak: 2026. nov. 28–30-i Booking.com-keresések – foglalás előtt a linkeken ellenőrizzétek. <b>Febr. 9–23.</b>: moduláris mediánokból (minden úti cél). <b>Febr. 16 – márc. 2.</b>: konkrét, kiválasztott ajánlatok budapesti indulással (amerikai–karibi utak). <b>Január / szilveszter</b>: becsült végösszegek. A kiegészítő költség (étkezés, transzfer, poggyász, programok) szabadon állítható tartalék.</p>
       </div></details>`;
   }
   function bindBar(root, rerender) {
     const ch = () => { saveG(); rerender(); };
+    root.querySelectorAll('[data-gper]').forEach(b => b.onclick = () => { G.period = b.dataset.gper; ch(); });
+    const ext = root.querySelector('#gext');
+    if (ext) { ext.oninput = () => { root.querySelector('#gextv').textContent = Math.round(+ext.value / 1000) + ' e Ft'; }; ext.onchange = () => { G.extra = +ext.value; ch(); }; }
     root.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { G.origin = b.dataset.go; ch(); });
     root.querySelectorAll('[data-gc]').forEach(b => b.onclick = () => { G.cat = +b.dataset.gc; ch(); });
     root.querySelectorAll('[data-gp]').forEach(b => b.onclick = () => { G.pp = b.dataset.gp === '1'; ch(); });
@@ -60,7 +66,8 @@ window.App = (() => {
         <h3>${r.name}${r.warns.length ? ` <span class="unc" title="${r.warns.join(' · ').replace(/"/g, '')}">≈</span>` : ''}${r.risks.length ? ` <span class="risk" title="${r.risks.join(' · ')}">🔺</span>` : ''}</h3>
         <div class="rc-stops">${r.stops.map(s => `${TB().stopName(s.code)} ${s.nights} éj`).join(' → ')}</div>
         <div class="rc-price"><b>${money(r.total)}</b><span>repjegy + szállás · ${G.pp ? 'fejenként' : '3 fő'}${over ? ' · <em>a kereten felül</em>' : ''}</span></div>
-        <div class="rc-grand">teljes, helyi költséggel: ~${money(r.grand, true)}</div>
+        <div class="rc-grand">teljes, ${Math.round(G.extra / 1000)} e Ft kiegészítő költséggel: ~${money(r.grand, true)}</div>
+        ${(() => { if (G.period !== 'feb9') return r.concrete ? '<div class="rc-hint">✓ konkrét ajánlat, budapesti indulással</div>' : ''; const a = TB().altPrice(r.spec, 'feb16'); return a && a.total < r.total - 30000 ? `<div class="rc-hint">Febr. 16-tól konkrét ajánlattal: <b>${money(a.total)}</b></div>` : ''; })()}
         <div class="rc-load">✈ ${loadTxt(r)}</div>
         <div class="rc-tags">${r.tags.map(t => `<span>${t}</span>`).join('')}</div>
         ${opt.why ? `<p class="rc-why">${opt.why}</p>` : ''}
@@ -77,9 +84,9 @@ window.App = (() => {
   const PICKS = [
     { dir: 'Indiai-óceán', spec: { cities: [], beaches: ['CMB', 'MLE'] }, img: 'Dhoani_view_of_Ukulhas.jpg', why: 'A legjobb ár-élmény: elefántok, tea, vonatozás, majd maldív lagúna. Kevesebb időeltolódás, melegebb tenger.' },
     { dir: 'Karib-térség', spec: { cities: [], beaches: ['CUN'] }, img: 'Maya_ruins_at_Tulum_-_Palms_and_beach.jpg', why: 'Cenoték, maja romok, sekély strand Isla Mujeresen, kiváló snorkel Cozumelen – kedvező áron.' },
-    { dir: 'Amerika várossal', spec: { cities: ['NYC'], beaches: ['PUJ'] }, img: 'Saona_Island_December_2020.jpg', why: '4 nap New York (Jersey Cityből), kedden közvetlen járat Punta Canába, utána Bayahibe – a legjobb ár-értékű városos út.' },
+    { dir: 'Amerika várossal', spec: { cities: ['NYC'], beaches: ['CUN'] }, img: 'Brooklyn_Bridge_and_the_Lower_Manhattan_skyline_from_Pebble_Beach,_New_York.jpg', why: 'A friss kutatás első helye: 3–4 nap New York (Jersey Cityből), közvetlen járat Cancúnba, utána bő egy hét Playa del Carmen – cenoték, teknősök, Cozumel.' },
   ];
-  const ALSO = [{ cities: [], beaches: ['CMB'] }, { cities: [], beaches: ['PUJ'] }, { cities: ['NYC'], beaches: ['CUN'] }, { cities: ['MIA'], beaches: ['CUN'] }, { cities: [], beaches: ['SJO'] }, { cities: [], beaches: ['CUR'] }, { cities: [], beaches: ['UVF', 'BGI'] }, { cities: ['NYC', 'MIA'], beaches: ['PUJ'] }];
+  const ALSO = [{ cities: [], beaches: ['CMB'] }, { cities: [], beaches: ['PUJ'] }, { cities: ['NYC'], beaches: ['PUJ'] }, { cities: ['MIA'], beaches: ['CUN'] }, { cities: [], beaches: ['SJO'] }, { cities: [], beaches: ['CUR'] }, { cities: [], beaches: ['UVF', 'BGI'] }, { cities: ['NYC', 'MIA'], beaches: ['PUJ'] }];
   const WHYNOT = [
     ['Önálló Maldív', 'A Maldív-szigetek nálunk csak Sri Lankával együtt jön szóba – így több élményt ad ugyanazért a repülésért.'],
     ['Abu-Dzabi', 'A stopover kényelmes lenne, de csak az önálló maldív úthoz illett – kikerült.'],
@@ -98,6 +105,11 @@ window.App = (() => {
       <h1>Hová menjetek februárban?</h1>
       <p class="lede">Három ajánlás, a ti szempontjaitokra szabva. Minden ár konkrét Booking-keresésekből van összerakva, és a fenti beállítások szerint frissül.</p>
       <div class="sec rc-grid three">${picks.map(p => card(p.r, { big: true, dir: p.dir, img: p.img, why: p.why })).join('')}</div>
+      <div class="sec card">
+        <div class="sec-h"><div><h2>A legfrissebb amerikai–karibi rangsor</h2><p class="sub">Febr. 16 – márc. 2., budapesti indulás, konkrét repülőjegyekkel és szállásokkal (repjegy + szállás)</p></div></div>
+        <ol class="frank">${FINAL_RANK.map(([k, why]) => { const r = TB().price(TB().parseSpec(k), G.cat, 'feb16'); return `<li><div><b>${r.name}</b> – <span class="num">${money(r.total)}</span><br><span class="sub">${why}</span></div><div class="frank-a"><button class="btn ghost" data-f16det="${k}">Részletek</button><button class="btn" data-f16="${k}">Ezt választom</button></div></li>`; }).join('')}</ol>
+        <p class="note">A február második fele itt olcsóbb, mert a hosszú távú jegyet egyben, a közvetlen regionális járatokat külön veszitek meg. A szilveszteri New York egyértelműen drága – január 5-én már több százezer forint a különbség.</p>
+      </div>
       <div class="sec">
         <div class="sec-h"><div><h2>Szintén erős</h2><p class="sub">Kattints a részletekért és a cseréhez</p></div><a href="#/osszehasonlitas">→ Minden útvonal összehasonlítva</a></div>
         <div class="also">${also.map(r => `<button class="also-i" data-det="${TB().specKey(r.spec)}"><b>${r.name}</b><span>${money(r.total)}</span></button>`).join('')}</div>
@@ -111,6 +123,8 @@ window.App = (() => {
         <table style="margin-top:10px"><tbody>${WHYNOT.map(([a, b]) => `<tr><td><b>${a}</b></td><td>${b}</td></tr>`).join('')}</tbody></table></details>
       <p class="note">A korábbi, részletes kutatási oldalak a menü „Háttér és módszertan” részében vannak.</p>`;
     bindBar(main, rerender); bindCards(main);
+    main.querySelectorAll('[data-f16]').forEach(b => b.onclick = () => { G.period = 'feb16'; saveG(); selectTrip(TB().parseSpec(b.dataset.f16)); });
+    main.querySelectorAll('[data-f16det]').forEach(b => b.onclick = () => { G.period = 'feb16'; saveG(); toBuilder(TB().parseSpec(b.dataset.f16det)); });
   }
 
   // ═════════ ÖSSZEHASONLÍTÁS ═════════
@@ -141,6 +155,8 @@ window.App = (() => {
             .map(([l, f]) => `<tr><td class="sub">${l}</td>${selR.map(r => `<td>${f(r)}</td>`).join('')}</tr>`).join('')}
         </tbody></table></div></div>` : `<p class="note">Jelöljetek be legalább két utat az „összevet” jelölővel.</p>`}
       <div class="sec rc-grid">${list.map(r => card(r, { compare: true, checked: cs.sel.includes(TB().specKey(r.spec)) })).join('') || '<p class="sub">Nincs a szűrésnek megfelelő út.</p>'}</div>
+      ${G.period !== 'feb9' ? `<p class="note">Ebben az időszakban csak az amerikai–karibi kombinációkra van adat; Sri Lanka és a többi úti cél a „Febr. 9–23.” időszakban látszik.</p>` : ''}
+      ${['dec', 'jan'].includes(G.period) ? `<div class="sec card"><h3 style="font-family:var(--serif);font-weight:650">Szállásreferenciák erre az időszakra</h3><p class="sub">Városi szállás 4 éj, tengerparti 10 éj, 3 fő</p><div class="tbl-wrap"><table><thead><tr><th>Helyszín</th><th>Dec. 29-i indulás</th><th>Jan. 5-i indulás</th></tr></thead><tbody>${DECJAN_STAYS.map(r => `<tr><td>${r[0]}</td><td ${G.period === 'dec' ? 'class="selcol"' : ''}>${r[1]}</td><td ${G.period === 'jan' ? 'class="selcol"' : ''}>${r[2]}</td></tr>`).join('')}</tbody></table></div><p class="note">A szilveszteri New Jersey-i szállás több mint kétszer annyi lehet, mint egy héttel később.</p></div>` : ''}
       <p class="note">≈ = bizonytalan árelem (kis minta, hiányzó kategória) · 🔺 = utazási szempont (hosszú út, áramlat, hideg). A helyi költség durva becslés (étkezés, helyi közlekedés, programok, biztosítás).</p>`;
     bindBar(main, rerender); bindCards(main);
     main.querySelectorAll('[data-cr]').forEach(b => b.onclick = () => { cs.region = b.dataset.cr; saveC(); rerender(); });
@@ -179,7 +195,7 @@ window.App = (() => {
     ].filter(Boolean);
     let n = 0;
     const item = (html, id) => `<label class="bk-i ${done[id] ? 'done' : ''}"><input type="checkbox" data-bk="${id}" ${done[id] ? 'checked' : ''}><div>${html}</div></label>`;
-    const share = `${location.origin}${location.pathname}#/foglalas?trip=${encodeURIComponent(G.trip)}&o=${G.origin}&c=${G.cat}&zn=${G.zNYC}&zm=${G.zMIA}`;
+    const share = `${location.origin}${location.pathname}#/foglalas?trip=${encodeURIComponent(G.trip)}&p=${G.period}&o=${G.origin}&c=${G.cat}&zn=${G.zNYC}&zm=${G.zMIA}`;
     main.innerHTML = bar() + `
       <div class="kicker">Foglalási lépések</div>
       <h1>${r.name}</h1>
@@ -189,6 +205,9 @@ window.App = (() => {
       </div>
       <div class="sec">${TB().timeline(r)}</div>
       <div class="sec bk-steps">
+        ${r.missing ? `<div class="warn">Erre az útra a kiválasztott időszakban nincs adat. Váltsatok időszakot a beállítássávban.</div>` : ''}
+        ${!r.missing && !r.parts.length ? `<div class="uncbox"><b>≈ Becsült végösszeg</b><p style="margin:6px 0 0">Erre az időszakra csak becsült végösszeg van (budapesti multi-city jegy + szállásmedián). Tételes jegy- és szálláslinkek a <b>febr. 16 – márc. 2.</b> időszaknál vannak – <button class="btn ghost" id="bk16">Átváltás február 16-ra</button></p></div>` : ''}
+        ${r.tip ? `<div class="callout" style="margin-bottom:10px"><b>Tipp:</b> ${r.tip}</div>` : ''}
         <h2><span class="n">1</span> Repülőjegyek <span class="sub">– először ezt foglaljátok, a szállás dátumai ehhez igazodnak</span></h2>
         ${flights.map(p => item(`<b>${p.label}</b> – ${TB().ft(p.price)}<br><span class="sub">${p.sub}</span><br><a href="${p.url}" target="_blank" rel="noopener">Keresés megnyitása →</a>`, 'f' + (n++))).join('')}
         ${r.verify ? `<p class="note">Érdemes egyben is megnézni a teljes útvonalat – néha olcsóbb: <a href="${r.verify}" target="_blank" rel="noopener">multi-city keresés →</a></p>` : ''}
@@ -205,6 +224,7 @@ window.App = (() => {
     main.querySelectorAll('[data-bk]').forEach(c => c.onchange = () => { done[c.dataset.bk] = c.checked; localStorage.setItem(key, JSON.stringify(done)); c.closest('label').classList.toggle('done', c.checked); });
     main.querySelector('#bkshare').onclick = () => { (navigator.clipboard ? navigator.clipboard.writeText(share) : Promise.reject()).then(() => main.querySelector('#bkmsg').textContent = 'Link a vágólapon – küldd el!').catch(() => { main.querySelector('#bkmsg').innerHTML = `<input value="${share}" style="width:100%" onclick="this.select()">`; }); };
     main.querySelector('#bkedit').onclick = () => toBuilder(spec);
+    const b16 = main.querySelector('#bk16'); if (b16) b16.onclick = () => { G.period = 'feb16'; saveG(); rerender(); };
   }
 
   // ═════════ ÚTI CÉLOK ═════════
@@ -229,6 +249,7 @@ window.App = (() => {
     const p = new URLSearchParams(q);
     if (p.get('trip')) G.trip = p.get('trip');
     if (p.get('o')) G.origin = p.get('o');
+    if (p.get('p')) G.period = p.get('p');
     if (p.get('c')) G.cat = +p.get('c');
     if (p.get('zn')) G.zNYC = p.get('zn');
     if (p.get('zm')) G.zMIA = p.get('zm');

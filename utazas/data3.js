@@ -50,7 +50,7 @@ const DETOUR = [
   ['Reptéri transzferek', '15–40 e Ft'],
   ['Brit ETA (elektronikus beutazási engedély), 3 fő', '60 GBP'],
 ];
-const DETOUR_TOTAL = 'kb. 200–390 e Ft';
+const DETOUR_TOTAL = 'kb. 120–180 e Ft (friss, konkrét febr. 15-i példa; a korábbi becslés 200–390 e Ft volt)';
 
 // ── Budapestről egy jegyen (febr. 9–23., retúr, 3 fő) ──
 const BUD_OFFERS = [

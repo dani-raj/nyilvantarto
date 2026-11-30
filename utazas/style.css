@@ -469,3 +469,11 @@ body.has-tripbar main { padding-bottom: 110px; }
   #tripbar { left: 12px; right: 12px; transform: none; flex-wrap: wrap; }
   .cmp-t td, .cmp-t th { min-width: 130px; }
 }
+
+.rc-hint { font-size: 12.5px; color: #0b4a45; background: var(--accent-soft); border-radius: 8px; padding: 4px 8px; }
+.frank { margin: 6px 0 0; padding-left: 22px; }
+.frank li { padding: 8px 0; border-bottom: 1px solid var(--line); }
+.frank li > div { display: inline-block; vertical-align: top; }
+.frank li { display: list-item; }
+.frank-a { float: right; display: flex; gap: 6px; }
+@media (max-width: 900px) { .frank-a { float: none; margin-top: 6px; } }

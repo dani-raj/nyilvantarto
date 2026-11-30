@@ -31,8 +31,8 @@ window.TripBuilder = (() => {
   // Élmény (strand, snorkel, természet, család) és címkék
   const EXP = {
     CMB: [4, 3, 5, 4, ['elefántok', 'tea, vonat', 'pálmás part']], MLE: [5, 5, 3, 4, ['lagúna', 'snorkel a partról']],
-    CUN: [5, 5, 4, 4, ['cenoték', 'maja romok', 'Cozumel snorkel']], SJO: [4, 3, 5, 4, ['lajhárok, tukánok', 'vulkán', 'dzsungel']],
-    PUJ: [4, 4, 4, 4, ['Saona-sziget', 'nyugodt part']], CUR: [4, 5, 4, 4, ['öblök', 'partról snorkel', 'autós felfedezés']],
+    CUN: [5, 5, 4, 5, ['cenoték', 'maja romok', 'teknősök (Akumal)', 'Cozumel snorkel']], SJO: [4, 3, 5, 4, ['lajhárok, tukánok', 'vulkán', 'dzsungel']],
+    PUJ: [4, 4, 3, 5, ['sekély Dominicus-part', 'Saona / Catalina-sziget']], CUR: [4, 5, 4, 4, ['partról snorkel', 'Playa Lagun, Porto Mari', 'autós felfedezés']],
     AUA: [5, 4, 3, 5, ['hosszú homokos strand', 'sekély víz']], BGI: [5, 4, 4, 5, ['teknősök', 'sekély part']],
     UVF: [4, 4, 5, 4, ['Pitonok', 'esőerdő, vízesések']], NYC: [0, 0, 1, 4, ['múzeumok, dinoszauruszok', 'nagyváros']], MIA: [3, 1, 3, 4, ['Everglades', 'Art Deco']],
   };
@@ -45,7 +45,7 @@ window.TripBuilder = (() => {
   const ft = n => Math.round(n).toLocaleString('hu-HU').replace(/ /g, ' ') + ' Ft';
   const mft = n => (n / 1e6).toLocaleString('hu-HU', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' M';
   const addDays = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
-  const hu = iso => { const [, m, d] = iso.split('-'); return `${['', 'jan.', 'febr.', 'márc.'][+m] || m} ${+d}.`; };
+  const hu = iso => { const [, m, d] = iso.split('-'); return `${['', 'jan.', 'febr.', 'márc.', '', '', '', '', '', '', '', '', 'dec.'][+m] || m} ${+d}.`; };
   const ap = c => (CITIES[c] ? CITIES[c].ap : c);
   const G = () => window.G || {};
   const gopt = () => { const g = G(); return { origin: g.origin || 'best', cityN: g.cityN || 4, family: g.family !== false, nyTue: g.nyTue !== false, zones: { NYC: g.zNYC || 'jc', MIA: g.zMIA || 'ftl' } }; };
@@ -141,7 +141,7 @@ window.TripBuilder = (() => {
     });
     const flights = parts.filter(p => p.kind !== 'stay').reduce((a, p) => a + p.price, 0);
     const stays = parts.filter(p => p.kind === 'stay').reduce((a, p) => a + p.price, 0);
-    const local = stops.reduce((a, s) => a + s.nights * (s.kind === 'city' ? LOCAL.city : (BEACHES[s.code].region === 'asia' ? LOCAL.asia : LOCAL[s.code] || 50000)), 0);
+    const local = (G().extra ?? 400000);
     const legs = [];
     if (lh && !lh.includesRegional) {
       legs.push([origin, ap(first), '2027-02-09']);
@@ -171,7 +171,43 @@ window.TripBuilder = (() => {
     return out;
   }
   // Nyilvános API: a közös beállításokkal (window.G) áraz
-  const price = (spec, ci = (G().cat ?? 1)) => bestOrigin(spec, ci, gopt());
+  // Konkrét ajánlatok / becsült végösszegek más időszakokra (data6.js – OFFERS)
+  function offerPrice(spec, period, ci) {
+    const base = bestOrigin(spec, ci, gopt());
+    const key = specKey(spec), O = (typeof OFFERS !== 'undefined' ? OFFERS : {})[key];
+    const local = (G().extra ?? 400000);
+    const off = O && O[period];
+    if (off == null) return { ...base, missing: 'erre az időszakra nincs adat', period };
+    const est = typeof off === 'number' ? off : off.estimate;
+    if (est) {
+      const total = est * 1e6;
+      return { ...base, origin: 'BUD', period, parts: [], flights: null, stays: null, total, local, grand: total + local, lo: total, hi: total, concrete: false, missing: null,
+        warns: [`Becsült végösszeg (${period === 'feb16' ? 'febr. 16. – márc. 2.' : period === 'jan' ? 'jan. 5–19.' : 'dec. 29. – jan. 12.'}): budapesti multi-city jegy + középkategóriás szállásmedián – tételes bontás és linkek csak a februári konkrét ajánlatoknál.`] };
+    }
+    const [d0, d1] = off.dates;
+    let d = d0;
+    const stops = off.stops.map(([code, nights], i) => { const st = { kind: CITIES[code] ? 'city' : 'beach', code, nights, ci: d }; d = addDays(d, nights); st.co = d; return st; });
+    const first = stops[0].code, last = stops[stops.length - 1].code;
+    const parts = [];
+    parts.push({ kind: 'flight', label: `Budapest → ${stopName(first)} … ${stopName(last)} → Budapest`, sub: `${off.lh[1]} · hosszú távú nyitott jegy egyben`, price: off.lh[0], url: FLM([['BUD', ap(first), d0], [ap(last), 'BUD', d1]]), date: `${d0} / ${d1}` });
+    off.reg.forEach(([f, t, dt, p, txt]) => { const s = stops.find(x => x.code === f); if (s) s.outDate = dt; parts.push({ kind: 'regional', label: `${stopName(f)} → ${stopName(t)}`, sub: txt, price: p, url: FLO(ap(f), ap(t), dt, true, 'CHEAPEST'), date: dt }); });
+    stops.forEach((s, i) => {
+      const [name, rating, price, place] = off.stays[i];
+      s.places = [{ name: `${name}`, n: s.nights, ci: s.ci, co: s.co }];
+      parts.push({ kind: 'stay', label: `${name} · ${s.nights} éj`, sub: `${rating} értékelés · konkrét ajánlat (${place})`, price, date: `${s.ci} → ${s.co}`,
+        ex: [{ name, rating, pn: price / s.nights, url: BKS(name, place, s.ci, s.co) }], search: BKS(place, '', s.ci, s.co).replace('%2C%20&', '&') });
+    });
+    const flights = parts.filter(p => p.kind !== 'stay').reduce((a, p) => a + p.price, 0);
+    const stays = parts.filter(p => p.kind === 'stay').reduce((a, p) => a + p.price, 0);
+    const legs = [['BUD', ap(first), d0], ...stops.slice(0, -1).map((s, i) => [ap(s.code), ap(stops[i + 1].code), s.outDate || s.co]), [ap(last), 'BUD', d1]];
+    const warns = [];
+    if (ci !== 1) warns.push('Konkrét ajánlat (középkategóriás szállások) – a szállásszint-választó erre nem hat.');
+    return { ...base, spec, origin: 'BUD', period, stops, parts, flights, stays, total: flights + stays, local, grand: flights + stays + local, lo: flights + stays, hi: flights + stays, concrete: true, missing: null,
+      warns, tip: off.alt || '', verify: FLM(legs), dates: off.dates,
+      load: { ...base.load, regionals: off.reg.length, stops: null } };
+  }
+  const price = (spec, ci = (G().cat ?? 1), period = (G().period || 'feb9')) => period === 'feb9' ? bestOrigin(spec, ci, gopt()) : offerPrice(spec, period, ci);
+  const altPrice = (spec, period) => { const r = offerPrice(spec, period, G().cat ?? 1); return r.missing ? null : r; };
   const all = () => candidates(['NYC', 'MIA'], Object.keys(BEACHES)).map(s => price(s)).filter(r => !r.missing);
   const parseSpec = s => { const [c, b] = String(s).split('|'); return { cities: c ? c.split('.').filter(Boolean) : [], beaches: (b || '').split('.').filter(Boolean) }; };
   const specKey = s => s.cities.join('.') + '|' + s.beaches.join('.');
@@ -187,7 +223,7 @@ window.TripBuilder = (() => {
     function draw() {
       const ci = G().cat ?? 1, o = gopt();
       const specs = candidates(st.cities, st.beaches);
-      const res = specs.map(s => ({ s, r: [0, 1, 2].map(c => bestOrigin(s, c, o)) }));
+      const res = specs.map(s => ({ s, r: [0, 1, 2].map(c => price(s, c)) }));
       const okRes = res.filter(x => !x.r[ci].missing).sort((a, b) => a.r[ci].total - b.r[ci].total);
       const miss = res.filter(x => x.r[ci].missing);
       if (!st.sel || !specs.some(s => specName(s) === specName(st.sel))) st.sel = okRes[0] ? okRes[0].s : null;
@@ -200,7 +236,7 @@ window.TripBuilder = (() => {
       main.innerHTML = window.App.bar() + `
         <div class="kicker">Útvonal-építő</div>
         <h1>Rakjátok össze – az oldal beárazza</h1>
-        <p class="lede">Válasszátok ki a városokat és a célokat: az oldal összerakja a reális útvonalakat, és darabonként beárazza őket. Az indulást, a szállásszintet és a városi szállásövezetet a fenti beállítássávban állíthatjátok.</p>
+        <p class="lede">Válasszátok ki a városokat és a célokat: az oldal összerakja a reális útvonalakat, és darabonként beárazza őket. Az időszakot, az indulást, a szállásszintet és a városi szállásövezetet a fenti beállítássávban állíthatjátok. A „Febr. 16 – márc. 2.” időszak konkrét, kiválasztott ajánlatokat mutat; a „Febr. 9–23.” a moduláris mediánokból számol.</p>
         <div class="sec card helper">
           <div class="controls"><div class="ctl">Városok ${['NYC', 'MIA'].map(c => chip('tc', c, CITIES[c].name, st.cities.includes(c))).join('')}</div></div>
           <div class="controls"><div class="ctl" style="flex-wrap:wrap">Célok ${Object.entries(BEACHES).map(([k, b]) => chip('tbch', k, b.pairOnly ? b.name + ' (Sri Lankával)' : b.name, st.beaches.includes(k))).join('')}
@@ -277,20 +313,20 @@ window.TripBuilder = (() => {
   function timeline(r) {
     const rows = [];
     const oName = r.origin === 'VIE' ? 'Bécs' : 'Budapest';
-    rows.push([r.stops[0].ci === '2027-02-10' ? '2027-02-09' : '2027-02-09', `✈ ${oName} → ${stopName(r.stops[0].code)}`]);
+    rows.push([r.dates ? r.dates[0] : '2027-02-09', `✈ ${oName} → ${stopName(r.stops[0].code)}`]);
     r.stops.forEach((s, i) => {
       (s.places || []).forEach(p => rows.push([p.ci, `🛏 ${p.name} – ${p.n} éj`]));
       if (i < r.stops.length - 1) rows.push([s.outDate || s.co, `✈ ${stopName(s.code)} → ${stopName(r.stops[i + 1].code)}`]);
     });
-    rows.push(['2027-02-23', `✈ ${stopName(r.stops[r.stops.length - 1].code)} → ${oName}`]);
+    rows.push([r.dates ? r.dates[1] : '2027-02-23', `✈ ${stopName(r.stops[r.stops.length - 1].code)} → ${oName}`]);
     return `<div class="tline">${rows.map(([d, t]) => `<div><span>${hu(d)}</span>${t}</div>`).join('')}</div>`;
   }
   function partsRows(r) {
     return r.parts.map(p => `<tr class="k-${p.kind}"><td><span class="tb-tag">${{ flight: 'Repülés', regional: 'Regionális', stay: 'Szállás' }[p.kind]}</span></td>
-      <td><b>${p.label}</b><br><span class="sub">${p.sub}</span><br><span class="sub">${p.date.includes('→') ? p.date.split(' → ').map(hu).join(' → ') : p.date.includes('/') ? 'febr. 9. / febr. 23.' : hu(p.date)}</span>
+      <td><b>${p.label}</b><br><span class="sub">${p.sub}</span><br><span class="sub">${p.date.includes('→') ? p.date.split(' → ').map(hu).join(' → ') : p.date.includes('/') ? p.date.split(' / ').map(x => x.length > 5 ? hu(x) : hu('2027-' + x)).join(' / ') : hu(p.date)}</span>
       ${p.ex ? `<div class="tb-ex">${p.ex.map(e => `<a href="${e.url}" target="_blank" rel="noopener">${e.name}</a> <span class="sub">${e.rating} · ${ft(e.pn)}/éj</span>`).join('<br>')}${p.ex.length ? '<br>' : ''}<a class="sub" href="${p.search}" target="_blank" rel="noopener">Összes szállás ezekre a napokra →</a></div>` : ''}</td>
       <td class="r"><b>${ft(p.price)}</b>${p.url ? `<br><a href="${p.url}" target="_blank" rel="noopener">jegykeresés →</a>` : ''}</td></tr>`).join('');
   }
 
-  return { render, load, price, all, parseSpec, specKey, specName, stopName, timeline, partsRows, BEACHES, CITIES, ZONES, CATN, ft, mft, loaded: () => !!D };
+  return { render, load, price, altPrice, all, parseSpec, specKey, specName, stopName, timeline, partsRows, BEACHES, CITIES, ZONES, CATN, ft, mft, loaded: () => !!D };
 })();

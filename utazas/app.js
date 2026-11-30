@@ -637,7 +637,7 @@
 
   // ═════════ LONDON ═════════
   function viewLondon() {
-    state.detour = state.detour || 250;
+    state.detour = state.detour || 150;
     const render = () => {
       const D = state.detour;
       const rows = LON_VS_VIE.filter(r => r.vie != null).map(r => ({ ...r, lonTot: r.lon + D, diff: r.vie - (r.lon + D) })).sort((a, b) => b.diff - a.diff);
@@ -690,6 +690,20 @@
             <ul class="clean fl-list" style="margin-top:6px">${BUD_OFFERS.map(o => `<li><span><a href="${o.url}" target="_blank" rel="noopener">${o.name}</a> · ${o.airline}${o.note ? `<br><span class="sub">${o.note}</span>` : ''}</span><span class="p">${Ft(o.price)}</span></li>`).join('')}</ul>
             <p class="note">Mindhárom összesen két átszállással oda-vissza. Gyakran ez jobb, mint a külön londoni jegy.</p>
           </div>
+        </div>
+
+        <div class="sec">
+          <div class="sec-h"><div><h2>Egyben vett multi-city jegyek: Budapest, Bécs vagy London?</h2><p class="sub">Februári konkrét keresések, 3 fő, ezer Ft – mindegyik út Budapestre érkezik vissza. A bécsi minták febr. 9-i, a többi febr. 16-i indulásra.</p></div></div>
+          <div class="card tbl-wrap"><table><thead><tr><th>Útvonal</th><th class="r">Budapest</th><th class="r">Bécs</th><th class="r">London</th></tr></thead><tbody>
+            ${ORIGIN_MC.map(r => { const m = Math.min(r[1], r[2], r[3]); return `<tr><td>${r[0]}</td>${[1, 2, 3].map(i => `<td class="r ${r[i] === m ? 'best' : ''}">${r[i].toLocaleString('hu-HU')} e</td>`).join('')}</tr>`; }).join('')}
+          </tbody></table>
+          <p class="note">Ez az egyben megvett multi-city jegy. Ennél olcsóbb a „hosszú távú jegy egyben + regionális külön” konstrukció – lásd az Ajánlások oldal friss rangsorát.</p></div>
+        </div>
+
+        <div class="sec card">
+          <h3 style="font-family:var(--serif);font-weight:650">A londoni kitérő valódi többletköltsége (friss példa)</h3>
+          <table style="margin-top:8px"><tbody>${LON_DETOUR2.map(r => `<tr><td>${r[2] ? `<a href="${r[2]}" target="_blank" rel="noopener">${r[0]}</a>` : r[0]}</td><td class="r">${r[1]}</td></tr>`).join('')}<tr><td><b>Tervezési összeg</b></td><td class="r"><b>120–180 e Ft</b></td></tr></tbody></table>
+          <p class="note">A reptéri szállást a tényleges indulási reptérhez kell igazítani, és a brit belépési engedélyt (ETA) is ellenőrizni kell. Az olcsóbb londoni jegyek előnye a plusz utazással és szállással nagyrészt eltűnik – egyik utat sem érdemes automatikusan Londonon át szervezni.</p>
         </div>
 
         <div class="sec">
