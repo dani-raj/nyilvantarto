@@ -316,7 +316,7 @@ window.TripBuilder = (() => {
       return `<div class="card tb-detail">
         <div class="sec-h" style="margin-bottom:6px"><div><div class="kicker">Kiválasztott útvonal</div><h2>${specName(spec)}</h2></div>
           <div class="tb-tot"><span>${CATN[G().cat ?? 1]} szállással · repjegy + szállás</span><b>${r.missing ? '–' : P(r.total)}</b><span>+ helyi költség ~${P(r.local, true)} → teljes ~${P(r.grand, true)}</span></div></div>
-        <div class="controls"><div class="ctl">Város(ok) <select id="tbsc" ${asia ? 'disabled' : ''}>${cityOpts.map(([v, l]) => `<option value='${JSON.stringify(v)}' ${JSON.stringify(v) === JSON.stringify(spec.cities) ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+        <div class="controls"><div class="ctl" id="tbsc">Városok ${Object.keys(CITIES).map(c => `<button class="chip ${spec.cities.includes(c) ? 'on' : ''}" data-dc="${c}" ${asia ? 'disabled' : ''} aria-pressed="${spec.cities.includes(c)}">${spec.cities.includes(c) ? '✓ ' : '+ '}${CITIES[c].name}</button>`).join('')}${asia ? '<span class="sub">ehhez az úthoz nincs városi megálló</span>' : '<span class="sub">egy, mindkettő vagy egyik sem</span>'}</div>
           <div class="ctl">Tengerpart <select id="tbsb">${beachOpts.map(([v, l]) => `<option value='${JSON.stringify(v)}' ${JSON.stringify(v) === JSON.stringify(spec.beaches) ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
           <button class="btn" id="tbpick">Ezt választom → foglalási lépések</button></div>
         ${timeline(r)}
@@ -334,14 +334,19 @@ window.TripBuilder = (() => {
     function bindDetail() {
       const sc = main.querySelector('#tbsc'), sb = main.querySelector('#tbsb');
       if (!sc) return;
-      const upd = () => {
-        let beaches = JSON.parse(sb.value), cities = JSON.parse(sc.value);
+      const upd = (cityList) => {
+        let beaches = JSON.parse(sb.value), cities = cityList || st.sel.cities || [];
+        cities = Object.keys(CITIES).filter(c => cities.includes(c)); // mindig New York, majd Miami sorrendben
         if (beaches.some(b => BEACHES[b].region !== 'karib') || beaches.length >= 2) cities = [];
         st.sel = { cities, beaches }; save();
         document.getElementById('tbdetail').innerHTML = detail(st.sel); bindDetail();
         main.querySelectorAll('.tb-row').forEach(tr => tr.classList.toggle('sel', specName(JSON.parse(tr.dataset.pick)) === specName(st.sel)));
       };
-      sc.onchange = upd; sb.onchange = upd;
+      sb.onchange = () => upd();
+      sc.querySelectorAll('[data-dc]').forEach(b => b.onclick = () => {
+        const c = b.dataset.dc, cur = st.sel.cities || [];
+        upd(cur.includes(c) ? cur.filter(x => x !== c) : [...cur, c]);
+      });
       main.querySelector('#tbpick').onclick = () => window.App.selectTrip(st.sel);
       const tp = main.querySelector('#tbper'); if (tp) tp.onclick = () => { G().period = 'feb9'; localStorage.setItem('g', JSON.stringify(G())); draw(); };
     }
