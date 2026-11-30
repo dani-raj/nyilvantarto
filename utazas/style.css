@@ -477,3 +477,5 @@ body.has-tripbar main { padding-bottom: 110px; }
 .frank li { display: list-item; }
 .frank-a { float: right; display: flex; gap: 6px; }
 @media (max-width: 900px) { .frank-a { float: none; margin-top: 6px; } }
+
+.k-safari .tb-tag { background: #e4f1dc; color: #2f6b1d; }

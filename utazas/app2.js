@@ -84,9 +84,10 @@ window.App = (() => {
   const PICKS = [
     { dir: 'Indiai-óceán', spec: { cities: [], beaches: ['CMB', 'MLE'] }, img: 'Dhoani_view_of_Ukulhas.jpg', why: 'A legjobb ár-élmény: elefántok, tea, vonatozás, majd maldív lagúna. Kevesebb időeltolódás, melegebb tenger.' },
     { dir: 'Karib-térség', spec: { cities: [], beaches: ['CUN'] }, img: 'Maya_ruins_at_Tulum_-_Palms_and_beach.jpg', why: 'Cenoték, maja romok, sekély strand Isla Mujeresen, kiváló snorkel Cozumelen – kedvező áron.' },
+    { dir: 'Kelet-Afrika', spec: { cities: [], beaches: ['MBA'] }, img: 'Elephants_at_shimba.jpg', why: '3 napos privát Tsavo-szafari (elefántok, zsiráfok, zebrák), utána 10 nap Diani strand – szafarival együtt is 2 M alatt. 🔺 Malária: utazásorvos kell.' },
     { dir: 'Amerika várossal', spec: { cities: ['NYC'], beaches: ['CUN'] }, img: 'Brooklyn_Bridge_and_the_Lower_Manhattan_skyline_from_Pebble_Beach,_New_York.jpg', why: 'A friss kutatás első helye: 3–4 nap New York (Jersey Cityből), közvetlen járat Cancúnba, utána bő egy hét Playa del Carmen – cenoték, teknősök, Cozumel.' },
   ];
-  const ALSO = [{ cities: [], beaches: ['CMB'] }, { cities: [], beaches: ['PUJ'] }, { cities: ['NYC'], beaches: ['PUJ'] }, { cities: ['MIA'], beaches: ['CUN'] }, { cities: [], beaches: ['SJO'] }, { cities: [], beaches: ['CUR'] }, { cities: [], beaches: ['UVF', 'BGI'] }, { cities: ['NYC', 'MIA'], beaches: ['PUJ'] }];
+  const ALSO = [{ cities: [], beaches: ['ZNZS'] }, { cities: [], beaches: ['JRO', 'ZNZ'] }, { cities: [], beaches: ['CMB'] }, { cities: [], beaches: ['PUJ'] }, { cities: ['NYC'], beaches: ['PUJ'] }, { cities: ['MIA'], beaches: ['CUN'] }, { cities: [], beaches: ['SJO'] }, { cities: [], beaches: ['CUR'] }, { cities: [], beaches: ['UVF', 'BGI'] }, { cities: ['NYC', 'MIA'], beaches: ['PUJ'] }];
   const WHYNOT = [
     ['Önálló Maldív', 'A Maldív-szigetek nálunk csak Sri Lankával együtt jön szóba – így több élményt ad ugyanazért a repülésért.'],
     ['Abu-Dzabi', 'A stopover kényelmes lenne, de csak az önálló maldív úthoz illett – kikerült.'],
@@ -95,7 +96,6 @@ window.App = (() => {
     ['Aruba önmagában', 'A Palm/Eagle Beach-i szállás nagyon drága (közép: ~3,7 M Ft az út) – Curaçao vagy Barbados jobb ár-érték.'],
     ['New York / Miami két hétre', 'Télen hideg, illetve drága és kevésbé egzotikus – 3–4 napos városi megállónak jók.'],
     ['Miami + Bahamák + Curaçao', 'Drága és fárasztó regionális repülés (Nassau → Curaçao 7+ óra, 764 e Ft).'],
-    ['Kenya, Tanzánia, Zanzibár', 'Malária – hároméves gyerekkel csak utazásorvosi egyeztetés után; a szafari külön költség. A háttéroldalakon megmaradtak.'],
   ];
   function home(main, rerender) {
     const picks = PICKS.map(p => ({ ...p, r: TB().price(p.spec) }));
@@ -143,7 +143,7 @@ window.App = (() => {
       <h1>Minden útvonal egy helyen</h1>
       <p class="lede">Ár, utazási terhelés, élmény és kockázat. Jelöljetek be 2–3 utat az egymás melletti összevetéshez.</p>
       <div class="sec controls">
-        <div class="ctl">Irány ${seg('cr', [['all', 'Mind'], ['asia', 'Indiai-óceán'], ['karib', 'Karib & Közép-Amerika'], ['city', 'Várossal']], cs.region)}</div>
+        <div class="ctl">Irány ${seg('cr', [['all', 'Mind'], ['asia', 'Indiai-óceán'], ['karib', 'Karib & Közép-Amerika'], ['city', 'Várossal'], ['africa', 'Kelet-Afrika']], cs.region)}</div>
         <div class="ctl">Rendezés <select id="csort">${[['total', 'Repjegy + szállás'], ['grand', 'Teljes (helyi költséggel)'], ['load', 'Legkevesebb utazás'], ['beach', 'Strand'], ['snorkel', 'Snorkel'], ['nature', 'Természet']].map(([v, l]) => `<option value="${v}" ${v === cs.sort ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
         <label class="ctl"><input type="checkbox" id="cwithin" ${cs.within ? 'checked' : ''}> csak a kereten belül (${G.budget.toLocaleString('hu-HU')} M Ft)</label>
       </div>
@@ -176,7 +176,7 @@ window.App = (() => {
     const done = JSON.parse(localStorage.getItem(key) || '{}');
     const codes = r.stops.map(s => s.code);
     const us = codes.includes('NYC') || codes.includes('MIA');
-    const flights = r.parts.filter(p => p.kind !== 'stay'), stays = r.parts.filter(p => p.kind === 'stay');
+    const flights = r.parts.filter(p => p.kind === 'flight' || p.kind === 'regional'), stays = r.parts.filter(p => p.kind === 'stay'), safaris = r.parts.filter(p => p.kind === 'safari');
     const docs = [
       ['Útlevél mindhárom főre (Olinak is saját), az utazás után még legalább 6 hónapig érvényes', true],
       us ? ['ESTA (USA) mindhárom főre – a beutazás előtt legalább 72 órával', true] : null,
@@ -185,6 +185,10 @@ window.App = (() => {
       codes.includes('MLE') ? ['Maldív-szigetek: ingyenes vízum érkezéskor + online utasnyilatkozat (indulás előtt)', true] : null,
       codes.includes('PUJ') ? ['Dominika: online be- és kilépési nyilatkozat (e-Ticket)', true] : null,
       codes.includes('CUN') ? ['Mexikó: digitális beutazási nyomtatvány (FMM)', true] : null,
+      codes.some(c => ['MBA', 'NBO', 'NBOc', 'DIA1'].includes(c)) ? ['Kenya: elektronikus beutazási engedély (eTA) mindhárom főre', true] : null,
+      codes.some(c => ['ZNZ', 'JRO', 'ARU'].includes(c)) ? ['Tanzánia / Zanzibár: vízum (e-Visa) és a kötelező zanzibári utasbiztosítás', true] : null,
+      codes.includes('NBOc') && codes.some(c => ['ARU', 'ZNZ'].includes(c)) ? ['Kenyából Tanzániába: sárgaláz elleni oltási igazolás kellhet', true] : null,
+      codes.some(c => ['MBA', 'ZNZ', 'JRO', 'ARU', 'NBOc', 'DIA1'].includes(c)) ? ['🔺 Malária: utazásorvosi konzultáció 4–6 héttel indulás előtt, a gyereknek külön megelőzés', true] : null,
     ].filter(Boolean);
     const onsite = [
       ['Reptéri transzferek minden állomáson (érkezés és továbbutazás)', true],
@@ -212,7 +216,8 @@ window.App = (() => {
         ${flights.map(p => item(`<b>${p.label}</b> – ${TB().ft(p.price)}<br><span class="sub">${p.sub}</span><br><a href="${p.url}" target="_blank" rel="noopener">Keresés megnyitása →</a>`, 'f' + (n++))).join('')}
         ${r.verify ? `<p class="note">Érdemes egyben is megnézni a teljes útvonalat – néha olcsóbb: <a href="${r.verify}" target="_blank" rel="noopener">multi-city keresés →</a></p>` : ''}
         <h2><span class="n">2</span> Szállások <span class="sub">– a pontos dátumokra beállított linkekkel</span></h2>
-        ${stays.map(p => item(`<b>${p.label}</b> – kb. ${TB().ft(p.price)}<br><span class="sub">${p.sub}</span><div class="tb-ex">${p.ex.map(e => `<a href="${e.url}" target="_blank" rel="noopener">${e.name}</a> <span class="sub">${e.rating} · ${TB().ft(e.pn)}/éj</span>`).join('<br>')}${p.ex.length ? '<br>' : ''}<a class="sub" href="${p.search}" target="_blank" rel="noopener">Összes szállás ezekre a napokra →</a></div>`, 's' + (n++))).join('')}
+        ${safaris.length ? `<h2><span class="n">★</span> Szafari <span class="sub">– privát, kisgyerekkel rövidebb állatlesekkel; az életkori feltételeket egyeztessétek</span></h2>` + safaris.map(p => item(`<b>${p.label}</b> – kb. ${TB().ft(p.price)}<br><span class="sub">${p.sub}</span>${p.url ? `<br><a href="${p.url}" target="_blank" rel="noopener">Ajánlat és útiterv →</a>` : ''}`, 'sa' + (n++))).join('') : ''}
+        ${stays.map(p => item(`<b>${p.label}</b> – kb. ${TB().ft(p.price)}<br><span class="sub">${p.sub}</span><div class="tb-ex">${(p.ex || []).map(e => `<a href="${e.url}" target="_blank" rel="noopener">${e.name}</a> <span class="sub">${e.rating} · ${TB().ft(e.pn)}/éj</span>`).join('<br>')}${(p.ex || []).length ? '<br>' : ''}<a class="sub" href="${p.search}" target="_blank" rel="noopener">${(p.ex || []).length ? 'Összes szállás ezekre a napokra →' : 'Szállás megnyitása →'}</a></div>`, 's' + (n++))).join('')}
         <h2><span class="n">3</span> Beutazás és dokumentumok <span class="sub">– az aktuális szabályt a hivatalos oldalon ellenőrizzétek</span></h2>
         ${docs.map(([t]) => item(t, 'd' + (n++))).join('')}
         <h2><span class="n">4</span> Helyszín, biztosítás, egészség</h2>
