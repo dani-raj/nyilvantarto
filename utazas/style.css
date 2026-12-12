@@ -588,3 +588,15 @@ button.fg-tag { cursor: pointer; }
   .fg-panel { height: auto; min-height: 0; overflow: visible; }
 }
 .fg-tag.left { left: auto; right: -12px; flex-direction: row-reverse; padding: 4px 6px 4px 4px; }
+.ol-links .ol-alt { background: none; border: 1px dashed var(--accent); }
+.ol-alt small { font-weight: 400; color: var(--muted); }
+.vie-t td { vertical-align: middle; }
+.vr { display: grid; grid-template-columns: 66px minmax(90px, 1fr) 84px; gap: 8px; align-items: center; font-size: 13px; }
+.vr .vb { height: 9px; } .vr .vb i { display: block; height: 100%; border-radius: 0 4px 4px 0; }
+.vc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; margin-top: 12px; }
+.vc h3, .vc-grid h3 { font-family: var(--serif); font-weight: 650; font-size: 20px; }
+.vc-p { font-family: var(--serif); font-size: 28px; font-weight: 650; margin: 8px 0 0; }
+.vc table { margin: 10px 0 14px; }
+main { min-width: 0; }
+.vie-t th { white-space: normal; }
+.vie-t td.r { white-space: normal; }

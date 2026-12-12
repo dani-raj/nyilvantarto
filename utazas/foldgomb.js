@@ -34,7 +34,7 @@ window.Foldgomb = (() => {
   const mil = n => App.money(n, true);
 
   // ── adatok ──
-  const dests = () => CHEAP.filter(x => (!x.out || x.id === sel.dest) && (Cheap.real(x) / 1000 <= S.max || S.max >= MAXB || x.id === sel.dest)).sort((a, b) => Cheap.real(a) - Cheap.real(b));
+  const dests = () => Cheap.offers().filter(x => (!x.out || x.id === sel.dest) && (Cheap.real(x) / 1000 <= S.max || S.max >= MAXB || x.id === sel.dest)).sort((a, b) => Cheap.real(a) - Cheap.real(b));
   const keyOf = r => TB().specKey(r.spec);
   const routes = () => TB().all().filter(r => S.max >= MAXB || r.total / 1e6 <= S.max || keyOf(r) === sel.route).sort((a, b) => a.total - b.total);
   // egymás utáni, azonos helyű megállók összevonva
@@ -54,10 +54,11 @@ window.Foldgomb = (() => {
     const arcs = [], P = [];
     const arc = (a, b, color, on, label) => arcs.push({ a, b, color, on, label });
     if (S.mode === 'dest') {
-      P.push({ home: 1, name: 'Budapest', ll: HOME.BUD.ll });
-      dests().forEach(x => {
+      const ds = dests();
+      [...new Set(ds.map(x => x.o))].forEach(o => P.push({ home: 1, name: HOME[o].name, ll: HOME[o].ll }));
+      ds.forEach(x => {
         const m = Cheap.real(x) / 1000, on = x.id === sel.dest;
-        arc(HOME.BUD.ll, x.ll, col(m), on, `${x.name} · ${Cheap.eft(Cheap.real(x))}`);
+        arc(HOME[x.o].ll, x.ll, col(m), on, `${x.name} · ${Cheap.eft(Cheap.real(x))}`);
         P.push({ id: x.id, name: x.name.replace(/ – .*/, m => /Muscat|Salalah/.test(m) ? m : ''), price: m, ll: x.ll, on });
       });
     } else {
@@ -137,14 +138,15 @@ window.Foldgomb = (() => {
   function panel() {
     const box = main.querySelector('#fgpanel'); if (!box) return;
     if (S.mode === 'dest') {
-      const x = CHEAP.find(c => c.id === sel.dest);
+      const x = sel.dest && Cheap.get(sel.dest);
       if (x) {
-        box.innerHTML = `${back}<div class="fg-ph" ${Cheap.ph(x, 700)}></div><h2>${x.name}</h2><p class="sub">${x.c} · ${Cheap.when(x)} · ${x.nEst ? 'kb. ' : ''}${x.n} éj · ${kmT(km(HOME.BUD.ll, x.ll))} légvonalban</p>
-          <p class="fg-price"><b>${Cheap.eft(Cheap.real(x))}</b> <span class="sub">repjegy + szállás, 3 főre${x.plus ? ' + belföldi járat' : ''}</span></p>${Cheap.detail(x)}`;
+        box.innerHTML = `${back}<div class="fg-ph" ${Cheap.ph(x, 700)}></div><h2>${x.name}</h2><p class="sub">${HOME[x.o].name} → ${x.c} · ${Cheap.when(x)} · ${x.nEst ? 'kb. ' : ''}${x.n} éj · ${kmT(km(HOME[x.o].ll, x.ll))} légvonalban</p>
+          <p class="fg-price"><b>${Cheap.eft(Cheap.real(x))}</b> <span class="sub">repjegy + szállás, 3 főre${x.plus ? ' ' + Cheap.plusT(x) : ''}</span></p>${Cheap.detail(x)}`;
       } else {
         const l = dests();
         box.innerHTML = `<h2>Úti célok ár szerint</h2><p class="sub">${l.length} hely · repjegy + szállás, 3 főre, 2027. február</p>
-          <div class="fg-list">${l.map(d => { const v = Cheap.real(d); return `<button data-fp="${d.id}"><i style="background:${col(v / 1000)}"></i><span>${d.name}<small>${d.c} · ${d.nEst ? 'kb. ' : ''}${d.n} éj</small></span><b>${Cheap.eft(v)}</b></button>`; }).join('') || '<p class="sub">Ebben a keretben nincs találat.</p>'}</div>`;
+          <p><select id="fgorg" aria-label="Indulás">${[['best', 'Indulás: amelyik olcsóbb'], ['BUD', 'Indulás: Budapest'], ['VIE', 'Indulás: Bécs']].map(([v, t]) => `<option value="${v}" ${v === Cheap.org() ? 'selected' : ''}>${t}</option>`).join('')}</select></p>
+          <div class="fg-list">${l.map(d => { const v = Cheap.real(d); return `<button data-fp="${d.id}"><i style="background:${col(v / 1000)}"></i><span>${d.name}<small>${d.o === 'VIE' ? 'Bécsből' : 'Budapestről'} · ${d.nEst ? 'kb. ' : ''}${d.n} éj</small></span><b>${Cheap.eft(v)}</b></button>`; }).join('') || '<p class="sub">Ebben a keretben nincs találat.</p>'}</div>`;
       }
     } else {
       const l = routes(), r = l.find(q => keyOf(q) === sel.route);
@@ -166,6 +168,7 @@ window.Foldgomb = (() => {
         box.querySelector('#fgper').onchange = e => { G.period = e.target.value; localStorage.setItem('g', JSON.stringify(G)); panel(); draw(); App.bottom(); };
       }
     }
+    const og = box.querySelector('#fgorg'); if (og) og.onchange = () => { Cheap.setOrg(og.value); panel(); draw(); };
     box.querySelectorAll('[data-fp]').forEach(b => b.onclick = () => pick(b.dataset.fp));
     const bk = box.querySelector('[data-fback]'); if (bk) bk.onclick = () => pick(null);
     box.scrollTop = 0;
@@ -178,7 +181,7 @@ window.Foldgomb = (() => {
     globe.pointOfView({ lat, lng, altitude: altitude * (w < 500 ? 1.35 : 1) }, still ? 0 : 1100);
   }
   function focus() {
-    if (S.mode === 'dest' && sel.dest) { const x = CHEAP.find(c => c.id === sel.dest); if (x) fly(x.ll[0] + (x.ll[0] < 40 ? 8 : 0), x.ll[1] + (19 - x.ll[1]) * 0.22, 1.9); }
+    if (S.mode === 'dest' && sel.dest) { const x = Cheap.get(sel.dest); if (x) fly(x.ll[0] + (x.ll[0] < -20 ? 26 : x.ll[0] < 40 ? 8 : 0), x.ll[1] + (19 - x.ll[1]) * 0.22, 1.9); }
     if (S.mode === 'route' && sel.route) {
       const r = routes().find(q => keyOf(q) === sel.route); if (!r) return;
       const st = stopsOf(r), n = st.length, span = Math.max(...st.map(a => Math.max(...st.map(b => km(a.ll, b.ll)))));

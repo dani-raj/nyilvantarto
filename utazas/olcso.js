@@ -80,10 +80,11 @@ const CHEAP = [
     pro: 'Óváros, esőerdő és karibi strandok egy szigeten.', con: 'Csak 8 éj, és így is az egyik legdrágább.' },
 ];
 CHEAP.filter(x => x.dG).forEach(x => { x.dep = x.ci = '02-09'; x.ret = x.n + 9 < 29 ? '02-' + String(x.n + 9).padStart(2, '0') : '02-28'; });
+CHEAP.push(...VIE_ONLY);
 const CHEAP_REG = [['all', 'Mind'], ['as', 'Ázsia'], ['me', 'Közel-Kelet'], ['af', 'Afrika'], ['am', 'Amerika']];
 
 window.Cheap = (() => {
-  const S = Object.assign({ basis: 'real', sort: 'total', reg: 'all', warm: false, nomal: false, out: false }, JSON.parse(localStorage.getItem('olcso') || '{}'));
+  const S = Object.assign({ basis: 'real', sort: 'total', org: 'best', reg: 'all', warm: false, nomal: false, out: false }, JSON.parse(localStorage.getItem('olcso') || '{}'));
   const D = d => '2027-' + d;
   const nf = (v, d = 0) => v.toLocaleString('hu-HU', { minimumFractionDigits: d, maximumFractionDigits: d });
   const eft = v => v >= 1000 ? nf(v / 1000, 2) + ' M Ft' : nf(v) + ' e Ft';
@@ -92,18 +93,47 @@ window.Cheap = (() => {
   const total = x => S.basis === 'ten' ? x.fl + stay(x) : real(x);
   const real = x => x.tot || x.fl + x.st;
   const when = x => x.dG ? 'február' : `febr. ${+x.dep.slice(3)}–${day(x.ret)}`;
+  // Egy helyhez lehet budapesti és bécsi ajánlat is. A get() a választott (vagy az olcsóbb) ajánlatot adja, other() a másikat.
+  const PER_OFFER = ['apGuess', 'dG', 'dep', 'ret', 'ci', 'n', 'nEst', 'fl', 'st', 'tot', 'hotel', 'more', 'alt', 'plus', 'flNote', 'full', 'range', 'fullNote'];
+  const ORG = { BUD: 'Budapestről', VIE: 'Bécsből' }, force = {};
+  function offer(x, o) {
+    if (o === 'BUD') return x.only ? null : { ...x, o };
+    const v = VIE_OFFERS[x.id]; if (!v) return null;
+    const c = { ...x }; PER_OFFER.forEach(k => delete c[k]);
+    return { ...c, ...v, o };
+  }
+  function get(id, strict) {
+    const x = CHEAP.find(c => c.id === id); if (!x) return null;
+    const b = offer(x, 'BUD'), v = offer(x, 'VIE'), o = force[id] || S.org;
+    if (o === 'BUD') return b || (strict ? null : v);
+    if (o === 'VIE') return v || (strict ? null : b);
+    return !b ? v : !v ? b : total(v) < total(b) ? v : b;
+  }
+  const other = x => offer(CHEAP.find(c => c.id === x.id), x.o === 'VIE' ? 'BUD' : 'VIE');
+  const offers = () => CHEAP.map(x => get(x.id, true)).filter(Boolean);
+  const save = () => localStorage.setItem('olcso', JSON.stringify(S));
+  const setOrg = o => { S.org = o; Object.keys(force).forEach(k => delete force[k]); save(); };
   const RN = ['Strandolás', 'Állatvilág', 'Természet', 'Ár-érték'], RV = ['–', 'közepes', 'jó'];
   const ph = (x, w) => x.img ? `style="background-image:url('${IMG(x.img, w).replace(/'/g, '%27')}')"` : '';
   const open = new Set();
 
   function visible() {
-    const l = CHEAP.filter(x => (S.reg === 'all' || x.reg === S.reg) && (S.out || !x.out) && (!S.warm || x.warm) && (!S.nomal || !x.mal));
+    const l = offers().filter(x => (S.reg === 'all' || x.reg === S.reg) && (S.out || !x.out) && (!S.warm || x.warm) && (!S.nomal || !x.mal));
     const full = x => x.full == null ? Infinity : x.full;
     return l.sort((a, b) => (S.sort === 'full' ? (full(a) === full(b) ? 0 : full(a) - full(b)) : 0) || total(a) - total(b));
   }
 
+  const stayUrl = x => x.hotel ? BK(x.hotel[1], D(x.ci), D(x.ret)) : BKS('', x.stay || x.name, D(x.ci), D(x.ret)).replace('ss=%2C%20', 'ss=');
+  function alt(x) {
+    const y = other(x); if (!y) return '';
+    return `<div class="ol-alt"><span class="sub">${ORG[y.o]} is van ajánlat${y.name !== x.name ? ` · ${y.name}` : ''} · ${when(y)} · ${y.nEst ? 'kb. ' : ''}${y.n} éj</span><b>${eft(real(y))}${y.plus ? ` <small>${plusT(y)}</small>` : ''}</b>
+          <span class="sub">repjegy ${eft(y.fl)} + szállás ${eft(y.st)}${y.hotel ? ` · ${y.hotel[0]}` : ''}</span>
+          <a href="${FL(y.o, y.ap, D(y.dep), D(y.ret), y.o === 'VIE' ? 'BEST' : 'CHEAPEST')}" target="_blank" rel="noopener">Járatok ${ORG[y.o]} →</a>
+          <a href="${stayUrl(y)}" target="_blank" rel="noopener">Szállás →</a></div>`;
+  }
+  const plusT = x => typeof x.plus === 'string' ? x.plus : '+ belföldi járat';
   function detail(x) {
-    const url = x.hotel ? BK(x.hotel[1], D(x.ci), D(x.ret)) : BKS('', x.stay, D(x.ci), D(x.ret)).replace('ss=%2C%20', 'ss=');
+    const url = stayUrl(x);
     return `<div class="ol-det">
       <div class="ol-pc"><p><b>Mellette:</b> ${x.pro}</p><p><b>Ellene:</b> ${x.con}</p>
         ${x.rate ? `<div class="rc-tags">${x.rate.map((r, i) => `<span class="${r === 1 ? 'mid' : ''}">${RN[i]}: ${RV[r]}</span>`).join('')}</div>` : ''}
@@ -111,8 +141,8 @@ window.Cheap = (() => {
         <p class="ol-more"><a href="#/foldgomb/${x.id}">Megnézem a földgömbön →</a></p>
         ${x.dest ? `<p class="ol-more"><a href="#/d/${x.dest}">Részletes oldal erről az úti célról →</a></p>` : ''}</div>
       <div class="ol-links">
-        <div><span class="sub">Repjegy · ${when(x)}${x.flNote ? ' · ' + x.flNote : ''}</span><b>${eft(x.fl)}</b>
-          <a href="${FL('BUD', x.ap, D(x.dep), D(x.ret), 'CHEAPEST')}" target="_blank" rel="noopener">Járatok megnyitása →</a>
+        <div><span class="sub">Repjegy ${ORG[x.o]} · ${when(x)}${x.flNote ? ' · ' + x.flNote : ''}</span><b>${eft(x.fl)}</b>
+          <a href="${FL(x.o, x.ap, D(x.dep), D(x.ret), x.o === 'VIE' ? 'BEST' : 'CHEAPEST')}" target="_blank" rel="noopener">Járatok megnyitása →</a>
           ${x.apGuess ? '<span class="sub">A kutatás nem írta ki a repteret; a link Ho Si Minh-városra keres.</span>' : ''}
           ${x.dG ? `<span class="sub">A kutatás nem írt pontos dátumot; a linkek példaként febr. ${+x.dep.slice(3)}–${day(x.ret)} között keresnek.</span>` : ''}
           ${x.alt ? `<a href="${FL('BUD', x.alt[1], D(x.alt[2]), D(x.alt[3]))}" target="_blank" rel="noopener">${x.alt[0]} →</a>` : ''}</div>
@@ -121,6 +151,7 @@ window.Cheap = (() => {
           ${(x.more || []).map(m => `<a href="${BK(m[1], D(x.ci), D(x.ret))}" target="_blank" rel="noopener">${m[0]} (${m[2]}) – ${eft(m[3])} →</a>`).join('')}</div>
         <div><span class="sub">Becsült teljes költség${x.fullNote ? ', ' + x.fullNote : ''}</span><b>${x.full ? '~' + nf(x.full, 2) + ' M Ft' : 'nincs becslés'}</b>
           ${x.range ? `<span class="sub">sáv: ${x.range} M Ft</span>` : ''}</div>
+        ${alt(x)}
       </div></div>`;
   }
 
@@ -130,55 +161,76 @@ window.Cheap = (() => {
       x.mal ? '<span class="cool">🔺 malária</span>' : '', x.out ? '<span class="mid">korábban kizártátok</span>' : ''].join('');
     return `<details class="ol-row" data-id="${x.id}" ${open.has(x.id) ? 'open' : ''}><summary>
       <span class="ol-n">${i + 1}</span><span class="ol-ph" ${ph(x, 240)}></span>
-      <span class="ol-name"><b>${x.name}</b><span class="sub">${x.c} · ${when(x)} · ${S.basis === 'ten' ? '10 éjre számolva' : (x.nEst ? 'kb. ' : '') + x.n + ' éj'}</span><span class="rc-tags">${tags}</span></span>
+      <span class="ol-name"><b>${x.name}</b><span class="sub">${ORG[x.o]} · ${when(x)} · ${S.basis === 'ten' ? '10 éjre számolva' : (x.nEst ? 'kb. ' : '') + x.n + ' éj'}</span><span class="rc-tags">${tags}</span></span>
       <span class="ol-bar" aria-hidden="true"><i style="width:${x.fl / max * 100}%;background:var(--s1)"></i><i style="width:${stay(x) / max * 100}%;background:var(--s2)"></i></span>
       ${S.sort === 'full'
         ? `<span class="ol-tot"><b>${x.full ? '~' + nf(x.full, 2) + ' M Ft' : '–'}</b><span class="sub">${x.full ? 'becsült teljes' : 'nincs teljes becslés'}<br>${S.basis === 'ten' ? '~' : ''}${eft(t)} jegy + szállás</span></span>`
-        : `<span class="ol-tot"><b>${S.basis === 'ten' ? '~' : ''}${eft(t)}</b><span class="sub">${x.plus ? '+ belföldi járat' : 'repjegy + szállás'}</span></span>`}
+        : `<span class="ol-tot"><b>${S.basis === 'ten' ? '~' : ''}${eft(t)}</b><span class="sub">${x.plus ? plusT(x) : 'repjegy + szállás'}</span></span>`}
     </summary>${detail(x)}</details>`;
   }
 
+  // ── Bécs vagy Budapest, kombinált utak, rangsor ──
+  function vienna() {
+    const ft = n => n.toLocaleString('hu-HU') + ' Ft', mx = Math.max(...SAME_DAY.flatMap(r => [r[1], r[2]]));
+    const bar = (v, c) => `<span class="vb"><i style="width:${v / mx * 100}%;background:${c}"></i></span><span class="num">${eft(v)}</span>`;
+    return `<div class="sec"><h2>Megéri Bécsből indulni?</h2>
+        <p class="sub" style="max-width:760px">Ázsiába, a Maldív-szigetekre és Fokvárosba igen, Los Angelesbe és Miamiba nem. A megtakarítás viszont sokszor kisebb, mint elsőre látszik, mert más napokon Budapestről is volt olcsóbb jegy.</p>
+        <details class="more" style="margin-top:12px"><summary>Repjegyárak összevetve, 3 főre</summary><div class="tbl-wrap"><table class="vie-t"><thead><tr><th>Úti cél</th><th>Ugyanazokra a napokra</th><th class="r">Bécs előnye</th><th class="r">Budapestről más napokon</th></tr></thead><tbody>
+        ${SAME_DAY.map(([n, b, v, id]) => { const x = id && CHEAP.find(c => c.id === id); return `<tr><td><b>${n}</b></td><td><div class="vr"><span>Budapest</span>${bar(b, 'var(--t0)')}</div><div class="vr"><span>Bécs</span>${bar(v, 'var(--t2)')}</div></td><td class="r">${b > v ? `<b>−${eft(b - v)}</b>` : `Budapest olcsóbb ${eft(v - b)}-tal`}</td><td class="r">${x ? eft(x.fl) : '–'}</td></tr>`; }).join('')}
+        </tbody></table></div><p class="note">Az azonos napos árak összesen legfeljebb két átszállással értendők. Az utolsó oszlop a lista budapesti repjegye: más dátumra szól, rövidebb útra is szólhat, és több átszállása lehet.</p></details></div>
+      <div class="sec"><h2>Két megálló egy úton, Bécsből</h2><p class="sub">Konkrét repülőjegyekkel és szállásokkal, hármótokra</p>
+        <div class="vc-grid">${VIE_COMBOS.map(c => `<div class="card vc"><div class="fg-ph" ${ph(c, 700)}></div><h3>${c.name}</h3><p class="sub">${c.when} · ${c.txt}</p><p class="vc-p">${nf(c.items.reduce((n, i) => n + i[1], 0) / 1e6, 2)} M Ft</p><p class="sub">mindennel együtt becsülve ${c.full} M Ft</p>
+          <table><tbody>${c.items.map(i => `<tr><td><a href="${i[2]()}" target="_blank" rel="noopener">${i[0]}</a></td><td class="r">${ft(i[1])}</td></tr>`).join('')}</tbody></table>
+          <button class="btn ghost" data-vb="${c.key}">Átszabom az útvonal-építőben</button></div>`).join('')}</div>
+        <details class="more" style="margin-top:14px"><summary>További kombinációk és a kutatás végső rangsora</summary><div class="vc-grid">
+          <div><h3>Csak a repülőjegyek, 3 főre</h3><table><tbody>${VIE_COMBO_FL.map(([n, v]) => `<tr><td>${n}</td><td class="r">${v} M Ft</td></tr>`).join('')}</tbody></table><p class="note">* Itt nem volt olyan ajánlat, amely összesen legfeljebb két átszállással megoldható.</p></div>
+          <div><h3>Rangsor, becsült teljes költséggel</h3><table><tbody>${FINAL_TOP.map(([n, v], i) => `<tr><td>${i + 1}. ${n}</td><td class="r">${v} M Ft</td></tr>`).join('')}</tbody></table></div></div></details></div>`;
+  }
+
   function render(main) {
-    const list = visible(), max = Math.max(...CHEAP.map(total));
-    const by = id => CHEAP.find(x => x.id === id);
+    const list = visible(), max = Math.max(...offers().map(total));
+    const by = (id, o) => offer(CHEAP.find(x => x.id === id), o);
     const raw = x => eft(real(x));
     const top = [
-      ['ssh', 'A legolcsóbb', 'Közvetlen járat, medencés szállás, 10 éj. Cserébe 22–23 °C-os tenger és nem trópusi klíma.'],
-      ['hhq', 'A legolcsóbb trópusi út', 'Meleg tenger, gyerekmedence, vadon élő elefántok a közelben. Langkawi papíron olcsóbb, de ott még jön a belföldi járat.'],
-      ['cmb', 'A legtöbb élmény a pénzért', 'Szafari, teknősök, hegyek, vonatozás és strand egy úton – a kutatás első helyezettje.'],
+      ['ssh', 'BUD', 'A legolcsóbb', 'Közvetlen járat, medencés szállás. Cserébe 22–23 °C-os tenger és nem trópusi klíma.'],
+      ['hhq', 'VIE', 'A legolcsóbb trópusi út', 'Közel két hét ugyanannyiért, mint Budapestről 8 éj. Meleg tenger, vadon élő elefántok a közelben.'],
+      ['cmb', 'VIE', 'A legtöbb élmény a pénzért', 'Szafari, teknősök, hegyek, vonatozás és strand, irányonként egy átszállással – a kutatás első helyezettje.'],
     ];
     const chip = (k, l) => `<button class="chip ${S[k] ? 'on' : ''}" data-olf="${k}" aria-pressed="${!!S[k]}">${S[k] ? '✓ ' : ''}${l}</button>`;
     const seg = (k, o) => `<div class="seg" role="group">${o.map(([v, l]) => `<button data-ols="${k}" data-v="${v}" class="${S[k] === v ? 'on' : ''}">${l}</button>`).join('')}</div>`;
     main.innerHTML = `
-      <div class="kicker">2027. február · budapesti indulás</div>
+      <div class="kicker">2027. február · Budapestről vagy Bécsből</div>
       <h1>Mi a legolcsóbb februárban?</h1>
       <p class="lede">${CHEAP.filter(x => !x.out).length} úti cél ár szerint sorba rakva, hármótokra összesen. Az árak 2026. december 12-i keresésből valók.</p>
-      <div class="sec ol-top">${top.map(([id, l, t]) => { const x = by(id); return `<button class="ol-card" data-go="${id}"><span class="ol-cph" ${ph(x, 600)}></span><span class="ol-cb"><span class="pick-rank">${l}</span><b class="ol-ct">${x.name}</b><b class="ol-cp">${raw(x)}</b><span class="sub">repjegy + ${x.n} éj szállás${x.full ? ` · mindennel ~${nf(x.full, 2)} M` : ''}</span><span class="ol-cx">${t}</span></span></button>`; }).join('')}</div>
+      <div class="sec ol-top">${top.map(([id, o, l, t]) => { const x = by(id, o); return `<button class="ol-card" data-go="${id}" data-o="${o}"><span class="ol-cph" ${ph(x, 600)}></span><span class="ol-cb"><span class="pick-rank">${l}</span><b class="ol-ct">${x.name}</b><b class="ol-cp">${raw(x)}</b><span class="sub">${ORG[o]}, repjegy + ${x.nEst ? 'kb. ' : ''}${x.n} éj szállás${x.full ? ` · mindennel ~${nf(x.full, 2)} M` : ''}</span><span class="ol-cx">${t}</span></span></button>`; }).join('')}</div>
       <div class="sec">
         <div class="sec-h"><div><h2>A teljes rangsor</h2><p class="sub">Koppintsatok egy sorra a linkekért és a részletekért</p></div>
           <div class="legend"><span><i class="sw" style="background:var(--s1)"></i>repjegy</span><span><i class="sw" style="background:var(--s2)"></i>szállás</span></div></div>
         <div class="controls">
+          <div class="ctl">Indulás ${seg('org', [['best', 'Amelyik olcsóbb'], ['BUD', 'Budapest'], ['VIE', 'Bécs']])}</div>
           <div class="ctl">Térség ${seg('reg', CHEAP_REG)}</div>
           <div class="ctl">Ár ${seg('basis', [['real', 'Ahogy találtuk'], ['ten', 'Mind 10 éjre']])}</div>
           <div class="ctl">Sorrend ${seg('sort', [['total', 'Repjegy + szállás'], ['full', 'Becsült teljes költség']])}</div>
           <div>${chip('warm', 'Csak meleg tenger')}${chip('nomal', 'Malária nélkül')}${chip('out', 'Korábban kizártak is')}</div>
         </div>
-        ${S.basis === 'ten' ? '<p class="note" style="margin:0 0 10px">Az utak 7–14 éjesek, ezért itt a szállás éjszakánkénti árát mindenhol 10 éjre számoltuk át, azonos repjegyárral. Becslés, nem foglalható ár.</p>' : ''}
+        ${S.basis === 'ten' ? '<p class="note" style="margin:0 0 10px">Az utak 7–15 éjesek, ezért itt a szállás éjszakánkénti árát mindenhol 10 éjre számoltuk át, azonos repjegyárral. Becslés, nem foglalható ár.</p>' : ''}
         <div class="ol-list">${list.map((x, i) => row(x, i, max)).join('') || '<p class="sub">Ezekkel a szűrőkkel nincs találat.</p>'}</div>
       </div>
-      <div class="sec callout"><b>Mi nincs benne az árban?</b> Étkezés, feladott poggyász, transzfer, biztosítás és programok. A „becsült teljes költség” ezeket is tartalmazza, de csak tervezési becslés, és nem minden helyre készült.</div>
+      ${vienna()}
+      <div class="sec callout"><b>Mi nincs benne az árban?</b> A bécsi reptérre jutás, étkezés, feladott poggyász, transzfer, biztosítás és programok. A „becsült teljes költség” ezeket is tartalmazza, de csak tervezési becslés, és nem minden helyre készült.</div>
       <p class="note">A legolcsóbb távoli járatok gyakran több átszállásosak vagy külön jegyekből állnak; Olival ezt és a poggyászt foglalás előtt nézzétek meg. A többi fül ára eltérhet ettől, mert ott más dátumokkal, hosszabb utakkal és más szállásszinttel számolunk. A „kb.” éjszakaszámot az utazás dátumaiból számoltuk. A „meleg tenger” jelölés kb. 25 °C-tól, általános éghajlati adatok alapján.</p>`;
-    const redo = () => { localStorage.setItem('olcso', JSON.stringify(S)); const y = window.scrollY; render(main); window.scrollTo(0, y); };
-    main.querySelectorAll('[data-ols]').forEach(b => b.onclick = () => { S[b.dataset.ols] = b.dataset.v; redo(); });
+    const redo = () => { save(); const y = window.scrollY; render(main); window.scrollTo(0, y); };
+    main.querySelectorAll('[data-ols]').forEach(b => b.onclick = () => { if (b.dataset.ols === 'org') setOrg(b.dataset.v); else S[b.dataset.ols] = b.dataset.v; redo(); });
+    main.querySelectorAll('[data-vb]').forEach(b => b.onclick = () => App.toBuilder(TripBuilder.parseSpec(b.dataset.vb)));
     main.querySelectorAll('[data-olf]').forEach(b => b.onclick = () => { S[b.dataset.olf] = !S[b.dataset.olf]; redo(); });
     main.querySelectorAll('.ol-row').forEach(d => d.addEventListener('toggle', () => d.open ? open.add(d.dataset.id) : open.delete(d.dataset.id)));
     main.querySelectorAll('[data-go]').forEach(b => b.onclick = () => {
-      const id = b.dataset.go; open.add(id);
+      const id = b.dataset.go; open.add(id); force[id] = b.dataset.o;
       if (!visible().some(x => x.id === id)) { S.warm = S.nomal = false; S.reg = 'all'; }
       redo();
       const el = main.querySelector(`.ol-row[data-id="${id}"]`);
       window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 70);
     });
   }
-  return { render, detail, real, eft, ph, when };
+  return { render, detail, real, eft, ph, when, get, offers, plusT, setOrg, org: () => S.org };
 })();
