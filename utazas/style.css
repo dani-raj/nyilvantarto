@@ -479,3 +479,49 @@ body.has-tripbar main { padding-bottom: 110px; }
 @media (max-width: 900px) { .frank-a { float: none; margin-top: 6px; } }
 
 .k-safari .tb-tag { background: #e4f1dc; color: #2f6b1d; }
+
+/* ── Mi a legolcsóbb? ── */
+.ol-top { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+.ol-card { display: flex; flex-direction: column; text-align: left; font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; padding: 0; cursor: pointer; }
+.ol-card:hover { border-color: var(--accent); }
+.ol-cph { display: block; width: 100%; aspect-ratio: 16/8; background: var(--surface-2) center/cover; }
+.ol-cb { display: flex; flex-direction: column; gap: 3px; padding: 14px 16px 16px; }
+.ol-ct { font-family: var(--serif); font-size: 20px; font-weight: 650; }
+.ol-cp { font-family: var(--serif); font-size: 28px; font-weight: 650; line-height: 1.1; }
+.ol-cx { font-size: 13.5px; color: var(--ink-2); margin-top: 4px; }
+.ol-list { display: grid; gap: 8px; }
+.ol-row { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
+.ol-row[open] { border-color: var(--accent); }
+.ol-row summary { display: grid; grid-template-columns: 24px 72px minmax(0, 1.2fr) minmax(0, 1fr) 132px; gap: 14px; align-items: center; padding: 10px 14px; cursor: pointer; list-style: none; }
+.ol-row summary::-webkit-details-marker { display: none; }
+.ol-n { font-weight: 700; color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
+.ol-ph { width: 72px; height: 54px; border-radius: 9px; background: var(--surface-2) center/cover; }
+.ol-name b { display: block; font-size: 15.5px; }
+.ol-name .sub { display: block; margin-bottom: 4px; }
+.ol-row .rc-tags .mid { background: var(--surface-2); color: var(--ink-2); }
+.ol-row .rc-tags .cool { background: var(--warn-bg); color: var(--warn-ink); }
+.ol-bar { display: flex; gap: 2px; height: 14px; }
+.ol-bar i { display: block; height: 100%; }
+.ol-bar i:last-child { border-radius: 0 4px 4px 0; }
+.ol-tot { text-align: right; }
+.ol-tot b { display: block; font-size: 18px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ol-tot .sub { display: block; font-size: 12px; }
+.ol-det { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; padding: 12px 16px 16px; border-top: 1px solid var(--line); font-size: 14.5px; }
+.ol-links { display: grid; gap: 10px; align-content: start; }
+.ol-links > div { background: var(--surface-2); border-radius: 10px; padding: 10px 12px; }
+.ol-links b, .ol-links a, .ol-links .sub { display: block; }
+.ol-links a { padding: 3px 0; }
+.ol-more { margin: 10px 0 0; }
+@media (max-width: 1000px) {
+  .ol-row summary { grid-template-columns: 20px 60px minmax(0, 1fr) auto; gap: 10px; }
+  .ol-ph { width: 60px; height: 48px; }
+  .ol-bar { grid-column: 3 / -1; grid-row: 2; height: 10px; }
+}
+@media (max-width: 640px) { .ol-det { grid-template-columns: 1fr; } .ol-top { grid-template-columns: 1fr; } }
+@media (min-width: 641px) { .ol-top { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 640px) {
+  .ol-row summary { grid-template-columns: 18px 56px minmax(0, 1fr); gap: 8px 10px; }
+  .ol-ph { width: 56px; align-self: start; }
+  .ol-tot { grid-column: 3; text-align: left; }
+  .ol-bar { grid-column: 3; grid-row: auto; order: 5; }
+}
