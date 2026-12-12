@@ -43,6 +43,7 @@
   const PAGES = [
     { id: '', name: 'Ajánlások', fn: () => App.home(main, rerender), needs: true, main: true },
     { id: 'legolcsobb', name: 'Mi a legolcsóbb?', fn: () => Cheap.render(main), main: true },
+    { id: 'foldgomb', name: 'Földgömb', fn: () => Foldgomb.render(main), needs: true, main: true },
     { id: 'osszehasonlitas', name: 'Összehasonlítás', fn: () => App.compare(main, rerender), needs: true, main: true },
     { id: 'epito', name: 'Útvonal-építő', fn: () => TripBuilder.render(main), main: true },
     { id: 'foglalas', name: 'Foglalási lépések', fn: () => App.booking(main, rerender), needs: true, main: true },
