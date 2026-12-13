@@ -600,3 +600,43 @@ button.fg-tag { cursor: pointer; }
 main { min-width: 0; }
 .vie-t th { white-space: normal; }
 .vie-t td.r { white-space: normal; }
+
+/* ── Bangkok + Sri Lanka + Maldív ── */
+.tr-feat { display: grid; grid-template-columns: 2fr 3fr; background: var(--surface); border: 2px solid var(--accent); border-radius: 18px; overflow: hidden; color: var(--ink); text-decoration: none; }
+.tr-fph { background: var(--surface-2) center/cover; min-height: 220px; }
+.tr-fb { display: flex; flex-direction: column; align-items: flex-start; gap: 7px; padding: 20px 22px; font-size: 14.5px; }
+.tr-ft { font-family: var(--serif); font-size: 25px; line-height: 1.15; }
+.tr-fp { color: var(--ink-2); } .tr-fp b { font-family: var(--serif); font-size: 26px; color: var(--ink); }
+.tr-sum { display: grid; grid-template-columns: auto auto 1fr; gap: 14px 34px; align-items: center; margin-top: 16px; position: sticky; top: 8px; z-index: 20; box-shadow: 0 6px 20px rgba(0,0,0,.07); padding: 14px 20px; }
+.tr-sum b { display: block; font-family: var(--serif); font-size: 27px; line-height: 1.15; }
+.tr-sum .sub { display: block; }
+.tr-bar, .tr-cmp .vb { display: block; height: 9px; background: var(--surface-2); border-radius: 5px; overflow: hidden; margin: 5px 0; }
+.tr-bar i, .tr-cmp .vb i { display: block; height: 100%; background: var(--accent); }
+.tr-bar.over i { background: var(--s2); }
+.tr-k a { font-size: 13.5px; }
+.tr-vs, .tr-hs { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin: 12px 0; }
+.tr-hs { grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); }
+.tr-v { display: flex; flex-direction: column; gap: 3px; text-align: left; font: inherit; color: var(--ink); background: var(--surface); border: 2px solid var(--line); border-radius: 14px; padding: 14px 16px; cursor: pointer; }
+.tr-v.on { border-color: var(--accent); background: var(--accent-soft); }
+.tr-vp { font-family: var(--serif); font-size: 23px; font-weight: 650; }
+.tr-legs { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin-bottom: 12px; font-size: 13.5px; }
+.tr-legs > div > * { display: block; } .tr-legs b { font-size: 15px; }
+.tr-h { border-top: 1px solid var(--line); padding: 10px 0; }
+.tr-h label { display: grid; grid-template-columns: 20px 1fr auto; gap: 8px; cursor: pointer; align-items: start; font-size: 14px; }
+.tr-h input { width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--accent); }
+.tr-h small { display: block; color: var(--muted); font-size: 12.5px; }
+.tr-h > a { display: inline-block; margin: 4px 0 0 28px; font-size: 13.5px; }
+.tr-hs h3, .tr-hs .card h3 { font-family: var(--serif); font-weight: 650; font-size: 20px; }
+.tr-ex { display: flex; gap: 14px; align-items: center; margin-bottom: 10px; } .tr-ex input { flex: 1; min-width: 0; }
+.tr-days { list-style: none; margin: 12px 0 0; }
+.tr-days li { display: grid; grid-template-columns: 112px 1fr; gap: 12px; padding: 8px 0 8px 12px; border-left: 4px solid var(--line); margin-bottom: 4px; }
+.tr-days .bkk { border-color: #8a6fd1; } .tr-days .cmb { border-color: #2f8f5b; } .tr-days .mle { border-color: var(--s1); }
+.tr-two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; } .tr-two ul { margin: 8px 0 0; padding-left: 18px; } .tr-two li { margin-bottom: 5px; }
+.tr-cmp > div { display: grid; grid-template-columns: 210px 1fr 90px 90px; gap: 12px; align-items: center; padding: 5px 0; font-size: 14px; }
+@media (max-width: 640px) {
+  .tr-feat, .tr-two { grid-template-columns: 1fr; } .tr-fph { min-height: 160px; }
+  .tr-sum { grid-template-columns: 1fr 1fr; position: static; } .tr-k { grid-column: 1 / -1; } .tr-sum b { font-size: 22px; }
+  .tr-days li { grid-template-columns: 92px 1fr; }
+  .tr-cmp > div { grid-template-columns: 1fr auto auto; } .tr-cmp .vb { grid-column: 1 / -1; grid-row: 2; }
+}
+@media (min-width: 641px) and (max-width: 900px) { .tr-sum { top: 56px; } }

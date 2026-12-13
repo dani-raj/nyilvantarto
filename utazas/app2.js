@@ -108,7 +108,8 @@ window.App = (() => {
     main.innerHTML = bar() + `
       <div class="kicker">Téli családi utazás · 2026/27</div>
       <h1>Hová menjetek februárban?</h1>
-      <p class="lede">Három ajánlás, a ti szempontjaitokra szabva. Minden ár konkrét Booking-keresésekből van összerakva, és a fenti beállítások szerint frissül.</p>
+      <p class="lede">Egy új, három megállós útvonal és négy ajánlás, a ti szempontjaitokra szabva. Minden ár konkrét Booking-keresésekből van összerakva, és a fenti beállítások szerint frissül.</p>
+      ${Harmas.homeCard()}
       <div class="sec rc-grid three">${picks.map(p => card(p.r, { big: true, dir: p.dir, img: p.img, why: p.why })).join('')}</div>
       <div class="sec card">
         <div class="sec-h"><div><h2>A legfrissebb amerikai–karibi rangsor</h2><p class="sub">Febr. 16 – márc. 2., budapesti indulás, konkrét repülőjegyekkel és szállásokkal (repjegy + szállás)</p></div></div>

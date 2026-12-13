@@ -7,7 +7,7 @@ window.Foldgomb = (() => {
   // Megállók koordinátái; minor: csak akkor látszik, ha a kiválasztott útvonal része
   const PT = {
     NYC: [40.7, -74.0], MIA: [25.79, -80.2], CUN: [20.63, -87.07], SJO: [9.9, -84.2], PUJ: [18.37, -68.84], CUR: [12.19, -68.96], AUA: [12.55, -70.05],
-    BGI: [13.07, -59.6], UVF: [14.07, -60.95], CMB: [6.9, 80.2], MLE: [4.18, 73.5], MBA: [-4.3, 39.58], DIA1: [-4.3, 39.58], ZNZ: [-5.73, 39.3], ZNZS: [-5.73, 39.3],
+    BKK: [13.74, 100.55], BGI: [13.07, -59.6], UVF: [14.07, -60.95], CMB: [6.9, 80.2], MLE: [4.18, 73.5], MBA: [-4.3, 39.58], DIA1: [-4.3, 39.58], ZNZ: [-5.73, 39.3], ZNZS: [-5.73, 39.3],
     SAFK: [-3.2, 38.6], ARU: [-3.39, 36.68], SAFT: [-3.6, 35.8], NBOc: [-1.29, 36.82], SAFA: [-2.65, 37.26],
   };
   const MINOR = ['DIA1', 'SAFK', 'ARU', 'SAFT', 'NBOc', 'SAFA'];
@@ -35,8 +35,8 @@ window.Foldgomb = (() => {
 
   // ── adatok ──
   const dests = () => Cheap.offers().filter(x => (!x.out || x.id === sel.dest) && (Cheap.real(x) / 1000 <= S.max || S.max >= MAXB || x.id === sel.dest)).sort((a, b) => Cheap.real(a) - Cheap.real(b));
-  const keyOf = r => TB().specKey(r.spec);
-  const routes = () => TB().all().filter(r => S.max >= MAXB || r.total / 1e6 <= S.max || keyOf(r) === sel.route).sort((a, b) => a.total - b.total);
+  const keyOf = r => r.key || TB().specKey(r.spec);
+  const routes = () => [...TB().all(), ...(G.period === 'feb9' || sel.route === 'harmas' ? [Harmas.route()] : [])].filter(r => S.max >= MAXB || r.total / 1e6 <= S.max || keyOf(r) === sel.route).sort((a, b) => a.total - b.total);
   // egymás utáni, azonos helyű megállók összevonva
   function stopsOf(r) {
     const o = [];
@@ -44,7 +44,7 @@ window.Foldgomb = (() => {
       const ll = PT[s.code]; if (!ll) return;
       const l = o[o.length - 1];
       if (l && l.ll[0] === ll[0] && l.ll[1] === ll[1]) l.nights += s.nights;
-      else o.push({ code: s.code, name: TB().stopName(s.code).replace(' (érkezés)', ''), nights: s.nights, ll });
+      else o.push({ code: s.code, name: (s.name || TB().stopName(s.code)).replace(' (érkezés)', ''), nights: s.nights, ll });
     });
     return o;
   }
@@ -159,9 +159,11 @@ window.Foldgomb = (() => {
           <ol class="fg-stops"><li class="h"><b>${o.name}</b></li>${st.map(s => `<li><b>${s.name}</b><span>${s.nights} éj</span></li>`).join('')}<li class="h"><b>${o.name}</b></li></ol>
           ${r.parts.length ? `<table class="fg-parts"><tbody>${r.parts.map(p => `<tr><td>${{ flight: '✈', regional: '✈', stay: '🛏', safari: '🦓' }[p.kind] || ''} ${p.url || p.search ? `<a href="${p.url || p.search}" target="_blank" rel="noopener">${p.label}</a>` : p.label}</td><td class="r">${mil(p.price)}</td></tr>`).join('')}</tbody></table>` : '<p class="note">Erre az időszakra csak becsült végösszeg van, tételes árak nélkül.</p>'}
           ${r.risks.length ? `<p class="note">🔺 ${r.risks.join(' · ')}</p>` : ''}
-          <div class="rc-act"><button class="btn ghost" id="fgdet">Részletek az építőben</button><button class="btn" id="fgpick">Ezt választom</button></div>`;
+          <div class="rc-act">${r.page ? `<a class="btn" href="${r.page}">Részletek és szállásválasztás</a>` : '<button class="btn ghost" id="fgdet">Részletek az építőben</button><button class="btn" id="fgpick">Ezt választom</button>'}</div>`;
+        if (!r.page) {
         box.querySelector('#fgdet').onclick = () => App.toBuilder(r.spec);
         box.querySelector('#fgpick').onclick = () => App.selectTrip(r.spec);
+        }
       } else {
         box.innerHTML = `<h2>Útvonalak ár szerint</h2><p class="sub">${l.length} útvonal · repjegy + szállás${G.pp ? ', fejenként' : ', 3 főre'}</p><p>${per}</p>
           <div class="fg-list">${l.map(q => `<button data-fp="${keyOf(q)}"><i style="background:${col(q.total / 1e6)}"></i><span>${q.name}<small>${originOf(q) === HOME.VIE ? 'Bécsből' : 'Budapestről'} · ${q.stops.reduce((n, s) => n + s.nights, 0)} éj</small></span><b>${App.money(q.total)}</b></button>`).join('') || '<p class="sub">Ebben a keretben nincs találat.</p>'}</div>`;
@@ -237,6 +239,7 @@ window.Foldgomb = (() => {
   function render(m) {
     destroy(); main = m;
     const want = (location.hash.match(/^#\/foldgomb\/(\w+)/) || [])[1];
+    if (want === 'harmas') { S.mode = 'route'; sel.route = want; }
     if (want && CHEAP.some(x => x.id === want)) { S.mode = 'dest'; sel.dest = want; }
     main.innerHTML = `
       <div class="kicker">Interaktív földgömb</div>

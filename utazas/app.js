@@ -48,6 +48,7 @@
     { id: 'epito', name: 'Útvonal-építő', fn: () => TripBuilder.render(main), main: true },
     { id: 'foglalas', name: 'Foglalási lépések', fn: () => App.booking(main, rerender), needs: true, main: true },
     { id: 'celok', name: 'Úti célok', fn: () => App.dests(main), main: true },
+    { id: 'harmas', name: 'Bangkok + Sri Lanka + Maldív', fn: () => Harmas.render(main) },
     { id: 'attekintes', name: 'Részletes áttekintés (korábbi)', fn: viewHome, hatter: true },
     { id: 'arak', name: 'Ár-adatbázis', fn: viewPrices, hatter: true },
     { id: 'utitervek', name: 'Konkrét útitervek', fn: viewItins, hatter: true },
