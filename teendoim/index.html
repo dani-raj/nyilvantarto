@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<title>Teendőim</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Teendőim">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#3a1742">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff,#190b1e);--ink:light-dark(#2a1230,#f7eef8);--dim:light-dark(#6d5873,#bfa9c5);
+--line:light-dark(#e6dde8,#43294a);--field:light-dark(#f6f1f7,#2b1632);--top:light-dark(#3a1742,#2d1035);
+--hot:#d3144f;--hotink:light-dark(#b50f42,#ff8fb0);--on:#2a1230}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input,textarea,select{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block}
+[hidden]{display:none!important}
+header{background:var(--top);color:#fff;padding:calc(20px + env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) 40px max(20px,env(safe-area-inset-left))}
+.in{max-width:640px;margin:auto}
+header .row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{font-size:34px;line-height:1.05;font-weight:800;margin:0;letter-spacing:-.02em}
+header p{margin:6px 0 18px;color:#e5cfe9}
+.search{display:flex;align-items:center;gap:10px;background:#ffffff1f;border-radius:14px;padding:0 14px}
+.search input{flex:1;background:none;border:0;height:48px;color:#fff;outline:0}
+.search:focus-within{outline:3px solid #fff}
+.search input::placeholder{color:#e5cfe9}
+.seg{display:flex;background:#ffffff1f;border-radius:14px;padding:4px;margin-top:12px}
+.seg button{flex:1;min-height:44px;border-radius:11px;font-weight:600}
+.seg [aria-pressed=true]{background:#fff;color:#2a1230}
+main{padding:0 0 150px;margin-top:-20px}
+.folder{border-radius:20px 20px 0 0;background:var(--c);color:var(--on);margin-top:-18px;position:relative;padding-bottom:18px}
+.folder:first-child{margin-top:0}
+.fh{display:flex;align-items:center}
+.fh .main{flex:1;display:flex;align-items:center;gap:12px;min-height:66px;padding:0 4px 0 20px;text-align:left;font-size:19px;font-weight:700;line-height:1.2}
+.fh .main span{flex:1;overflow-wrap:anywhere}
+.fh b{font-size:17px;font-weight:700}
+.fh .chev{transition:transform .2s}
+[aria-expanded=true] .chev{transform:rotate(90deg)}
+.ib{width:48px;height:48px;display:grid;place-items:center;flex:none}
+.fh .ib{margin-right:8px}
+.fh :focus-visible{outline-color:#2a1230;outline-offset:-4px;border-radius:16px}
+.body{background:var(--bg);color:var(--ink);margin:0 8px;border-radius:14px;padding:6px 4px 8px}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;align-items:flex-start;border-bottom:1px solid var(--line);background:var(--bg)}
+li.drag{background:var(--field);border-radius:10px;position:relative;z-index:2}
+li .txt{flex:1;text-align:left;padding:12px 4px;min-height:48px;overflow-wrap:anywhere}
+li .txt small{display:block;font-size:14px;color:var(--dim);margin-top:1px}
+li .txt small.late{color:var(--hotink);font-weight:600}
+li.done .txt{color:var(--dim);text-decoration:line-through}
+.box{width:26px;height:26px;border:2px solid var(--dim);border-radius:8px;display:grid;place-items:center}
+.done .box{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.box svg{width:18px;height:18px;stroke-width:3}
+.grip{touch-action:none;cursor:grab;color:var(--dim)}
+.note{color:var(--dim)}
+.quick{display:flex;gap:6px;padding:8px 6px 0}
+.quick input{flex:1;height:46px;border:0;border-radius:12px;background:var(--field);padding:0 14px}
+.quick button{width:46px;height:46px;border-radius:12px;background:var(--ink);color:var(--bg);display:grid;place-items:center}
+details summary{padding:12px 14px;font-weight:600;color:var(--dim);cursor:pointer;min-height:44px}
+.empty{padding:16px 14px;color:var(--dim);margin:0}
+.newcat{display:flex;align-items:center;gap:12px;width:100%;min-height:66px;padding:0 20px;font-weight:700;font-size:17px;margin-top:-18px;background:var(--bg);border-radius:20px 20px 0 0;position:relative}
+.plain{background:var(--bg);border-radius:20px 20px 0 0;padding:18px 12px;position:relative}
+.plain h2{font-size:20px;margin:14px 8px 4px}
+.sample{font-size:14px;color:var(--dim);padding:6px 20px;margin:0}
+.sample button{text-decoration:underline;min-height:44px}
+#mic{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));translate:-50% 0;height:72px;padding:0 30px 0 24px;border-radius:36px;background:var(--hot);color:#fff;font-size:18px;font-weight:700;display:flex;align-items:center;gap:10px;box-shadow:0 6px 18px #2a123055;z-index:5}
+#mic svg{width:30px;height:30px}
+#mic:focus-visible{outline-color:var(--ink)}
+#toast{position:fixed;left:50%;bottom:calc(104px + env(safe-area-inset-bottom));translate:-50% 0;width:min(560px,calc(100% - 24px));background:#2a1230;color:#fff;border:1px solid #6d4777;border-radius:18px;padding:14px 16px;z-index:6}
+#toast p{margin:0;overflow-wrap:anywhere}#toast p+p{margin-top:8px}
+#toast strong{display:block;font-size:14px;font-weight:600;color:#e5cfe9}
+#toast div{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+#toast button{min-height:44px;padding:0 16px;border-radius:12px;background:#ffffff24;font-weight:600}
+#toast button:focus-visible{outline-color:#fff}
+dialog{border:0;padding:22px 20px calc(22px + env(safe-area-inset-bottom));width:100%;max-width:560px;margin:auto auto 0;border-radius:24px 24px 0 0;background:var(--bg);color:var(--ink);max-height:92%;overflow:auto}
+#dvoice{margin:0 auto auto;border-radius:0 0 24px 24px;padding:calc(22px + env(safe-area-inset-top)) 20px 22px}
+dialog::backdrop{background:#190b1eaa}
+dialog h2{margin:0 0 14px;font-size:24px;line-height:1.1;font-weight:800}
+label,legend{display:block;font-weight:600;font-size:15px;margin:14px 0 6px;padding:0}
+fieldset{border:0;margin:0;padding:0}
+textarea,select,dialog input:not([type=radio]){width:100%;border:0;border-radius:12px;background:var(--field);padding:12px 14px;min-height:48px;margin:0}
+textarea{resize:vertical;min-height:84px;display:block}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts label{margin:0;position:relative;cursor:pointer}
+.opts input{position:absolute;opacity:0;inset:0}
+.opts span{display:grid;place-items:center;min-width:48px;height:48px;border-radius:12px;background:var(--bgc,var(--field));padding:0 12px;border:3px solid transparent}
+.opts :checked+span{border-color:var(--ink)}
+.opts :focus-visible+span{outline:3px solid var(--hot);outline-offset:2px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.btn{min-height:48px;padding:0 18px;border-radius:14px;background:var(--field);font-weight:600}
+.btn.go{background:var(--hot);color:#fff;flex:1}
+.btn.del{color:var(--hotink)}
+.wave{display:flex;align-items:center;justify-content:center;gap:5px;height:76px}
+.wave i{width:7px;height:100%;border-radius:4px;background:var(--hot);transform:scaleY(.16)}
+.live .wave i{animation:w .7s ease-in-out infinite alternate;animation-delay:calc(var(--i)*-.13s)}
+#heard:empty,dialog:not(.live) .wave{display:none}
+legend{padding-top:14px}
+@keyframes w{to{transform:scaleY(1)}}
+#heard{min-height:60px;font-size:20px;line-height:1.3;font-weight:600;text-align:center;margin:8px 0}
+.say{display:grid;gap:8px}
+.say button{text-align:left;padding:12px 14px;border-radius:12px;background:var(--field);min-height:48px}
+.hint{color:var(--dim);font-size:15px;margin:0 0 10px}
+@media(min-width:900px) and (orientation:landscape){
+ body{display:grid;grid-template-columns:minmax(320px,38%) minmax(0,1fr);grid-template-rows:auto 1fr;background:linear-gradient(90deg,var(--top) 38%,var(--bg) 38%)}
+ header{grid-column:1}main{display:contents}
+ #list{grid-column:1;grid-row:2;margin-top:-20px;overflow:auto;width:100%;max-width:none}
+ #detail{grid-column:2;grid-row:1/3;overflow:auto;width:100%;max-width:none;padding:calc(32px + env(safe-area-inset-top)) 32px 140px}
+ .in{margin:0;max-width:none}
+ .newcat{background:none;color:#fff;margin-top:0}
+ .sample{color:#e5cfe9}
+ .folder[aria-current=true] .main span{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:5px}
+ #detail .folder{border-radius:24px;margin:0}
+ #detail .fh .main{font-size:28px;font-weight:800;min-height:84px;cursor:default}
+ #detail .plain{padding-top:0}
+ dialog,#dvoice{margin:auto;border-radius:24px}
+ #mic{left:69%}#toast{left:69%}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="in">
+ <div class="row"><h1 id="hi">Szia!</h1><button class="ib" data-a="settings" aria-label="Beállítások"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg></button></div>
+ <p id="sum"></p>
+ <div class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="search" placeholder="Keresés" aria-label="Keresés"></div>
+ <div class="seg"><button id="vcat" data-a="view" data-v="cat">Kategóriák</button><button id="vday" data-a="view" data-v="day">Ma</button></div>
+</div></header>
+<main><div id="list" class="in"></div><div id="detail" class="in"></div></main>
+<button id="mic" data-a="mic"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Bemondom</button>
+<div id="toast" role="status" hidden></div>
+
+<dialog id="dvoice" aria-labelledby="hv"><h2 id="hv">Mondd!</h2>
+ <div class="wave" aria-hidden="true"></div>
+ <p id="heard" aria-live="polite"></p>
+ <div class="acts" id="vlive" hidden><button type="button" class="btn" data-a="close">Mégse</button><button type="button" class="btn go" data-a="stop">Kész</button></div>
+ <form id="fsay"><p class="hint" id="vhint"></p><label for="own">Teendő vagy jegyzet</label><textarea id="own" rows="3" placeholder="Család, teendő, időpontot kérni a fogorvoshoz"></textarea><div class="acts"><button type="button" class="btn" data-a="close">Mégse</button><button class="btn go">Mentés</button></div></form>
+</dialog>
+
+<dialog id="dset" aria-labelledby="hs"><form id="fset"><h2 id="hs">Beállítások</h2>
+ <label for="sname">Hogy szólítson az app?</label><input id="sname" maxlength="30" autocomplete="off">
+ <fieldset><legend>A Bemondom gomb</legend><div class="opts"><label><input type="radio" name="sr" id="sr1" value="on"><span>Rögtön hallgat</span></label><label><input type="radio" name="sr" id="sr0" value="off"><span>Billentyűzet-diktálás</span></label></div></fieldset>
+ <p class="hint" style="margin-top:20px">Minden csak ezen az eszközön tárolódik. A biztonsági mentéssel átviheted egy másikra: a betöltés lecseréli az ott lévő listát.</p>
+ <div class="acts"><button type="button" class="btn" data-a="export">Biztonsági mentés</button><button type="button" class="btn" data-a="import">Mentés betöltése</button></div>
+ <input type="file" id="file" accept=".json,application/json" aria-label="Mentésfájl" hidden>
+ <div class="acts"><button type="button" class="btn" data-a="close">Mégse</button><button class="btn go">Rendben</button></div></form></dialog>
+
+<dialog id="dedit" aria-labelledby="he"><form id="fedit"><h2 id="he">Szerkesztés</h2>
+ <label for="etext">Szöveg</label><textarea id="etext" required></textarea>
+ <fieldset><legend>Típus</legend><div class="opts"><label><input type="radio" name="etype" id="et1" value="todo"><span>Teendő</span></label><label><input type="radio" name="etype" id="et2" value="note"><span>Jegyzet</span></label></div></fieldset>
+ <label for="ecat">Kategória</label><select id="ecat"></select>
+ <label for="edue">Határidő</label><input id="edue" type="date">
+ <p class="hint" id="eraw" style="margin-top:14px"></p>
+ <div class="acts"><button type="button" class="btn del" data-a="delitem">Törlés</button><button type="button" class="btn" data-a="close">Mégse</button><button class="btn go">Mentés</button></div></form></dialog>
+
+<dialog id="dcat" aria-labelledby="hc"><form id="fcat"><h2 id="hc"></h2>
+ <label for="cname">Név</label><input id="cname" required maxlength="40" autocomplete="off">
+ <fieldset><legend>Ikon</legend><div class="opts" id="cicons"></div></fieldset>
+ <fieldset><legend>Szín</legend><div class="opts" id="ccols"></div></fieldset>
+ <div class="acts" id="cmore"><button type="button" class="btn" data-a="up">Feljebb</button><button type="button" class="btn" data-a="down">Lejjebb</button><button type="button" class="btn del" data-a="askdel">Törlés</button></div>
+ <div class="acts"><button type="button" class="btn" data-a="close">Mégse</button><button class="btn go">Mentés</button></div></form></dialog>
+
+<dialog id="ddel" aria-labelledby="hd"><h2 id="hd"></h2><p id="dtxt"></p>
+ <div class="say"><button data-a="delmove">Az elemek kerüljenek a Beérkezettbe</button><button data-a="delall" class="del">Az elemeket is törlöm</button><button data-a="close">Mégse</button></div></dialog>
+
+<script>
+{
+const $=id=>document.getElementById(id), KEY='teendoim-1';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const svg=p=>`<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
+const I={
+ haz:['Ház','<path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/>'],
+ csalad:['Család','<circle cx="8" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M2 20c0-4 3-6 6-6s6 2 6 6M15 14c4-1 7 2 7 5"/>'],
+ munka:['Munka','<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4h6v3M3 13h18"/>'],
+ kosar:['Bevásárlás','<path d="M3 4h3l2 11h10l2-8H7"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/>'],
+ sziv:['Szív','<path d="M12 20C5 15 3 12 3 8.500A4.500 4.500 0 0 1 12 7a4.500 4.500 0 0 1 9 1.500c0 3.500-2 6.500-9 11.500z"/>'],
+ nap:['Nyaralás','<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>'],
+ auto:['Autó','<path d="M3 16v-4l3-6h12l3 6v4zM3 12h18"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/>'],
+ mappa:['Mappa','<path d="M3 6h6l2 3h10v10H3z"/>']};
+const INB='<path d="M3 13 6 4h12l3 9v7H3zM3 13h5l2 3h4l2-3h5"/>';
+const X={chev:'<path d="m9 5 7 7-7 7"/>',dots:'<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.500"/>',check:'<path d="m5 12 5 5 9-10"/>',grip:'<path d="M6 9h12M6 15h12"/>',plus:'<path d="M12 5v14M5 12h14"/>',note:'<path d="M5 3h14v12l-6 6H5zM13 21v-6h6M9 8h6"/>'};
+const C=[['Korall','#ff9f7a'],['Sárga','#ffd23f'],['Égkék','#8fc7ff'],['Lila','#c7b2ff'],['Rózsaszín','#ff9ecb'],['Menta','#93dfbd'],['Szürke','#d9d2db']];
+
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const plus=n=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+n);return d};
+const days=s=>{const[y,m,d]=s.split('-').map(Number);return Math.round((new Date(y,m-1,d,12)-plus(0))/864e5)};
+const dueTxt=s=>{const n=days(s),[y,m,d]=s.split('-').map(Number),o=new Date(y,m-1,d,12);
+ return n==0?'ma':n==1?'holnap':n==-1?'tegnap volt':n<0?-n+' napja lejárt':n<7?o.toLocaleDateString('hu-HU',{weekday:'long'}):o.toLocaleDateString('hu-HU',{month:'short',day:'numeric'})};
+
+const seed=()=>({name:'',open:[],sel:'b',view:'cat',cats:[{id:'b',name:'Család',icon:'csalad',col:'#ffd23f'},{id:'c',name:'Munka',icon:'munka',col:'#8fc7ff'},{id:'in',name:'Beérkezett',icon:'',col:'#d9d2db'}],items:[]});
+/* Csak ismert alakú adatot enged be (tárolóból és mentésfájlból is). */
+function clean(d){
+ if(!d||!Array.isArray(d.cats)||!Array.isArray(d.items))return null;
+ const ok=x=>/^[\w-]{1,40}$/.test(x),str=x=>typeof x=='string'?x:'',seen=new Set();
+ const uniq=x=>x&&ok(x.id)&&!seen.has(x.id)&&seen.add(x.id);
+ const cats=d.cats.filter(uniq).map(c=>({id:c.id,name:str(c.name)||'Névtelen',icon:Object.hasOwn(I,c.icon)?c.icon:'mappa',col:C.some(x=>x[1]==c.col)?c.col:C[0][1]})).filter(c=>c.id!='in');
+ cats.push({id:'in',name:'Beérkezett',icon:'',col:'#d9d2db'});
+ const has=id=>cats.some(c=>c.id==id);seen.clear();
+ return{name:str(d.name),view:d.view=='day'?'day':'cat',sel:has(d.sel)?d.sel:cats[0].id,open:Array.isArray(d.open)?d.open.filter(has):[],cats,
+  items:d.items.filter(uniq).map(i=>({id:i.id,cat:has(i.cat)?i.cat:'in',text:str(i.text),type:i.type=='note'?'note':'todo',due:/^\d{4}-\d\d-\d\d$/.test(i.due)?i.due:'',done:!!i.done,raw:str(i.raw)}))}}
+let S=null;
+function load(){let t=null;try{t=localStorage.getItem(KEY);if(t)S=clean(JSON.parse(t))}catch(e){}
+ if(!S){if(t)try{localStorage.setItem(KEY+'-hibas',t)}catch(e){}S=seed()}}
+load();
+const wide=matchMedia('(min-width:900px) and (orientation:landscape)');
+let bad=false,cur=null,curCat=null,tt=0,undo=null,pend=null;
+const cat=id=>S.cats.find(c=>c.id==id)||S.cats.find(c=>c.id=='in');
+let un=0;const uid=()=>'x'+Date.now().toString(36)+(un++).toString(36)+Math.random().toString(36).slice(2,6);
+const cicon=c=>svg(c.id=='in'?INB:(I[c.icon]||I.mappa)[1]);
+
+const row=(i,where,drag)=>`<li data-id="${i.id}" class="${i.done?'done':''}">${i.type=='note'?`<span class="ib note">${svg(X.note)}</span>`:`<button class="ib" data-a="check" role="checkbox" aria-checked="${i.done}" aria-label="Kész: ${esc(i.text)}"><span class="box">${i.done?svg(X.check):''}</span></button>`}<button class="txt" data-a="edit">${esc(i.text)}${i.due||where?`<small class="${i.due&&!i.done&&days(i.due)<0?'late':''}">${[i.due&&dueTxt(i.due),where&&esc(cat(i.cat).name)].filter(Boolean).join(' · ')}</small>`:''}</button>${drag?`<button class="ib grip" aria-label="Átrendezés: húzd, vagy használd a nyilakat">${svg(X.grip)}</button>`:''}</li>`;
+const body=c=>{const a=S.items.filter(i=>i.cat==c.id),o=a.filter(i=>!i.done),d=a.filter(i=>i.done);
+ return`<div class="body">${o.length?`<ul>${o.map(i=>row(i,0,1)).join('')}</ul>`:'<p class="empty">Itt most nincs nyitott elem.</p>'}<form class="quick" data-cat="${c.id}"><input id="n-${c.id}" aria-label="Új teendő" placeholder="Új teendő" autocomplete="off"><button aria-label="Hozzáadás">${svg(X.plus)}</button></form>${d.length?`<details ${S.dopen==c.id?'open':''} data-d="${c.id}"><summary>Kész (${d.length})</summary><ul>${d.map(i=>row(i)).join('')}</ul></details>`:''}</div>`};
+const folder=(c,mode)=>{const n=S.items.filter(i=>i.cat==c.id&&!i.done&&i.type=='todo').length,op=S.open.includes(c.id);
+ const inner=`${cicon(c)}<span>${esc(c.name)}</span><b aria-label="${n} nyitott teendő">${n}</b>`;
+ return`<section class="folder" style="--c:${c.col}" ${mode=='nav'?`aria-current="${S.sel==c.id&&S.view=='cat'}"`:''}><div class="fh">${mode=='full'?`<div class="main">${inner}</div>`:`<button class="main" id="f-${c.id}" data-a="toggle" data-c="${c.id}" ${mode=='nav'?'':`aria-expanded="${op}"`}>${mode=='nav'?'':`<span class="chev" style="flex:none">${svg(X.chev)}</span>`}${inner}</button>`}${c.id!='in'&&mode!='nav'?`<button class="ib" data-a="editcat" data-c="${c.id}" aria-label="${esc(c.name)} beállításai">${svg(X.dots)}</button>`:'<span class="ib"></span>'}</div>${mode=='full'||mode=='acc'&&op?body(c):''}</section>`};
+const group=(t,a)=>a.length?`<h2>${t}</h2><ul>${a.map(i=>row(i,1)).join('')}</ul>`:'';
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+
+function render(){
+ try{localStorage.setItem(KEY,JSON.stringify(S));bad=false}catch(e){if(!bad){bad=true;setTimeout(()=>toast('<p>Nem sikerült menteni ezen az eszközön. Készíts biztonsági mentést a Beállításokban.</p>',[['hide','Értem']],0))}}
+ $('hi').textContent=S.name?`Szia, ${S.name}!`:'Szia!';
+ const w=wide.matches,q=norm($('q').value.trim()),o=S.items.filter(i=>!i.done),td=o.filter(i=>i.due&&days(i.due)<=0).length,all=o.filter(i=>i.type=='todo').length;
+ $('sum').textContent=all?`${all} nyitott teendő${td?`, ebből ${td} sürgős (mai vagy lejárt)`:''}.`:'Nincs nyitott teendőd.';
+ $('vcat').setAttribute('aria-pressed',S.view=='cat');$('vday').setAttribute('aria-pressed',S.view=='day');
+ if(!S.cats.some(c=>c.id==S.sel))S.sel=S.cats[0].id;
+ let special='';
+ if(q){const r=S.items.filter(i=>norm(i.text+' '+cat(i.cat).name).includes(q));special=`<div class="plain">${group('Találatok',r)||'<p class="empty">Nincs találat.</p>'}</div>`}
+ else if(S.view=='day'){const s=o.filter(i=>i.due).sort((a,b)=>a.due<b.due?-1:1),f=(a,b)=>s.filter(i=>days(i.due)>=a&&days(i.due)<=b);
+  special=`<div class="plain">${group('Lejárt',f(-1e9,-1))+group('Ma',f(0,0))+group('A következő 7 napban',f(1,7))||'<p class="empty">Nincs közelgő határidő.</p>'}</div>`}
+ const tail=`<button class="newcat" data-a="newcat">${svg(X.plus)}Új kategória</button>`;
+ $('list').innerHTML=w?S.cats.map(c=>folder(c,'nav')).join('')+tail:special||S.cats.map(c=>folder(c,'acc')).join('')+tail;
+ $('detail').innerHTML=w?special||folder(cat(S.sel),'full'):'';
+}
+function toast(html,btns,ms=9000){clearTimeout(tt);$('toast').innerHTML=html+`<div>${btns.map(b=>`<button data-a="${b[0]}">${b[1]}</button>`).join('')}</div>`;$('toast').hidden=false;if(ms)tt=setTimeout(()=>$('toast').hidden=true,ms)}
+const snap=()=>undo=JSON.stringify(S);
+const show=id=>{S.view='cat';S.sel=id;$('q').value='';if(!S.open.includes(id))S.open.push(id)};
+
+/* Helyi értelmező: ingyenes, és internet nélkül is megy. */
+const MON=['januar','februar','marcius','aprilis','majus','junius','julius','augusztus','szeptember','oktober','november','december'];
+const WD=['vasarnap','hetfon','kedden','szerdan','csutortokon','penteken','szombaton'];
+function date(t){const n=norm(t);let m,d='';
+ if(m=n.match(/\b(holnaputan|holnap|ma)\b/))d=iso(plus({ma:0,holnap:1,holnaputan:2}[m[1]]));
+ else if(m=n.match(new RegExp('\\b(jovo (?:heten )?)?('+WD.join('|')+')\\b'))){const now=plus(0).getDay(),w=WD.indexOf(m[2]);
+  d=iso(plus(m[1]?7-(now+6)%7+(w+6)%7:(w-now+7)%7||7))}
+ else if(m=n.match(new RegExp('\\b('+MON.join('|')+')\\s+(\\d{1,2})(?:\\.|-?[ae]n\\b|-?[ae]?ig\\b|\\b)'))){const k=MON.indexOf(m[1]),now=plus(0);let x=new Date(now.getFullYear(),k,+m[2],12);
+  if(x.getMonth()!=k)m=null;else{if(x<now)x=new Date(now.getFullYear()+1,k,+m[2],12);d=iso(x)}}
+ if(m)t=(t.slice(0,m.index)+t.slice(m.index+m[0].length)).replace(/\s+/g,' ').replace(/^[\s,]+|[\s,]+$/g,'');
+ return[t,d]}
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const words=s=>norm(s).split(/[^a-z0-9]+/).filter(Boolean);
+const like=(w,k)=>w.startsWith(k.slice(0,Math.max(4,k.length-2)))&&w.length<=k.length+3;
+/* A kategória első szavának szerepelnie kell; több egyező szó erősebb találat. */
+const find=t=>{const w=words(t);let best=null,top=0;for(const c of S.cats){const k=words(c.name);if(!k.length||!w.some(x=>like(x,k[0])))continue;const n=k.filter(y=>w.some(x=>like(x,y))).length;if(n>top){top=n;best=c}}return best};
+/* „Kert meglocsolni…”: a mondat elején álló kategórianevet leveszi. */
+const strip=(t,c)=>{const k=words(c.name),w=t.split(/\s+/);let i=0;while(i<w.length-1){const x=words(w[i])[0]||'';if(!k.some(y=>x==y||Math.min(x.length,y.length)>=4&&(x.startsWith(y)||y.startsWith(x))&&Math.abs(x.length-y.length)<2))break;i++}return w.slice(i).join(' ')};
+function parse(raw){
+ raw=raw.normalize('NFC').trim().replace(/[.!]+$/,'');const n=norm(raw);let m,type='todo',c=null,unk='',t=raw;
+ if(m=n.match(/^uj kategoria[\s,:–-]+(.+)$/))return{newcat:cap(raw.slice(raw.length-m[1].length))};
+ if((m=n.match(/^(.{0,40}?)[\s,:–-]*\b(teendo|tennivalo|feladat|jegyzet)\b[\s,:–-]+(.+)$/))&&!/ni\b/.test(m[1])){
+  type=m[2]=='jegyzet'?'note':'todo';t=raw.slice(raw.length-m[3].length);const p=raw.slice(0,m[1].length).trim();if(p){c=find(p);if(!c)unk=cap(p)}}
+ else if((m=n.match(/^([^,:–]{2,40}?)(?:\s*[,:–]|\s-)\s*(.+)$/))&&(c=find(m[1]))&&!/ni\b/.test(m[1]))t=raw.slice(raw.length-m[2].length);
+ if(!c&&!unk){c=find(t);if(c)t=strip(t,c)}
+ const parts=type=='note'?[t]:t.split(/(?:,\s*és|,|\s+és|;)\s+(?=[^\s,]+ni(?:\s|,|$))/);
+ return{cat:c?c.id:'in',unk,items:parts.map(p=>{const[x,due]=type=='note'?[p,'']:date(p);return{text:cap(x||p),due,type}}),raw}}
+function commit(p,id){snap();const add=p.items.map(i=>({id:uid(),cat:id,done:false,raw:p.raw,...i}));S.items.unshift(...add);show(id);cur=add[0].id;render();$("f-"+id)?.scrollIntoView({block:"nearest"});
+ toast(`<p><strong>Elmentve ide: ${esc(cat(id).name)}</strong></p>`+add.map(i=>`<p>${esc(i.text)}${i.due?' · '+dueTxt(i.due):''}${i.type=='note'?' · jegyzet':''}</p>`).join(''),[['undo','Visszavonás'],['fix','Javítás']])}
+const freeCol=()=>(C.find(c=>!S.cats.some(x=>x.col==c[1]))||C[(S.cats.length-1)%6])[1];
+const mkcat=(name,icon='mappa',col)=>{const c={id:uid(),name,icon,col:col||freeCol()};S.cats.splice(S.cats.findIndex(x=>x.id=='in'),0,c);return c.id};
+function handle(raw){const p=parse(raw);
+ if(p.newcat){snap();show(mkcat(p.newcat));render();return toast(`<p><strong>Új kategória</strong>${esc(p.newcat)}</p>`,[['undo','Visszavonás']])}
+ if(p.unk){pend=p;return toast(`<p>Még nincs „${esc(p.unk)}” kategória. Létrehozzam?</p>`,[['mk','Igen, létrehozom'],['toin','Beérkezettbe']],0)}
+ commit(p,p.cat)}
+
+document.querySelector('.wave').innerHTML=[3,1,4,2,5,0,4,2,3,1,5].map(i=>`<i style="--i:${i}"></i>`).join('');
+$('cicons').innerHTML=Object.entries(I).map(([k,v])=>`<label><input type="radio" name="cicon" id="ci-${k}" value="${k}" aria-label="${v[0]}"><span>${svg(v[1])}</span></label>`).join('');
+$('ccols').innerHTML=C.map((c,i)=>`<label><input type="radio" name="ccol" id="cc-${i}" value="${c[1]}" aria-label="${c[0]}"><span style="--bgc:${c[1]}"></span></label>`).join('');
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let rec=null,said='',wd=0;
+const srOn=()=>{let v=null;try{v=localStorage.getItem('teendoim-sr')}catch(e){}return!!SR&&v!='off'};
+const setSr=v=>{try{localStorage.setItem('teendoim-sr',v)}catch(e){}};
+const KB='Koppints a mezőbe, majd a billentyűzet mikrofonjára, és mondd be.';
+const live=on=>{$('dvoice').classList.toggle('live',on);$('vlive').hidden=!on;$('fsay').hidden=on};
+function typing(msg){clearTimeout(wd);const x=rec;rec=null;try{x?.abort()}catch(e){}live(false);$('heard').textContent='';$('vhint').textContent=msg;if(said)$('own').value=said;$('own').focus()}
+function listen(){
+ $('toast').hidden=true;said='';$('own').value='';$('heard').textContent='';$('dvoice').showModal();
+ if(!srOn())return typing(KB);
+ live(true);$('heard').textContent='Indul a mikrofon…';
+ const x=rec=new SR();x.lang='hu-HU';x.interimResults=true;x.continuous=false;
+ x.onstart=()=>{if(rec==x){clearTimeout(wd);$('heard').textContent='Hallgatlak…'}};
+ x.onresult=e=>{if(rec!=x)return;said=[...e.results].map(y=>y[0].transcript.trim()).join(' ').trim();$('heard').textContent=said};
+ x.onerror=e=>{if(rec!=x||e.error=='aborted')return;
+  if(e.error=='service-not-allowed'||e.error=='language-not-supported'){setSr('off');return typing('Itt az app nem tud közvetlenül hallgatni. '+KB)}
+  typing(e.error=='not-allowed'?'Az app nem kapott mikrofonengedélyt. '+KB:e.error=='network'?'Nincs internet a beszédfelismeréshez. '+KB:'Nem hallottam semmit. '+KB)};
+ x.onend=()=>{if(rec!=x)return;if(!said)return typing('Nem hallottam semmit. '+KB);rec=null;const s=said;$('dvoice').close();handle(s)};
+ wd=setTimeout(()=>{if(rec==x)typing('Nem indult el a mikrofon. '+KB)},12000);
+ try{x.start()}catch(e){typing('Nem indult el a mikrofon. '+KB)}}
+$('dvoice').addEventListener('close',()=>{if($('dvoice').open)return;clearTimeout(wd);const x=rec;rec=null;try{x?.abort()}catch(e){}});
+const openEdit=id=>{const i=S.items.find(x=>x.id==id);if(!i)return;cur=id;$('etext').value=i.text;$(i.type=='note'?'et2':'et1').checked=true;
+ $('ecat').innerHTML=S.cats.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');$('ecat').value=i.cat;$('edue').value=i.due;$('eraw').textContent=i.raw?`Így hangzott el: „${i.raw}”`:'';$('dedit').showModal()};
+const openCat=id=>{curCat=id;const c=id?cat(id):{name:'',icon:'mappa',col:freeCol()};$('hc').textContent=id?'Kategória beállításai':'Új kategória';$('cname').value=c.name;$('ci-'+c.icon).checked=true;$('cc-'+C.findIndex(x=>x[1]==c.col)).checked=true;$('cmore').hidden=!id;$('dcat').showModal()};
+const delcat=all=>{snap();const c=cat(curCat);S.items=all?S.items.filter(i=>i.cat!=c.id):S.items.map(i=>i.cat==c.id?{...i,cat:'in'}:i);S.cats=S.cats.filter(x=>x!=c);$('ddel').close();render();toast(`<p>${esc(c.name)} törölve</p>`,[['undo','Visszavonás']])};
+const move=n=>{const a=S.cats,k=a.findIndex(c=>c.id==curCat),j=k+n;if(j<0||j>=a.length-1)return;[a[k],a[j]]=[a[j],a[k]];render()};
+
+const A={
+ view:b=>{S.view=b.dataset.v;$('q').value='';render()},
+ toggle:b=>{const c=b.dataset.c;S.sel=c;if(wide.matches){S.view='cat';$('q').value=''}else S.open=S.open.includes(c)?S.open.filter(x=>x!=c):[...S.open,c];render();$('f-'+c)?.focus()},
+ check:b=>{snap();const i=S.items.find(x=>x.id==b.closest('li').dataset.id);i.done=!i.done;render();if(i.done)toast(`<p>Kész: ${esc(i.text)}</p>`,[['undo','Visszavonás']],5000)},
+ edit:b=>openEdit(b.closest('li').dataset.id),fix:()=>{$('toast').hidden=true;openEdit(cur)},
+ delitem:()=>{snap();const i=S.items.find(x=>x.id==cur);S.items=S.items.filter(x=>x!=i);$('dedit').close();render();toast(`<p>Törölve: ${esc(i.text)}</p>`,[['undo','Visszavonás']])},
+ undo:()=>{if(undo)S=JSON.parse(undo);undo=null;$('toast').hidden=true;render()},
+ newcat:()=>openCat(null),editcat:b=>openCat(b.dataset.c),up:()=>move(-1),down:()=>move(1),
+ askdel:()=>{const n=S.items.filter(i=>i.cat==curCat).length;$('dcat').close();if(!n)return delcat(true);$('hd').textContent=`${cat(curCat).name} törlése`;$('dtxt').textContent=`${n} elem van benne. Mi legyen velük?`;$('ddel').showModal()},
+ delmove:()=>delcat(false),delall:()=>delcat(true),
+ close:b=>b.closest('dialog').close(),
+ mic:()=>listen(),stop:()=>{if(said){const x=rec,s=said;rec=null;try{x?.abort()}catch(e){}$('dvoice').close();handle(s)}else typing(KB)},hide:()=>$('toast').hidden=true,
+ settings:()=>{$('sname').value=S.name;$(srOn()?'sr1':'sr0').checked=true;$('sr1').disabled=!SR;$('dset').showModal()},
+ export:async()=>{const f=new File([JSON.stringify(S,null,1)],'teendoim-'+iso(new Date())+'.json',{type:'application/json'});
+  if(navigator.canShare?.({files:[f]})){try{return await navigator.share({files:[f]})}catch(e){if(e.name=='AbortError')return}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)},
+ import:()=>$('file').click(),
+ mk:()=>{snap();const before=undo,p=pend;const id=mkcat(p.unk);commit(p,id);undo=before},toin:()=>commit(pend,'in')};
+document.addEventListener('click',e=>{if(e.target.tagName=='DIALOG')return e.target.close();const b=e.target.closest('[data-a]');if(b)A[b.dataset.a](b)});
+document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;
+ if(f.id=='fsay'){const v=$('own').value.trim().replace(/\s+/g,' ');if(v){$('dvoice').close();handle(v)}}
+ else if(f.id=='fset'){S.name=$('sname').value.trim();setSr(f.elements.sr.value);$('dset').close();render()}
+ else if(f.id=='fedit'){const v=$('etext').value.trim();if(!v)return;snap();Object.assign(S.items.find(x=>x.id==cur),{text:v,type:f.elements.etype.value,cat:$('ecat').value,due:$('edue').value});if(f.elements.etype.value=='note')S.items.find(x=>x.id==cur).done=false;$('dedit').close();render()}
+ else if(f.id=='fcat'){const v=$('cname').value.trim();if(!v)return;const o={name:v,icon:f.elements.cicon.value,col:f.elements.ccol.value};if(curCat)Object.assign(cat(curCat),o);else show(mkcat(o.name,o.icon,o.col));$('dcat').close();render()}
+ else{const c=f.dataset.cat,v=$('n-'+c).value.trim();if(!v)return;const it={id:uid(),cat:c,text:v,type:'todo',due:'',done:false,raw:''};snap();const k=S.items.map(i=>i.cat).lastIndexOf(c);S.items.splice(k+1,0,it);render();$('n-'+c).focus()}});
+document.addEventListener('toggle',e=>{if(e.target.dataset?.d)S.dopen=e.target.open?e.target.dataset.d:(S.dopen==e.target.dataset.d?null:S.dopen)},true);
+$('file').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let d=null;try{d=clean(JSON.parse(await f.text()))}catch(x){}
+ $('dset').close();if(!d)return toast('<p>Ez nem az app mentésfájlja, semmi sem változott.</p>',[['hide','Értem']],0);
+ snap();S=d;render();toast(`<p>Betöltve: ${d.items.length} elem, ${d.cats.length} kategória.</p>`,[['undo','Visszavonás'],['hide','Rendben']],0)});
+addEventListener('storage',e=>{if(e.key==KEY&&e.newValue&&!document.querySelector('dialog[open]')){load();render()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!document.activeElement?.matches('input,textarea'))render()});
+navigator.storage?.persist?.();
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+$('q').addEventListener('input',render);wide.addEventListener('change',render);
+
+/* Átrendezés: a szomszédok mozognak, a húzott sor a helyén marad a DOM-ban. */
+let dr=null;
+const save=ul=>{const ids=[...ul.children].map(l=>l.dataset.id),q=ids.map(id=>S.items.find(i=>i.id==id));let k=0;S.items=S.items.map(i=>ids.includes(i.id)?q[k++]:i);render()};
+document.addEventListener('pointerdown',e=>{const g=e.target.closest('.grip');if(g){dr=g.closest('li');dr.classList.add('drag');e.preventDefault()}});
+document.addEventListener('pointermove',e=>{if(!dr)return;const p=dr.previousElementSibling,n=dr.nextElementSibling;
+ if(p&&e.clientY<p.getBoundingClientRect().top+p.offsetHeight/2)dr.after(p);
+ else if(n&&e.clientY>n.getBoundingClientRect().top+n.offsetHeight/2)dr.before(n)});
+for(const t of['pointerup','pointercancel'])document.addEventListener(t,()=>{if(dr){const u=dr.parentElement;dr=null;save(u)}});
+document.addEventListener('keydown',e=>{const g=e.target.closest?.('.grip');if(!g||!/Arrow(Up|Down)/.test(e.key))return;e.preventDefault();const l=g.closest('li'),id=l.dataset.id,s=e.key=='ArrowUp'?l.previousElementSibling:l.nextElementSibling;if(!s)return;e.key=='ArrowUp'?l.after(s):l.before(s);save(l.parentElement);document.querySelector(`li[data-id="${id}"] .grip`)?.focus()});
+render();
+}
+</script>
+</body>
+</html>
