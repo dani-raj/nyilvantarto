@@ -260,34 +260,55 @@ function date(t){const n=norm(t);let m,d='';
  return[t,d]}
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 const words=s=>norm(s).split(/[^a-z0-9]+/).filter(Boolean);
-const like=(w,k)=>w.startsWith(k.slice(0,Math.max(4,k.length-2)))&&w.length<=k.length+3;
-/* A kategória első szavának szerepelnie kell; több egyező szó erősebb találat. */
-const find=t=>{const w=words(t);let best=null,top=0;for(const c of S.cats){const k=words(c.name);if(!k.length||!w.some(x=>like(x,k[0])))continue;const n=k.filter(y=>w.some(x=>like(x,y))).length;if(n>top){top=n;best=c}}return best};
-/* „Kert meglocsolni…”: a mondat elején álló kategórianevet leveszi. */
-const strip=(t,c)=>{const k=words(c.name),w=t.split(/\s+/);let i=0;while(i<w.length-1){const x=words(w[i])[0]||'';if(!k.some(y=>x==y||Math.min(x.length,y.length)>=4&&(x.startsWith(y)||y.startsWith(x))&&Math.abs(x.length-y.length)<2))break;i++}return w.slice(i).join(' ')};
+/* Kategórianevek laza összevetése: egybe- vagy különírás, ragok, többes szám, kisebb félrehallás. */
+const phon=x=>x.replace(/ch/g,'h').replace(/ly/g,'j').replace(/ph/g,'f').replace(/th/g,'t').replace(/w/g,'v').replace(/x/g,'ks').replace(/(.)\1/g,'$1');
+const plural=x=>[x,x.replace(/^(.{4,}?)(?:jaink|jeink|aink|eink|jai|jei|unk|ok|ek|ak|om|em|am|ai|ei|ja|je|k|m|i|a|e)$/,'$1')];
+const uncase=x=>x.replace(/^(.{3,})([b-df-hj-np-tvz])\2[ae]l$/,'$1$2').replace(/^(.{4,}?)(?:ban|ben|bol|ba|be|hoz|hez|rol|ra|re|nal|nel|tol|nak|nek|val|vel|ert|ig|ot|at|et|on|en|t|n)$/,'$1');
+const uniq=a=>[...new Set(a.map(phon))];
+const base=x=>uniq(plural(x)),forms=x=>uniq([...plural(x),...plural(uncase(x))]);
+const lev=(a,b)=>{let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]!=b[j-1]));p=c}return p[b.length]};
+const dist=(A,B)=>Math.min(...A.flatMap(a=>B.map(b=>lev(a,b))));
+const digits=x=>x.replace(/\D/g,'');
+/* Hány kezdő szó felel meg a kategóriának? full: a teljes név elhangzott; cased: ragozva („családdal”). */
+function match(w,c,loose){
+ const k=words(c.name);let best=null;
+ for(let n=k.length;n>0;n--){const name=k.slice(0,n).join(''),full=n==k.length;if(!full&&name.length<5)continue;
+  const L=name.length,tol=loose?(L>10?2:L>4?1:0):L>7?1:0,B=base(name);
+  for(let i=1;i<=Math.min(w.length,n+3);i++){if(!words(w[i-1]).length)continue;const x=words(w.slice(0,i).join(' ')).join('');
+   if(x.length<3||x.length>L+9||digits(x)!=digits(name))continue;
+   const d=dist(forms(x),B);if(d<=tol&&(!best||d<best.d))best={c,i,d,full,n,cased:dist(base(x),B)>d}}
+  if(best)return best}
+ return null}
+const rank=(a,b)=>b.full-a.full||b.n-a.n||a.d-b.d||words(a.c.name).length-words(b.c.name).length;
+/* Kulcsszó nélkül: a mondat bármely pontján említett kategória. */
+const find=t=>{const w=t.split(/\s+/),h=[];w.forEach((_,j)=>S.cats.forEach(c=>{const m=match(w.slice(j),c);if(m)h.push(m)}));return h.sort(rank)[0]?.c};
+const strip=(t,c)=>{const w=t.split(/\s+/),m=match(w,c);const adj=m&&/i$/.test(norm(w[m.i-1]))&&!/i$/.test(words(c.name)[m.n-1]);return m&&!m.cased&&!adj&&m.i<w.length?w.slice(m.i).join(' '):t};
+/* Hasonló, de nem egyértelmű név: ilyenkor rákérdezünk. */
+const near=name=>{const x=words(name).join('');if(x.length<5)return null;return S.cats.filter(c=>c.id!='in').map(c=>{const y=words(c.name).join(''),A=forms(x),B=base(y),inc=y.length>4&&A.some(a=>a.length>4&&B.some(b=>b.length>3&&(a.includes(b)||b.includes(a))));
+ return{c,q:digits(x)!=digits(y)?1:inc?.2:dist(A,B)/Math.min(x.length,y.length)}}).filter(o=>o.q<.34).sort((a,b)=>a.q-b.q)[0]?.c};
 const split=(t,type)=>(type=='note'?[t]:t.split(/(?:,\s*és|,|\s+és|;)\s+(?=[^\s,]+ni(?:\s|,|$))/)).filter(x=>x.trim()).map(p=>{const[x,due]=type=='note'?[p,'']:date(p);return{text:cap(x||p),due,type}});
 /* „Kategória Munka, felhívni…”: a kulcsszó után a kategória neve jön, utána a teendő. */
 const SEP='[\\s,.:;–-]',WHEN=new RegExp('^(ma|holnap|holnaputan|jovo|'+WD.join('|')+'|'+MON.join('|')+')$');
-const lead=(w,c)=>{const k=words(c.name);let i=0;while(i<k.length&&i<w.length&&like(words(w[i])[0]||'',k[i]))i++;return i};
 function keyword(raw){
- const n=norm(raw),h=n.match(new RegExp('^(uj\\s+)?kategoria(?:ban?)?\\b'+SEP+'*'));if(!h)return null;
+ const n=norm(raw),h=n.match(new RegExp('^(uj\\s+)?kategori?j?a(?:ban?|hoz|nal|t)?\\b'+SEP+'*(?:az?\\s+)?'));if(!h)return null;
  const rest=raw.slice(h[0].length).trim(),rn=norm(rest);if(!rest)return null;
  const out=(c,name,t,type='todo')=>({cat:c?c.id:'',name:c?c.name:cap(name.trim()),items:split(t.replace(new RegExp('^'+SEP+'+'),''),type),raw});
- const best=(w,ok)=>S.cats.map(c=>[lead(w,c),c]).filter(x=>x[0]&&ok(...x)).sort((a,b)=>b[0]-a[0]||words(a[1].name).length-words(b[1].name).length)[0];
+ const isNew=!!h[1],best=w=>{const m=S.cats.map(c=>match(w,c,true)).filter(Boolean).sort(rank)[0];return m&&(!isNew||m.i==w.length)?m:null};
+ const fresh=o=>{const c=!isNew&&near(o.name);return c?{ask:[{...o,cat:c.id,name:c.name},{...o,label:'Új: '+o.name}],q:'Melyik kategóriába kerüljön?',items:o.items,rest,raw}:o};
  const short=x=>{const w=words(x);return w.length>0&&w.length<5&&!w.some(y=>/..ni$/.test(y)||WHEN.test(y))};
  let m=rn.match(new RegExp('^(.+?)'+SEP+'+(teendo|tennivalo|feladat|jegyzet)\\b'+SEP+'*(.*)$'));
- if(m&&short(m[1])){const nm=rest.slice(0,m[1].length),w=nm.split(/\s+/),b=best(w,i=>i==w.length);
-  return out(b?.[1],nm,m[3]?rest.slice(rest.length-m[3].length):'',m[2]=='jegyzet'?'note':'todo')}
+ if(m&&short(m[1])){const nm=rest.slice(0,m[1].length),w=nm.split(/\s+/),b=best(w),tail=m[3]?rest.slice(rest.length-m[3].length):'',type=m[2]=='jegyzet'?'note':'todo';
+  return b&&(b.full||b.i==w.length)?out(b.c,'',[...w.slice(b.i),tail].join(' '),type):fresh(out(null,nm,tail,type))}
  m=rn.match(/^([^,.:;–]+?)\s*(?:[,.:;–]|\s-\s)\s*(.+)$/);
- if(m&&short(m[1])){const nm=rest.slice(0,m[1].length),w=nm.split(/\s+/),b=best(w,(i,c)=>i==w.length||i==words(c.name).length);
-  return out(b?.[1],nm,rest.slice(b?w.slice(0,b[0]).join(' ').length:m[1].length))}
- const w=rest.split(/\s+/),b=best(w,()=>true);
- if(b)return out(b[1],'',w.slice(b[0]).join(' '));
+ if(m&&short(m[1])){const nm=rest.slice(0,m[1].length),w=nm.split(/\s+/),b=best(w);
+  return b&&(b.full||b.i==w.length)?out(b.c,'',rest.slice(w.slice(0,b.i).join(' ').length)):fresh(out(null,nm,rest.slice(m[1].length)))}
+ const w=rest.split(/\s+/),b=best(w);
+ if(b)return out(b.c,'',w.slice(b.i).join(' '));
  if(h[1])return out(null,rest,'');
  /* Új név, határoló nélkül: ha nem egyértelmű, hol ér véget, rákérdez. */
  const stop=w.findIndex((x,i)=>i&&words(x).some(y=>/..ni$/.test(y)||WHEN.test(y))),max=Math.min(3,stop>0?stop:w.length);
  const o=[];for(let i=1;i<=max;i++)o.push(out(null,w.slice(0,i).join(' '),w.slice(i).join(' ')));
- return o.length>1?{ask:o,rest,raw}:o[0]}
+ return o.length>1?{ask:o,rest,raw}:fresh(o[0])}
 function parse(raw){
  raw=raw.normalize('NFC').trim().replace(/[.!]+$/,'');const n=norm(raw);let m,type='todo',c=null,unk='',t=raw;
  if((m=n.match(/^(.{0,40}?)[\s,:–-]*\b(teendo|tennivalo|feladat|jegyzet)\b[\s,:–-]+(.+)$/))&&!/ni\b/.test(m[1])){
@@ -297,16 +318,16 @@ function parse(raw){
  return{cat:c?c.id:'in',unk,items:split(t,type),raw}}
 const freeCol=()=>(C.find(c=>!S.cats.some(x=>x.col==c[1]))||C[(S.cats.length-1)%6])[1];
 const mkcat=(name,icon='mappa',col)=>{const c={id:uid(),name,icon,col:col||freeCol()};S.cats.splice(S.cats.findIndex(x=>x.id=='in'),0,c);return c.id};
-/* Amíg Lili nem választ, a Beérkezettben várnak az elemek, így semmi sem veszik el. */
+/* Amíg nincs választás, a Beérkezettben várnak az elemek, így semmi sem veszik el. */
 function place(o,ids=[]){snap();S.items=S.items.filter(i=>!ids.includes(i.id));
  const fresh=!o.cat,id=o.cat||mkcat(o.name),add=o.items.map(i=>({id:uid(),cat:id,done:false,raw:o.raw,...i}));S.items.unshift(...add);show(id);cur=add[0]?.id;render();$('f-'+id)?.scrollIntoView({block:'nearest'});
  toast(`<p><strong>${fresh?'Új kategória':add.length?'Elmentve ide':'Kategória'}: ${esc(cat(id).name)}</strong></p>`+(add.map(i=>`<p>${esc(i.text)}${i.due?' · '+dueTxt(i.due):''}${i.type=='note'?' · jegyzet':''}</p>`).join('')||(fresh?'':'<p>Nem hallottam hozzá teendőt.</p>')),[...(fresh||add.length?[['undo','Visszavonás']]:[['hide','Rendben']]),...(add.length?[['fix','Javítás']]:[])])}
 function ask(q,opts,items,raw){place({cat:'in',items,raw});const ids=S.items.slice(0,items.length).map(i=>i.id);pend={opts,ids};
- toast(`<p>${q}</p>`,[...opts.map((o,i)=>['pick'+i,esc(o.name)]),['hide','Maradjon a Beérkezettben']],0)}
+ toast(`<p>${q}</p>`,[...opts.map((o,i)=>['pick'+i,esc(o.label||o.name)]),['hide','Maradjon a Beérkezettben']],0)}
 function handle(raw){const clean=raw.normalize('NFC').trim().replace(/[.!]+$/,''),k=keyword(clean);
- if(k)return k.ask?ask('Melyik legyen az új kategória neve?',k.ask,split(k.rest,'todo'),raw):place(k);
+ if(k)return k.ask?ask(k.q||'Melyik legyen az új kategória neve?',k.ask,k.items?.length?k.items:split(k.rest,'todo'),raw):place(k);
  const p=parse(raw);
- if(p.unk)return ask(`Még nincs „${esc(p.unk)}” kategória. Létrehozzam?`,[{name:p.unk,items:p.items,raw}],p.items,raw);
+ if(p.unk)return ask(`Még nincs „${esc(p.unk)}” kategória. Létrehozzam?`,[...(near(p.unk)?[{cat:near(p.unk).id,name:near(p.unk).name,items:p.items,raw}]:[]),{name:p.unk,label:'Új: '+p.unk,items:p.items,raw}],p.items,raw);
  place(p)}
 
 document.querySelector('.wave').innerHTML=[3,1,4,2,5,0,4,2,3,1,5].map(i=>`<i style="--i:${i}"></i>`).join('');
@@ -323,10 +344,10 @@ function listen(){
  $('toast').hidden=true;said='';$('own').value='';$('heard').textContent='';$('dvoice').showModal();
  if(!srOn())return typing(KB);
  live(true);$('heard').textContent='Indul a mikrofon…';
- const x=rec=new SR();x.lang='hu-HU';x.interimResults=true;x.continuous=true;
+ const x=rec=new SR();x.lang='hu-HU';x.interimResults=true;x.continuous=true;x.maxAlternatives=5;
  const finish=()=>{if(rec==x)try{x.stop()}catch(e){x.onend()}},quiet=()=>{clearTimeout(sil);const k=said&&keyword(said);sil=setTimeout(finish,!said?9000:k&&!k.ask&&!k.items.length?6000:2500)};
  x.onstart=()=>{if(rec==x){clearTimeout(wd);$('heard').textContent='Hallgatlak…';quiet()}};
- x.onresult=e=>{if(rec!=x)return;said=[...e.results].map(y=>y[0].transcript.trim()).join(' ').trim();$('heard').textContent=said;quiet()};
+ x.onresult=e=>{if(rec!=x)return;said=[...e.results].map((y,i)=>((!i&&Array.from(y).find(a=>keyword(a.transcript.trim())?.cat))||y[0]).transcript.trim()).join(' ').trim();$('heard').textContent=said;quiet()};
  x.onerror=e=>{if(rec!=x||e.error=='aborted')return;
   if(e.error=='service-not-allowed'||e.error=='language-not-supported'){setSr('off');return typing('Itt az app nem tud közvetlenül hallgatni. '+KB)}
   typing(e.error=='not-allowed'?'Az app nem kapott mikrofonengedélyt. '+KB:e.error=='network'?'Nincs internet a beszédfelismeréshez. '+KB:'Nem hallottam semmit. '+KB)};
