@@ -42,6 +42,7 @@
   const rerender = () => route();
   const PAGES = [
     { id: '', name: 'Ajánlások', fn: () => App.home(main, rerender), needs: true, main: true },
+    { id: 'negyes', name: 'Négy út egymás mellett', fn: () => Negyes.render(main), main: true },
     { id: 'legolcsobb', name: 'Mi a legolcsóbb?', fn: () => Cheap.render(main), main: true },
     { id: 'foldgomb', name: 'Földgömb', fn: () => Foldgomb.render(main), needs: true, main: true },
     { id: 'osszehasonlitas', name: 'Összehasonlítás', fn: () => App.compare(main, rerender), needs: true, main: true },

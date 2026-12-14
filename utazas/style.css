@@ -640,3 +640,44 @@ main { min-width: 0; }
   .tr-cmp > div { grid-template-columns: 1fr auto auto; } .tr-cmp .vb { grid-column: 1 / -1; grid-row: 2; }
 }
 @media (min-width: 641px) and (max-width: 900px) { .tr-sum { top: 56px; } }
+
+/* ── Négy út egymás mellett ── */
+.ng-home { display: flex; justify-content: space-between; align-items: center; gap: 16px; color: var(--ink); text-decoration: none; }
+.ng-home .sub { display: block; }
+.ng-cs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.ng-c { display: flex; flex-direction: column; padding: 0; text-align: left; font: inherit; color: var(--ink); background: var(--surface); border: 2px solid var(--line); border-radius: 16px; overflow: hidden; cursor: pointer; }
+.ng-c.on { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+.ng-c:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.ng-im { display: block; height: 110px; background: var(--surface-2) center/cover; }
+.ng-im i { display: inline-block; margin: 8px; background: var(--accent); color: #fff; font-style: normal; font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 99px; }
+.ng-cb { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px 14px; font-size: 13.5px; }
+.ng-n { font-size: 15.5px; } .ng-p { font-family: var(--serif); font-weight: 650; font-size: 25px; line-height: 1.1; }
+.ng-bar { display: flex; gap: 2px; height: 10px; margin: 5px 0 2px; background: var(--surface-2); border-radius: 4px; overflow: hidden; }
+.ng-bar i { display: block; height: 100%; }
+.ng-g { margin-top: 6px; } .ng-b { color: var(--warn-ink); }
+.ng-lg { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 10px 0 14px; } .ng-lg i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 6px; }
+#ngd { scroll-margin-top: 60px; }
+.ng-tip { display: flex; justify-content: space-between; align-items: center; gap: 14px; margin: 10px 0; }
+.ng-st { margin-top: 12px; }
+.ng-sh { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
+.ng-nn { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.ng-nn button { width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--accent); font-size: 20px; line-height: 1; cursor: pointer; } .ng-nn button:disabled { opacity: .35; }
+.ng-h { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 14px; font-size: 14px; }
+.ng-h img { width: 130px; height: 112px; object-fit: cover; border-radius: 10px; background: var(--surface-2); }
+.ng-h > div { display: flex; flex-direction: column; gap: 3px; min-width: 0; } .ng-h b { overflow-wrap: anywhere; }
+.ng-tg { display: flex; flex-wrap: wrap; gap: 5px; } .ng-tg i { font-style: normal; font-size: 12px; background: var(--accent-soft); color: var(--accent); padding: 1px 8px; border-radius: 99px; }
+.ng-ha { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.ng-sf { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); } .ng-sf b { font-family: var(--serif); font-size: 20px; }
+.ng-br { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+.ng-br .ctl { flex-wrap: wrap; }
+.ng-hs { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 16px; margin: 10px 0 14px; }
+.ng-hs .ng-h.on { outline: 2px solid var(--accent); outline-offset: 5px; border-radius: 8px; }
+.ng-h3 { font-family: var(--serif); font-weight: 650; font-size: 20px; margin-bottom: 8px; }
+.ng-sel { margin-bottom: 8px; } .ng-sel select { font: inherit; font-size: 14px; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 9px; padding: 8px; max-width: 100%; min-width: 0; }
+.ng-real { margin: 10px 0 0; padding: 10px 12px; background: var(--warn-bg); color: var(--warn-ink); border-radius: 10px; font-size: 13.5px; }
+@media (max-width: 1150px) { .ng-cs { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 640px) {
+  .ng-cs { gap: 8px; } .ng-im { height: 76px; } .ng-cb { padding: 10px; } .ng-p { font-size: 20px; } .ng-g, .ng-b { display: none; }
+  .ng-h { grid-template-columns: 96px minmax(0, 1fr); } .ng-h img { width: 96px; height: 96px; }
+  .ng-hs { grid-template-columns: 1fr; } .ng-sh, .ng-tip, .ng-home { flex-direction: column; align-items: flex-start; }
+}
