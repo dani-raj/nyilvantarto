@@ -110,6 +110,7 @@ window.App = (() => {
       <h1>Hová menjetek februárban?</h1>
       <p class="lede">Egy új, három megállós útvonal és négy ajánlás, a ti szempontjaitokra szabva. Minden ár konkrét Booking-keresésekből van összerakva, és a fenti beállítások szerint frissül.</p>
       ${Harmas.homeCard()}
+      <a class="sec card ng-home" href="#/azsia"><span><b>Bangkok, Sri Lanka, Maldív – öt terv</b><span class="sub">Kéthetes útvonalak 1,3–2,15 M Ft-ért, szálláslistával és költségkalkulátorral</span></span><span class="btn">Megnézem</span></a>
       <a class="sec card ng-home" href="#/negyes"><span><b>Sri Lanka, Bangkok, Costa Rica vagy Miami?</b><span class="sub">Négy út egymás mellett, budapesti, bécsi és londoni indulással, 302 szállással</span></span><span class="btn">Összevetem</span></a>
       <div class="sec rc-grid three">${picks.map(p => card(p.r, { big: true, dir: p.dir, img: p.img, why: p.why })).join('')}</div>
       <div class="sec card">

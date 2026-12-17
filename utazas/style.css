@@ -681,3 +681,36 @@ main { min-width: 0; }
   .ng-h { grid-template-columns: 96px minmax(0, 1fr); } .ng-h img { width: 96px; height: 96px; }
   .ng-hs { grid-template-columns: 1fr; } .ng-sh, .ng-tip, .ng-home { flex-direction: column; align-items: flex-start; }
 }
+
+/* ── Bangkok, Sri Lanka, Maldív: öt terv ── */
+.az-rg > div { display: grid; grid-template-columns: 230px 1fr 96px; gap: 12px; align-items: center; padding: 5px 0; font-size: 14px; }
+.az-rb { position: relative; height: 12px; background: var(--surface-2); border-radius: 6px; }
+.az-rb i { position: absolute; top: 0; bottom: 0; background: var(--accent); border-radius: 6px; }
+.az-rb s { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--warn-ink); }
+.az-rg b { text-align: right; }
+.az-ps { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
+.az-p { display: flex; flex-direction: column; padding: 0; text-align: left; font: inherit; color: var(--ink); background: var(--surface); border: 2px solid var(--line); border-radius: 14px; overflow: hidden; cursor: pointer; }
+.az-p.on { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+.az-pi { display: block; height: 84px; background: var(--surface-2) center/cover; }
+.az-pb { display: flex; flex-direction: column; gap: 3px; padding: 10px 12px 12px; font-size: 13px; }
+.az-pb .kicker { font-size: 10.5px; } .az-pb b { font-size: 15px; }
+.az-pp { font-family: var(--serif); font-weight: 650; font-size: 19px; }
+.az-det { scroll-margin-top: 60px; }
+.az-dh { display: flex; justify-content: space-between; gap: 18px; align-items: flex-start; margin-bottom: 8px; }
+.az-tot { text-align: right; } .az-tot b { display: block; font-family: var(--serif); font-size: 30px; line-height: 1.1; } .az-tot .sub { display: block; }
+.az-h3 { font-family: var(--serif); font-weight: 650; font-size: 18px; margin: 18px 0 6px; }
+.az-c { margin: 10px 0 0; }
+.az-st { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 12px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.az-sel select { font: inherit; font-size: 13.5px; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 9px; padding: 7px; max-width: 260px; }
+.az-sl { display: grid; grid-template-columns: 220px 1fr 110px; gap: 12px; align-items: center; font-size: 14px; padding: 4px 0; } .az-sl input { min-width: 0; } .az-sl b { text-align: right; }
+.az-sum { margin-top: 10px; }
+.az-isl { display: grid; gap: 8px; margin-bottom: 8px; }
+@media (max-width: 1100px) { .az-ps { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 640px) {
+  .az-ps { grid-template-columns: 1fr 1fr; } .az-pi { height: 64px; }
+  .az-rg > div { grid-template-columns: 1fr auto; } .az-rb { grid-column: 1 / -1; grid-row: 2; }
+  .az-dh { flex-direction: column; } .az-tot { text-align: left; }
+  .az-st { grid-template-columns: 1fr auto; } .az-st > div { grid-column: 1 / -1; } .az-sel select { max-width: 100%; }
+  .az-sl { grid-template-columns: 1fr auto; } .az-sl input { grid-column: 1 / -1; grid-row: 2; }
+}
+.az-st .num { white-space: nowrap; } .az-sel { min-width: 0; } .az-sel select { width: 100%; }

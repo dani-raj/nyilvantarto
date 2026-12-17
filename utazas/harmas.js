@@ -96,7 +96,7 @@ window.Harmas = (() => {
       <div class="sec"><h2>Bécs vagy Budapest?</h2><p class="sub">Az összes repülőjegy, 3 főre</p><div class="card tr-cmp">${TRIO.compare.map(c => `<div><span>${c[0]}</span><span class="vb"><i style="width:${c[1] / mx * 100}%"></i></span><b>${m(c[1])}</b><span class="sub">${c[2] ? c[2] + ' átszállás' : 'közvetlen'}</span></div>`).join('')}</div></div>
 
       <div class="sec bk-steps"><h2>Ha ezt választjátok</h2>${todo.map(([k, t]) => `<label class="bk-i ${done[k] ? 'done' : ''}"><input type="checkbox" data-tb="${k}" ${done[k] ? 'checked' : ''}><div>${t}</div></label>`).join('')}</div>
-      <p class="note">A jegy- és szállásárak a 2026. december 13-i keresésből valók, a többi költség becslés. A poggyász, a pontos érkezési időpontok és a helyi adók foglalás előtt ellenőrzendők. Bécs elérése nincs benne az árban. A pipák és a választások csak ezen az eszközön maradnak meg.</p>`;
+      <p class="note">A jegy- és szállásárak a 2026. december 13-i keresésből valók, a többi költség becslés. A poggyász, a pontos érkezési időpontok és a helyi adók foglalás előtt ellenőrzendők. Bécs elérése nincs benne az árban. A pipák és a választások csak ezen az eszközön maradnak meg. Öt további terv ugyanerre a térségre: <a href="#/azsia">Bangkok, Sri Lanka, Maldív</a>.</p>`;
     const redo = () => { save(); const y = window.scrollY; render(main); window.scrollTo(0, y); };
     main.querySelectorAll('[data-tv]').forEach(x => x.onclick = () => { S.v = x.dataset.tv; redo(); });
     main.querySelectorAll('[data-th]').forEach(x => x.onchange = () => { S.h[x.dataset.th] = +x.value; redo(); });
