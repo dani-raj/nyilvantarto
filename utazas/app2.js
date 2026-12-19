@@ -109,6 +109,7 @@ window.App = (() => {
       <div class="kicker">Téli családi utazás · 2026/27</div>
       <h1>Hová menjetek februárban?</h1>
       <p class="lede">Egy új, három megállós útvonal és négy ajánlás, a ti szempontjaitokra szabva. Minden ár konkrét Booking-keresésekből van összerakva, és a fenti beállítások szerint frissül.</p>
+      <a class="sec card ng-home h3-home" href="#/harom"><span><b>Új: Három út, egy döntés</b><span class="sub">Sri Lanka + Maldív, Bangkok + Sri Lanka, Miami + Costa Rica – négy lépésben végigvezet, kb. 1,9–2,8 M Ft</span></span><span class="btn" style="background:#fff;color:#0e6e66">Indulás →</span></a>
       ${Harmas.homeCard()}
       <a class="sec card ng-home" href="#/vietnam"><span><b>Bangkok + Vietnám – négy terv</b><span class="sub">Bangkok, Phu Quoc és Hoi An 1,6–2,7 M Ft-ért, kalkulátorral és szállásokkal</span></span><span class="btn">Megnézem</span></a>
       <a class="sec card ng-home" href="#/azsia"><span><b>Bangkok, Sri Lanka, Maldív – öt terv</b><span class="sub">Kéthetes útvonalak 1,45–2,7 M Ft-ért, szálláslistával és költségkalkulátorral</span></span><span class="btn">Megnézem</span></a>

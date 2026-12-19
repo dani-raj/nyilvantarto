@@ -42,6 +42,7 @@
   const rerender = () => route();
   const PAGES = [
     { id: '', name: 'Ajánlások', fn: () => App.home(main, rerender), needs: true, main: true },
+    { id: 'harom', name: 'Három út, egy döntés', fn: () => Harom.render(main), main: true },
     { id: 'negyes', name: 'Négy út egymás mellett', fn: () => Negyes.render(main), main: true },
     { id: 'azsia', name: 'Bangkok, Sri Lanka, Maldív', fn: () => Azsia.render(main), main: true },
     { id: 'vietnam', name: 'Bangkok + Vietnám', fn: () => Vietnam.render(main), main: true },
