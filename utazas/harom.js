@@ -168,18 +168,26 @@ window.Harom = (() => {
     const kindBar = r.stops.map(x => `<span class="h3-k ${x.s.k}" style="flex:${x.n}"><b>${x.s.n}</b><em>${x.n} éj</em></span>`).join('');
     const minOf = rid => Math.min(...H3.routes.find(x => x.id === rid).vars.map(v => calc(v, 0, false).base));
 
-    main.innerHTML = `
-      <div class="h3-hero">${H3.routes.map(x => `<span style="background-image:url('${IMG(x.img, 900)}')"></span>`).join('')}<div class="h3-hin"><div class="kicker">A legfontosabb kutatás · 2026. dec. 19.</div><h1>Három út, egy döntés</h1><p>Bangkok + Sri Lanka, Sri Lanka + Maldív vagy Miami + Costa Rica? Négy lépésben végigvezetünk: útvonal, repülés, szállás, végösszeg.</p><a class="btn" href="#h3s1" data-jump="h3s1">Kezdjük →</a></div></div>
+    const T = H3T[R.id], place = (s, gs) => H3P[s.n === 'Maldív-szigetek' ? gs : s.n] || {};
+    const gal = (imgs, alt) => imgs.length ? `<div class="h3-gal"><div class="h3-gt">${imgs.map((f, i) => `<img src="${IMG(f, 900)}" alt="${alt}" loading="lazy" decoding="async">`).join('')}</div>${imgs.length > 1 ? `<div class="h3-gd">${imgs.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div>` : ''}</div>` : '';
+    main.innerHTML = `<div class="h3" style="--h3a:${T.a};--h3b:${T.b}">
+      <div class="h3-hero">${H3.routes.map(x => `<span class="${x.id === R.id ? 'on' : ''}" style="background-image:url('${IMG(x.img, 1400)}')"></span>`).join('')}<div class="h3-hin"><div class="kicker">A legfontosabb kutatás · 2026. dec. 19.</div><h1>Három út, egy döntés</h1><p>Sri Lanka + Maldív, Bangkok + Sri Lanka vagy Miami + Costa Rica? Végigmegyünk rajta: hova mentek, mit láttok, hogyan repültök, hol alszotok, és mennyibe kerül.</p><a class="btn" href="#h3s1" data-jump="h3s1">Kezdjük →</a></div></div>
 
       <div class="h3-short"><span class="h3-medal">1</span><div><b>A rövid válasz:</b> Sri Lanka + Maldív-szigetek Budapestről, febr. 12–26., kb. 2–2,2 M Ft. Rövidebb hosszú repülések, szafari és hat éj trópusi strand. <a href="#" data-go="slm-bud">Ezt nézem meg →</a></div></div>
 
       <nav class="h3-steps" aria-label="Lépések">${[['h3s1', 'Útvonal'], ['h3s2', 'Repülés'], ['h3s3', 'Szállás'], ['h3s4', 'Végösszeg']].map(([id, n], i) => `<button data-jump="${id}"><i>${i + 1}</i><span>${n}</span></button>`).join('')}</nav>
 
       <section class="h3-sec" id="h3s1"><div class="h3-sh"><i>1</i><div><h2>Melyik út?</h2><p class="sub">Koppintsatok egy útra, alatta pedig válasszátok ki, honnan indultok.</p></div></div>
-        <div class="h3-rs">${H3.routes.map(x => { const best = H3.rank.findIndex(k => H3.vars[k[0]].route === x.id); return `<button class="h3-r ${x.id === R.id ? 'on' : ''}" data-route="${x.id}" aria-pressed="${x.id === R.id}"><span class="h3-ri" style="background-image:url('${IMG(x.img, 700)}')">${best >= 0 ? `<em>${best + 1}. hely</em>` : ''}</span><span class="h3-rb"><b>${x.name}</b><span>${x.tag}</span><span class="sub">repjegy + szállás ${m(minOf(x.id))}-tól</span></span></button>`; }).join('')}</div>
+        <div class="h3-rs">${H3.routes.map(x => { const best = H3.rank.findIndex(k => H3.vars[k[0]].route === x.id); return `<button class="h3-r ${x.id === R.id ? 'on' : ''}" data-route="${x.id}" aria-pressed="${x.id === R.id}"><span class="h3-ri" style="background-image:url('${IMG(x.img, 700)}')">${best >= 0 ? `<em>${best + 1}. hely</em>` : ''}</span><span class="h3-rb"><b>${x.name}</b><span class="h3-pr">${H3T[x.id].promise}</span><span class="sub">repjegy + szállás ${m(minOf(x.id))}-tól</span></span></button>`; }).join('')}</div>
         <div class="h3-vs">${R.vars.map(v => { const X = H3.vars[v], c = calc(v, S.tier, v === S.v); return `<button class="h3-v ${v === S.v ? 'on' : ''}" data-var="${v}" aria-pressed="${v === S.v}"><b>${X.from}ből</b><span>${X.dates}${X.rank ? ` · ${X.rank}. hely` : ''}</span><span class="sub">repjegy ${m(X.fl.tot)}</span></button>`; }).join('')}</div>
-        <p class="h3-sub">${V.sub}</p>
-        <div class="h3-strip">${kindBar}</div>
+        <div class="h3-route">
+          <div class="h3-map" id="h3map" role="img" aria-label="${R.name} útvonala térképen"></div>
+          <div class="h3-rt"><p class="h3-sub">${V.sub}</p>
+            <ol class="h3-trail">${r.stops.map((x, i) => { const P = place(x.s, x.o.g); return `<li class="${x.s.k}"><i>${i + 1}</i><div><b>${x.s.n === 'Maldív-szigetek' ? x.o.g : x.s.n}</b> <span class="sub">${x.n} éj</span><span>${(P.hi || []).slice(0, 2).map(h => h[0] + ' ' + h[1]).join(' · ')}</span></div></li>`; }).join('')}</ol>
+            <div class="h3-strip">${kindBar}</div></div>
+        </div>
+        ${T.moments.length ? `<div class="h3-mom">${T.moments.map(mo => `<figure><img src="${IMG(mo[0], 900)}" alt="" loading="lazy"><figcaption><b>${mo[1]}</b><span>${mo[2]}</span></figcaption></figure>`).join('')}</div>` : ''}
+        <div class="h3-cons"><b>Amit érdemes tudni</b><ul>${T.cons.map(c => `<li>${c}</li>`).join('')}</ul></div>
         <details class="more h3-days"><summary>Napról napra</summary><ol>${V.days.map(d => `<li class="${d[1]}"><b>${d[0]}</b><span>${d[2]}</span></li>`).join('')}</ol></details>
         <button class="btn ghost h3-next" data-jump="h3s2">Tovább: repülés ↓</button></section>
 
@@ -196,12 +204,20 @@ window.Harom = (() => {
         <div class="controls"><span class="ctl">Szint <div class="seg">${V.tiers.map((n, i) => `<button class="${tt === i ? 'on' : ''}" data-tier="${i}" aria-pressed="${tt === i}">${n}</button>`).join('')}</div></span>
           ${V.alt ? `<label class="h3-tg"><input type="checkbox" id="h3alt" ${S.alt ? 'checked' : ''}> ${V.alt.label}</label>` : ''}</div>
         ${V.alt && S.alt ? `<p class="note">${V.alt.note}</p>` : ''}
-        <div class="h3-stops">${r.stops.map(x => {
-          const g = x.s.groups, gs = g ? (g.includes(S.grp) ? S.grp : g[0]) : null, list = x.s.opts.map((o, i) => ({ o, i })).filter(y => !g || y.o.g === gs);
-          return `<div class="h3-st ${x.s.k}"><div class="h3-sth"><span class="h3-dot"></span><div><b>${x.s.n}</b> <span class="sub">${hd(x.s.ci)} – ${hd(x.s.co)} · ${x.n} éj · ${H3.kinds[x.s.k]}</span><br><span class="sub">${x.s.x || ''}</span></div><b class="num">${ft(x.o.p)}</b></div>
-            ${g ? `<div class="h3-gs">${g.map(n => `<button class="chip ${n === gs ? 'on' : ''}" data-grp="${n}">${n}</button>`).join('')}</div>` : ''}
+        <div class="h3-stops">${r.stops.map((x, si) => {
+          const g = x.s.groups, gs = g ? x.o.g : null, list = x.s.opts.map((o, i) => ({ o, i })).filter(y => !g || y.o.g === gs);
+          const P = place(x.s, gs), prev = si ? r.stops[si - 1].s.n : '_', tv = P.tv ? (P.tv[prev] || P.tv._) : '', nm = g ? gs : x.s.n, big = x.s.k !== 'tr';
+          return `<div class="h3-st ${x.s.k} ${big ? 'big' : ''}">
+            <div class="h3-pl">${gal(P.imgs || [], nm)}
+              <div class="h3-pt"><div class="h3-sth"><div><span class="h3-kd">${H3.kinds[x.s.k]} · ${x.n} éj</span><h3>${nm}</h3><span class="sub">${hd(x.s.ci)} – ${hd(x.s.co)}</span></div><b class="num">${ft(x.o.p)}</b></div>
+                ${P.lede ? `<p class="h3-lede">${P.lede}</p>` : ''}
+                ${big && P.hi ? `<ul class="h3-hi">${P.hi.map(h => `<li><span>${h[0]}</span>${h[1]}</li>`).join('')}</ul>` : ''}
+                ${P.oli ? `<p class="h3-oli"><b>Olinak:</b> ${P.oli}</p>` : ''}
+                <div class="h3-meta">${P.air ? `<span>☀️ ${P.air} °C</span>` : ''}${P.sea ? `<span>🌊 víz ${P.sea} °C</span>` : ''}${tv ? `<span>🚗 ${tv}</span>` : ''}</div>
+                ${P.warn ? `<p class="note">${P.warn}</p>` : ''}${x.s.x && !P.lede ? `<p class="sub">${x.s.x}</p>` : ''}</div></div>
+            ${g ? `<div class="h3-gs"><span class="sub">Melyik sziget?</span>${g.map(n => `<button class="chip ${n === gs ? 'on' : ''}" data-grp="${n}" data-key="${x.key}">${n}</button>`).join('')}</div>` : ''}
             <div class="h3-os">${list.map(({ o, i }) => `<button class="h3-o ${i === x.i ? 'on' : ''}" data-pick="${x.key}" data-i="${i}" aria-pressed="${i === x.i}"><b>${o.n}</b><span>${[o.r && o.r + '/10', o.x].filter(Boolean).join(' · ')}</span><em>${ft(o.p)}</em></button>`).join('')}</div>
-            ${x.s.nolink ? '' : `<a class="h3-bk" href="${BKS(x.o.n, x.s.n.replace(/,.*$/, '').replace('Maldív-szigetek', x.o.g || 'Maldives'), x.s.ci, x.s.co)}" target="_blank" rel="noopener">${x.o.n} a Bookingon →</a>`}</div>`;
+            ${x.s.nolink ? '' : `<a class="h3-bk" href="${BKS(x.o.n, (g ? (gs === 'Resortsziget' ? 'Maldives' : gs + ', Maldives') : x.s.n.replace(/,.*$/, '')), x.s.ci, x.s.co)}" target="_blank" rel="noopener">${x.o.n} a Bookingon →</a>`}</div>`;
         }).join('')}</div>
         ${V.note ? `<p class="note">${V.note}</p>` : ''}
         ${R.id === 'slm' ? `<details class="more"><summary>Maldív-szigetek: lakott sziget vagy resort?</summary><div class="az-isl"><div><b>Dhiffushi</b> – meglepően kedvező szállások. A Sky Beach (medence) és a Portia (közvetlenül a parton) közötti szintet néznénk elsőként.</div><div><b>Gulhi</b> – rövid a motorcsónakos transzfer: egy helyi szolgáltatónál hármótoknak kb. 80 USD irányonként.</div><div><b>Resortsziget</b> – egészen más költségvetés. A Centara Mirage kifejezetten családoknak készült. Az ellátást és a kötelező hajót külön kell nézni, az ár nem all inclusive.</div></div></details>` : ''}
@@ -228,7 +244,7 @@ window.Harom = (() => {
         <details class="more"><summary>Mit mutatott a Skyscanner?</summary><div class="tbl-wrap" data-nopp><table><tbody>${H3.sky.map(x => `<tr><td>${x[0]}</td><td class="r">${ft(x[1])} / fő</td></tr>`).join('')}</tbody></table></div><p class="note">Havi legalacsonyabb egyirányú árak, tájékoztatásul. Nem mutatják biztosan az átszállás idejét, a poggyászt vagy az önálló átszállást, ezért a költségterv nem ezekből, hanem a konkrét, 3 főre szóló Booking-árakból számol.</p></details>
         <details class="more"><summary>Amit foglalás előtt ellenőrizni kell</summary><ul><li>A pontos utazási időket és hogy a többvárosos ajánlatban tényleg a fenti járatok vannak-e.</li><li>Feladott poggyász, Oli fekhelye a szobában, ellátás, transzferek, lemondási feltételek.</li><li>Az árak a dec. 19-i keresések pillanatnyi találatai. Több februári időablakot néztünk, de nem biztos, hogy ezek a hónap abszolút legolcsóbb kombinációi.</li><li>Az egyéb kiadások tervezési összegek, nem ajánlatok.</li></ul></details>
       </section>
-      <p class="note">Repülés: két felnőtt és Oli, economy, febr. 2027, 14–15 nap. Bécsből közvetlen járat az első célig, Budapestről lehetőleg egy átszállás; egy utazási napon ideálisan legfeljebb 12–14 óra, 18–19 óra kizárt. A választások csak ezen az eszközön maradnak meg.</p>`;
+      <p class="note">Repülés: két felnőtt és Oli, economy, febr. 2027, 14–15 nap. Bécsből közvetlen járat az első célig, Budapestről lehetőleg egy átszállás; egy utazási napon ideálisan legfeljebb 12–14 óra, 18–19 óra kizárt. A választások csak ezen az eszközön maradnak meg. A helyleírások és a februári hőfokok általános tájékoztatásul szolgálnak; képek: Wikimedia Commons (néhol egy szomszédos, hasonló helyről).</p></div>`;
 
     const redo = () => { save(); const y = scrollY; render(main); scrollTo(0, y); };
     const jump = id => { const e = main.querySelector('#' + id); if (e) scrollTo({ top: e.getBoundingClientRect().top + scrollY - 70, behavior: 'smooth' }); };
@@ -237,7 +253,14 @@ window.Harom = (() => {
     main.querySelectorAll('[data-var]').forEach(b => b.onclick = () => { S.v = b.dataset.var; redo(); });
     main.querySelectorAll('[data-go]').forEach(b => b.onclick = e => { e.preventDefault(); S.v = b.dataset.go; S.alt = 0; redo(); jump('h3s1'); });
     main.querySelectorAll('[data-tier]').forEach(b => b.onclick = () => { S.tier = +b.dataset.tier; delete S.pick[S.v]; redo(); });
-    main.querySelectorAll('[data-grp]').forEach(b => b.onclick = () => { S.grp = b.dataset.grp; redo(); });
+    main.querySelectorAll('[data-grp]').forEach(b => b.onclick = () => {
+      const st = r.stops.find(x => String(x.key) === b.dataset.key), ids = st.s.opts.map((o, i) => ({ o, i })).filter(y => y.o.g === b.dataset.grp).sort((a, c) => a.o.p - c.o.p);
+      (S.pick[S.v] = S.pick[S.v] || {})[b.dataset.key] = ids[Math.min(tt, ids.length - 1)].i; redo(); });
+    // galériák: pöttyök követik a lapozást
+    main.querySelectorAll('.h3-gal').forEach(g => { const t = g.querySelector('.h3-gt'), d = [...g.querySelectorAll('.h3-gd i')]; if (!d.length) return;
+      t.addEventListener('scroll', () => { const k = Math.round(t.scrollLeft / t.clientWidth); d.forEach((e, i) => e.classList.toggle('on', i === k)); }, { passive: true });
+      d.forEach((e, i) => e.onclick = () => t.scrollTo({ left: i * t.clientWidth, behavior: 'smooth' })); });
+    drawMap(r, R);
     main.querySelectorAll('[data-pick]').forEach(b => b.onclick = () => { (S.pick[S.v] = S.pick[S.v] || {})[b.dataset.pick] = +b.dataset.i; redo(); });
     const alt = main.querySelector('#h3alt'); if (alt) alt.onchange = () => { S.alt = alt.checked ? 1 : 0; redo(); };
     [['h3o', v => { S.other[S.v + tt] = v; }], ['h3b', v => { S.budget = v; }]].forEach(([id, set]) => { const e = main.querySelector('#' + id); e.oninput = () => { main.querySelector('#' + id + 'v').textContent = ft(+e.value); }; e.onchange = () => { set(+e.value); redo(); }; });
@@ -254,6 +277,30 @@ window.Harom = (() => {
       requestAnimationFrame(step);
     }
     Harom._last = r.total;
+  }
+  // térkép: megállók számozva, az útvonal kirajzolódik
+  let map = null;
+  function drawMap(r, R) {
+    if (map) { map.remove(); map = null; }
+    const el = document.getElementById('h3map'); if (!el || !window.L) return;
+    const T = H3T[R.id], pts = r.stops.map(x => { const P = H3P[x.s.n === 'Maldív-szigetek' ? x.o.g : x.s.n]; return P && P.ll ? { ll: P.ll, c: P.c, k: x.s.k } : null; }).filter(Boolean);
+    const uniq = []; pts.forEach(p => { if (!uniq.length || uniq[uniq.length - 1].ll.join() !== p.ll.join()) uniq.push(p); });
+    map = L.map(el, { scrollWheelZoom: false, zoomControl: false, attributionControl: true, dragging: !L.Browser.mobile, tap: false });
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 12, attribution: '© OpenStreetMap' }).addTo(map);
+    map.fitBounds(L.latLngBounds(uniq.map(p => p.ll)), { padding: [36, 36] });
+    const anim = !matchMedia('(prefers-reduced-motion: reduce)').matches, key = R.id + r.stops.map(x => x.s.n + x.o.g).join(), fresh = Harom._mk !== key; Harom._mk = key;
+    const seen = new Set();
+    uniq.forEach((p, i) => {
+      if (i) { const a = uniq[i - 1], fly = a.c !== p.c, mid = [(a.ll[0] + p.ll[0]) / 2 + (fly ? Math.abs(a.ll[1] - p.ll[1]) * 0.18 : 0), (a.ll[1] + p.ll[1]) / 2];
+        const line = L.polyline(fly ? [a.ll, mid, p.ll] : [a.ll, p.ll], { color: T.a, weight: fly ? 2.5 : 4, opacity: .9, dashArray: fly ? '2 8' : null, lineCap: 'round', smoothFactor: 1 }).addTo(map);
+        const pe = line.getElement && line.getElement();
+        if (pe && anim && fresh && !fly) { const len = pe.getTotalLength(); pe.style.strokeDasharray = len; pe.style.strokeDashoffset = len; pe.style.transition = `stroke-dashoffset .8s ease ${0.3 + i * 0.45}s`; requestAnimationFrame(() => requestAnimationFrame(() => { pe.style.strokeDashoffset = 0; })); }
+        else if (pe && anim && fresh) { pe.style.opacity = 0; pe.style.transition = `opacity .6s ease ${0.3 + i * 0.45}s`; requestAnimationFrame(() => requestAnimationFrame(() => { pe.style.opacity = .9; })); }
+      }
+      const id = p.ll.join(); if (seen.has(id)) return; seen.add(id);
+      const n = uniq.map((q, j) => q.ll.join() === id ? j + 1 : 0).filter(Boolean).join('·');
+      L.marker(p.ll, { icon: L.divIcon({ className: 'h3-pin ' + p.k, html: `<span style="animation-delay:${fresh && anim ? 0.2 + i * 0.45 : 0}s">${n}</span>`, iconSize: [30, 30], iconAnchor: [15, 15] }) }).addTo(map);
+    });
   }
   return { render, calc, _last: null };
 })();
