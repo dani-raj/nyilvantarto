@@ -10,15 +10,15 @@ const BK = (slug, ci, co) =>
   `https://www.booking.com/hotel/${slug}.html?checkin=${ci}&checkout=${co}&no_rooms=1&group_adults=2&group_children=1&age=3&selected_currency=HUF`;
 
 const AP = c => (c.includes('.') ? c : c + '.AIRPORT');
-// Booking.com repülőjegy-keresés, retúr
+// Booking.com repülőjegy-keresés, retúr. Minden link szűr: max. 1 átszállás, max. 18 óra irányonként (Olival ennél hosszabb út nem jöhet szóba).
 const FL = (from, to, dep, ret, sort = 'BEST') =>
-  `https://flights.booking.com/flights/${AP(from)}-${AP(from)}/?type=ROUNDTRIP&adults=2&cabinClass=ECONOMY&from=${AP(from)}&to=${AP(to)}&depart=${dep}&return=${ret}&children=3&sort=${sort}&travelPurpose=leisure`;
+  `https://flights.booking.com/flights/${AP(from)}-${AP(from)}/?type=ROUNDTRIP&adults=2&cabinClass=ECONOMY&from=${AP(from)}&to=${AP(to)}&depart=${dep}&return=${ret}&children=3&sort=${sort}&stops=1&duration=18&travelPurpose=leisure`;
 // Booking.com repülőjegy-keresés, egy irány
 const FLO = (from, to, dep, direct = true, sort = 'BEST') =>
-  `https://flights.booking.com/flights/${AP(from)}-${AP(to)}/?type=ONEWAY&adults=2&cabinClass=ECONOMY&from=${AP(from)}&to=${AP(to)}&depart=${dep}&children=3&sort=${sort}${direct ? '&stops=0' : ''}&travelPurpose=leisure`;
+  `https://flights.booking.com/flights/${AP(from)}-${AP(to)}/?type=ONEWAY&adults=2&cabinClass=ECONOMY&from=${AP(from)}&to=${AP(to)}&depart=${dep}&children=3&sort=${sort}${direct ? '&stops=0' : '&stops=1&duration=18'}&travelPurpose=leisure`;
 // Booking.com repülőjegy-keresés, multi-city: legs = [[from,to,date],...]
 const FLM = legs =>
-  `https://flights.booking.com/flights/${AP(legs[0][0])}-${AP(legs[0][0])}/?type=MULTISTOP&adults=2&cabinClass=ECONOMY&from=${legs.map(l => AP(l[0])).join('|')}&to=${legs.map(l => AP(l[1])).join('|')}&multiStopDates=${legs.map(l => l[2]).join('|')}&children=3&sort=BEST&travelPurpose=leisure`;
+  `https://flights.booking.com/flights/${AP(legs[0][0])}-${AP(legs[0][0])}/?type=MULTISTOP&adults=2&cabinClass=ECONOMY&from=${legs.map(l => AP(l[0])).join('|')}&to=${legs.map(l => AP(l[1])).join('|')}&multiStopDates=${legs.map(l => l[2]).join('|')}&children=3&sort=BEST&stops=1&duration=18&travelPurpose=leisure`;
 
 const PERIODS = [
   { id: 'dec', label: 'Dec. vége', long: 'Dec. 26–31. indulás' },

@@ -1,12 +1,12 @@
 /* A négy út összevetése (#/negyes). Adat: negyes-adat.js (2026. dec. 14-i kutatás).
-   Szállás: 3 főre, valódi Booking-keresésből, éjszakánkénti ár × éjszakaszám. Repjegy: Skyscanner irányár 1 főre × 3. */
+   Szállás: 3 főre, valódi Booking-keresésből, éjszakánkénti ár × éjszakaszám. Repjegy: valódi Booking-ár 3 főre (2026. dec. 19.), max. 1 átszállás és 18 óra irányonként. */
 const NEGY_TRIPS = [
   { id: 'sl', name: 'Sri Lanka', img: 'Jungle Beach, Unawatuna, Sri Lanka.jpg', ms: 0,
     stops: [['Természet', 4, ['udawalawe-sri-lanka', 'ella-sri-lanka']], ['Tengerpart', 9, ['unawatuna-sri-lanka', 'hikkaduwa-sri-lanka', 'mirissa-sri-lanka', 'bentota-sri-lanka', 'negombo-sri-lanka']]],
     good: 'A legolcsóbb és a legegyszerűbb: egy ország, két szállás, elefántok és strand.', bad: 'Nincs benne nagyváros, és a belső utak lassúak.', tz: '+4,5 óra', legs: '2 repülőút' },
   { id: 'bsl', name: 'Bangkok + Sri Lanka', img: 'Wat Arun 03-2012-01.JPG', ms: 0,
     stops: [['Város', 3, ['bangkok-thailand']], ['Természet', 4, ['udawalawe-sri-lanka', 'ella-sri-lanka']], ['Tengerpart', 6, ['unawatuna-sri-lanka', 'hikkaduwa-sri-lanka', 'mirissa-sri-lanka', 'bentota-sri-lanka', 'negombo-sri-lanka']]],
-    good: 'Nagyvárosi élmény is belefér, kevés felárral.', bad: 'Külön jegyek, három szállás, és a bangkoki váltás másik reptérről indulhat.', tz: '+6, majd +4,5 óra', legs: '3–4 repülőút' },
+    good: 'Nagyvárosi élmény is belefér, kevés felárral.', bad: 'Három szállás, és a Bangkok–Colombo járat külön jegy.', tz: '+6, majd +4,5 óra', legs: '3–4 repülőút' },
   { id: 'cr', name: 'Costa Rica', img: 'Manuel-antonio-quepos-costa-rica-second-beach.JPG', ms: 1,
     stops: [['Természet', 4, ['la-fortuna-costa-rica', 'san-jose-costa-rica']], ['Tengerpart', 9, ['playa-hermosa-guanacaste-costa-rica', 'samara-costa-rica', 'puerto-carrillo-costa-rica', 'manuel-antonio-costa-rica', 'playa-conchal-costa-rica']]],
     good: 'A legjobb állatvilág: lajhárok, tukánok, majmok, vulkán.', bad: 'A szállás drága, hosszú a repülés, és autó kell hozzá.', tz: '−7 óra', legs: '2 repülőút' },
@@ -18,7 +18,7 @@ const NEGY_TRIPS = [
 window.Negyes = (() => {
   const ORI = [['BUD', 'Budapest'], ['VIE', 'Bécs'], ['LON', 'London']], TIER = ['Kedvező', 'Közép', 'Prémium'];
   // Korábbi, konkrét családi (3 fős) Booking-keresések az oldalról – valóságpróba az irányárakhoz
-  const REAL = { sl: { BUD: 771000, VIE: 800000, LON: 745000 }, cr: { VIE: 915535 }, mcr: { VIE: 1601434 } };
+  const REAL = {};
   const LONDON = 50000, SAFE = 1.3, CAP = 2.5e6;
   const HOT = Object.fromEntries(NEGY_HOTEL.map(h => [h.id, h]));
   const DF = { max: 200, r: 0, st: 0, po: 0, be: 0, ki: 0, so: 'p', all: 0 };
@@ -108,7 +108,7 @@ window.Negyes = (() => {
       ${r.list.length > 1 ? `<label class="ctl ng-sel">Időpont <select id="ngf">${r.list.map((o, i) => `<option value="${i}" ${i === r.fi ? 'selected' : ''}>${opt(o)}</option>`).join('')}</select></label>` : `<p class="sub">${opt(f)}</p>`}
       <table><tbody>${f.l.map((l, i) => `<tr><td>${hu(l[2])} <b>${l[0]} → ${l[1]}</b> <span class="sub">${l[3]}</span></td><td class="r">${date ? '' : `<a href="${FLO(ap(l[0]), ap(l[1]), l[2], false, 'CHEAPEST')}" target="_blank" rel="noopener">Keresés →</a>`}</td></tr>`).join('')}</tbody></table>
       ${date ? `<a class="btn" href="${FL(ap(f.l[0][0]), ap(f.l[0][1]), f.l[0][2], f.l[1][2], 'CHEAPEST')}" target="_blank" rel="noopener">Élő ár 3 főre, oda-vissza →</a>` : ''}
-      <p class="note">Irányár: ${ft(f.pp)} / fő, háromszor számolva, poggyász nélkül.${S.safe ? ' Az óvatos számítás ehhez 30%-ot ad.' : ''}${f.est ? ' A belső járat erre a napra becslés, a hónap középárával.' : ''}${f.hub ? ' Az út Bangkokból indul haza, ezért az utolsó éjszaka ott van, és benne van az árban.' : ''}${f.sep ? ' Külön jegyekből áll: késésnél a következő járat nem vár meg.' : ''}${S.o === 'LON' ? ` Tartalmaz kb. ${ft(LONDON)}-ot a Budapest–London repülésre. Reptéri átszállás és esetleges londoni éjszaka nincs benne.` : ''}${S.o === 'VIE' ? ' Bécs elérése nincs benne.' : ''}</p>
+      <p class="note">Valódi Booking-ár 3 főre (2026. dec. 19.), csak legfeljebb 1 átszállásos és 18 óránál rövidebb utakkal irányonként. Poggyász nélkül.${S.safe ? ' Az óvatos számítás ehhez 30%-ot ad.' : ''}${f.est ? ' A régión belüli járat ára becslés, külön jeggyel.' : ''}${f.hub ? ' Az út Bangkokból indul haza, ezért az utolsó éjszaka ott van, és benne van az árban.' : ''}${f.sep ? ' Külön jegyekből áll: késésnél a következő járat nem vár meg.' : ''}${S.o === 'LON' ? ` Tartalmaz kb. ${ft(LONDON)}-ot a Budapest–London repülésre. Reptéri átszállás és esetleges londoni éjszaka nincs benne.` : ''}${S.o === 'VIE' ? ' Bécs elérése nincs benne.' : ''}</p>
       ${real ? `<p class="ng-real">Korábbi, konkrét családi keresésünk ugyanerre: <b>${ft(real)}</b>, ez ${Math.round((real / (f.pp * 3) - 1) * 100)}%-kal több az irányárnál. Más napokra és járatokra szólt, de jobban mutatja, mire számítsatok.</p>` : ''}
     </div></div>`;
   }
@@ -118,10 +118,10 @@ window.Negyes = (() => {
     const seg = (k, items) => `<div class="seg">${items.map(([v, n]) => `<button class="${S[k] === v ? 'on' : ''}" data-ng1="${k}" data-v="${v}" aria-pressed="${S[k] === v}">${n}</button>`).join('')}</div>`;
     main.innerHTML = `<div class="kicker">2027. február · 2 felnőtt + Oli</div><h1>Négy út egymás mellett</h1>
       <p class="lede">Koppintsatok egy útra, és alatta cserélhetitek a strandot, a szállást és az éjszakákat. Az árak azonnal követik.</p>
-      <div class="controls"><span class="ctl">Honnan ${seg('o', ORI)}</span><span class="ctl">Szállás ${seg('k', TIER.map((n, i) => [i, n]))}</span><span class="ctl">Repjegy ${seg('safe', [[0, 'Irányár'], [1, 'Óvatos, +30%']])}</span></div>
+      <div class="controls"><span class="ctl">Honnan ${seg('o', ORI)}</span><span class="ctl">Szállás ${seg('k', TIER.map((n, i) => [i, n]))}</span><span class="ctl">Repjegy ${seg('safe', [[0, 'Mai ár'], [1, 'Óvatos, +30%']])}</span></div>
       <div class="ng-cs">${rs.map(x => card(x, mx, srt[0].total)).join('')}</div>
       <p class="ng-lg sub"><span><i style="background:var(--s1)"></i>repjegy</span><span><i style="background:var(--s2)"></i>szállás</span><span><i style="background:#b9b3a5"></i>helyi költség, becslés</span></p>
-      <div class="callout"><b>${srt[0].t.name} a legolcsóbb</b>, ${srt[1].t.name} ${ft(srt[1].total - srt[0].total)}-tal kerül többe, ${srt[3].t.name} ${ft(srt[3].total - srt[0].total)}-tal. ${S.safe ? '' : 'A repjegyek gyorsítótárazott irányárak. Foglaláskor inkább az „Óvatos” számra készüljetek.'}</div>
+      <div class="callout"><b>${srt[0].t.name} a legolcsóbb</b>, ${srt[1].t.name} ${ft(srt[1].total - srt[0].total)}-tal kerül többe, ${srt[3].t.name} ${ft(srt[3].total - srt[0].total)}-tal. ${S.safe ? '' : 'A repjegyek valódi Booking-árak, legfeljebb 1 átszállással és 18 órás úttal irányonként – a 20–40 órás ajánlatokat kihagytuk.'}</div>
 
       <div class="sec" id="ngd"><h2>${r.t.name}</h2><p class="sub">${hu(r.f.l[0][2])} – ${hu(r.f.l[r.f.l.length - 1][2])} · ${ORI.find(o => o[0] === S.o)[1]}</p>
         ${r.n !== r.fit ? `<div class="warn ng-tip"><span>Ezzel a jeggyel ${r.fit} éj fér bele, most ${r.n} van beállítva. A négy utat alapból egyformán 13 éjjel hasonlítjuk össze.</span><button class="btn ghost" id="ngfit">Igazítom a jegyhez</button></div>` : ''}
@@ -133,7 +133,7 @@ window.Negyes = (() => {
       </div>
       ${flights(r)}
       <div class="sec"><h3 class="ng-h3">Költség, 3 főre</h3><div class="card"><table><tbody>
-        <tr><td>Repülőjegy${S.safe ? ' (óvatos)' : ' (irányár)'}</td><td class="r">${ft(r.fl)}</td></tr>${r.stops.map(x => `<tr><td>${NEGY_AREA[x.a].name}, ${x.n} éj</td><td class="r">${ft(x.sum)}</td></tr>`).join('')}${r.extra ? `<tr><td>Utolsó éj Bangkokban</td><td class="r">${ft(r.extra)}</td></tr>` : ''}
+        <tr><td>Repülőjegy${S.safe ? ' (óvatos)' : ''}</td><td class="r">${ft(r.fl)}</td></tr>${r.stops.map(x => `<tr><td>${NEGY_AREA[x.a].name}, ${x.n} éj</td><td class="r">${ft(x.sum)}</td></tr>`).join('')}${r.extra ? `<tr><td>Utolsó éj Bangkokban</td><td class="r">${ft(r.extra)}</td></tr>` : ''}
         <tr><td><b>Repjegy + szállás</b></td><td class="r"><b>${ft(r.total)}</b></td></tr><tr><td>Étkezés, helyi közlekedés, programok <span class="sub">(becslés, napi ${[...new Set(r.stops.map(x => daily(x.a) / 1000))].join('–')} e Ft)</span></td><td class="r">${ft(r.local)}</td></tr>
         <tr><td><b>Összesen</b></td><td class="r"><b>~${ft(r.all)}</b></td></tr></tbody></table>
         <p class="note">${r.all <= CAP ? `${ft(CAP - r.all)} marad a 2,5 M-s keretből.` : `${ft(r.all - CAP)} a 2,5 M-s keret felett.`} Nincs benne: feladott poggyász, biztosítás, belépési engedélyek${r.t.ms ? ', autóbérlés gyereküléssel' : ''}.</p></div></div>
