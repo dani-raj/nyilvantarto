@@ -905,3 +905,11 @@ main { min-width: 0; }
 }
 @media (max-width: 640px) { .h3-mom { grid-auto-columns: 78%; } .h3 .h3-hero { flex-direction: column; } .h3 .h3-hero > span.on { flex: 2.4; } }
 .h3-map .leaflet-tile-pane { filter: saturate(.75) brightness(1.04); }
+.h3-vid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 18px; align-items: center; margin-top: 18px; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 12px; }
+.h3-vp, .h3-vf { width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 12px; display: block; }
+.h3-vp { position: relative; background: #111 center/cover; cursor: pointer; overflow: hidden; }
+.h3-vp::after { content: ''; position: absolute; inset: 0; background: rgba(0,0,0,.18); transition: background .2s; } .h3-vp:hover::after { background: rgba(0,0,0,.05); }
+.h3-vp span { position: absolute; z-index: 1; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 68px; height: 68px; border-radius: 50%; background: var(--h3a); color: #fff; font-size: 26px; display: grid; place-items: center; padding-left: 5px; box-shadow: 0 6px 20px rgba(0,0,0,.35); transition: transform .2s; }
+.h3-vp:hover span { transform: translate(-50%, -50%) scale(1.08); }
+.h3-vt h3 { font-family: var(--serif); font-size: 21px; font-weight: 650; margin: 4px 0 6px; } .h3-vt p { color: var(--ink-2); font-size: 14.5px; margin: 0 0 6px; }
+@media (max-width: 900px) { .h3-vid { grid-template-columns: 1fr; } .h3-vt { padding: 0 6px 6px; } }

@@ -187,6 +187,7 @@ window.Harom = (() => {
             <div class="h3-strip">${kindBar}</div></div>
         </div>
         ${T.moments.length ? `<div class="h3-mom">${T.moments.map(mo => `<figure><img src="${IMG(mo[0], 900)}" alt="" loading="lazy"><figcaption><b>${mo[1]}</b><span>${mo[2]}</span></figcaption></figure>`).join('')}</div>` : ''}
+        ${T.video ? `<div class="h3-vid"><button class="h3-vp" data-yt="${T.video.id}" aria-label="Videó lejátszása: ${T.video.t}" style="background-image:url('https://i.ytimg.com/vi/${T.video.id}/hqdefault.jpg')"><span>▶</span></button><div class="h3-vt"><span class="h3-kd">Egy család már megcsinálta · videó</span><h3>${T.video.t}</h3><p>${T.video.x}</p><span class="sub">${T.video.who} · ${T.video.len} · ${T.video.lang} nyelvű · YouTube</span></div></div>` : ''}
         <div class="h3-cons"><b>Amit érdemes tudni</b><ul>${T.cons.map(c => `<li>${c}</li>`).join('')}</ul></div>
         <details class="more h3-days"><summary>Napról napra</summary><ol>${V.days.map(d => `<li class="${d[1]}"><b>${d[0]}</b><span>${d[2]}</span></li>`).join('')}</ol></details>
         <button class="btn ghost h3-next" data-jump="h3s2">Tovább: repülés ↓</button></section>
@@ -260,6 +261,7 @@ window.Harom = (() => {
     main.querySelectorAll('.h3-gal').forEach(g => { const t = g.querySelector('.h3-gt'), d = [...g.querySelectorAll('.h3-gd i')]; if (!d.length) return;
       t.addEventListener('scroll', () => { const k = Math.round(t.scrollLeft / t.clientWidth); d.forEach((e, i) => e.classList.toggle('on', i === k)); }, { passive: true });
       d.forEach((e, i) => e.onclick = () => t.scrollTo({ left: i * t.clientWidth, behavior: 'smooth' })); });
+    main.querySelectorAll('[data-yt]').forEach(b => b.onclick = () => { const f = document.createElement('iframe'); f.src = `https://www.youtube-nocookie.com/embed/${b.dataset.yt}?autoplay=1&rel=0&playsinline=1`; f.title = b.getAttribute('aria-label'); f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true; f.className = 'h3-vf'; b.replaceWith(f); });
     drawMap(r, R);
     main.querySelectorAll('[data-pick]').forEach(b => b.onclick = () => { (S.pick[S.v] = S.pick[S.v] || {})[b.dataset.pick] = +b.dataset.i; redo(); });
     const alt = main.querySelector('#h3alt'); if (alt) alt.onchange = () => { S.alt = alt.checked ? 1 : 0; redo(); };
