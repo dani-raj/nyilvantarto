@@ -165,7 +165,7 @@ window.Foldgomb = (() => {
         box.querySelector('#fgpick').onclick = () => App.selectTrip(r.spec);
         }
       } else {
-        box.innerHTML = `<h2>Útvonalak ár szerint</h2><p class="sub">${l.length} útvonal · repjegy + szállás${G.pp ? ', fejenként' : ', 3 főre'}</p><p>${per}</p>
+        box.innerHTML = `<h2>Útvonalak ár szerint</h2><p class="sub">${l.length} útvonal · repjegy + szállás${G.pp ? ', 1 felnőttre' : ', 3 főre'}</p><p>${per}</p>
           <div class="fg-list">${l.map(q => `<button data-fp="${keyOf(q)}"><i style="background:${col(q.total / 1e6)}"></i><span>${q.name}<small>${originOf(q) === HOME.VIE ? 'Bécsből' : 'Budapestről'} · ${q.stops.reduce((n, s) => n + s.nights, 0)} éj</small></span><b>${App.money(q.total)}</b></button>`).join('') || '<p class="sub">Ebben a keretben nincs találat.</p>'}</div>`;
         box.querySelector('#fgper').onchange = e => { G.period = e.target.value; localStorage.setItem('g', JSON.stringify(G)); panel(); draw(); App.bottom(); };
       }

@@ -8,11 +8,11 @@ window.App = (() => {
   const IMGs = (f, w) => IMG(f, w);
   const money = (n, short) => {
     if (n == null || isNaN(n)) return '–';
-    const v = G.pp ? n / 3 : n;
+    const v = n;
     const s = (short || v >= 1e6) ? (v / 1e6).toLocaleString('hu-HU', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' M Ft' : Math.round(v / 1000).toLocaleString('hu-HU') + ' e Ft';
-    return s + (G.pp ? '/fő' : '');
+    return s;
   };
-  const unit = () => G.pp ? 'fejenként (a családi ár harmada)' : '3 főre összesen';
+  const unit = () => G.pp ? '1 felnőttre (a családi ár fele)' : '3 főre összesen';
   const CATN = ['Kedvező', 'Közép', 'Felső közép'];
   const selectTrip = spec => { G.trip = TB().specKey(spec); saveG(); location.hash = '#/foglalas'; };
   const toBuilder = spec => {
@@ -36,7 +36,7 @@ window.App = (() => {
         <div class="ctl">Időszak ${seg('gper', [['feb9', 'Febr. 9–23.'], ['feb16', 'Febr. 16 – márc. 2.'], ['jan', 'Jan. 5–19.'], ['dec', 'Szilveszter']], G.period)}</div>
         <div class="ctl">Indulás ${seg('go', [['best', 'Legolcsóbb'], ['VIE', 'Bécs'], ['BUD', 'Budapest']], G.origin)}</div>
         <div class="ctl">Szállás ${seg('gc', CATN.map((n, i) => [i, n]), G.cat)}</div>
-        <div class="ctl">Ár ${seg('gp', [['0', 'Család'], ['1', 'Fejenként']], G.pp ? '1' : '0')}</div>
+        <div class="ctl">Ár ${seg('gp', [['0', 'Család'], ['1', '1 felnőtt']], G.pp ? '1' : '0')}</div>
         <div class="ctl">Kiegészítő költség <input type="range" id="gext" min="0" max="1000000" step="50000" value="${G.extra}"><b id="gextv">${Math.round(G.extra / 1000)} e Ft</b></div>
         <div class="ctl">Keret <input type="range" id="gbud" min="1" max="5" step="0.1" value="${G.budget}"><b id="gbudv">${G.budget.toLocaleString('hu-HU')} M Ft</b></div>
         <div class="ctl">New York szállás <select id="gzn">${z.NYC.map(([v, l]) => `<option value="${v}" ${v === G.zNYC ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
@@ -70,7 +70,7 @@ window.App = (() => {
       <div class="rc-bd">
         <h3>${r.name}${r.warns.length ? ` <span class="unc" title="${r.warns.join(' · ').replace(/"/g, '')}">≈</span>` : ''}${r.risks.length ? ` <span class="risk" title="${r.risks.join(' · ')}">🔺</span>` : ''}</h3>
         <div class="rc-stops">${r.stops.map(s => `${TB().stopName(s.code)} ${s.nights} éj`).join(' → ')}</div>
-        <div class="rc-price"><b>${money(r.total)}</b><span>repjegy + szállás · ${G.pp ? 'fejenként' : '3 fő'}${over ? ' · <em>a kereten felül</em>' : ''}</span></div>
+        <div class="rc-price"><b>${money(r.total)}</b><span>repjegy + szállás · ${G.pp ? '1 felnőtt' : '3 fő'}${over ? ' · <em>a kereten felül</em>' : ''}</span></div>
         <div class="rc-grand">teljes, ${Math.round(G.extra / 1000)} e Ft kiegészítő költséggel: ~${money(r.grand, true)}</div>
         ${(() => { if (G.period !== 'feb9') return r.concrete ? '<div class="rc-hint">✓ konkrét ajánlat, budapesti indulással</div>' : ''; const a = TB().altPrice(r.spec, 'feb16'); return a && a.total < r.total - 30000 ? `<div class="rc-hint">Febr. 16-tól konkrét ajánlattal: <b>${money(a.total)}</b></div>` : ''; })()}
         <div class="rc-load">✈ ${loadTxt(r)}</div>
@@ -213,7 +213,7 @@ window.App = (() => {
       <div class="kicker">Foglalási lépések</div>
       <h1>${r.name}</h1>
       <div class="bk-head card">
-        <div><div class="sub">Repjegy + szállás · ${CATN[G.cat]} szállás · ${G.pp ? 'fejenként' : '3 fő'}</div><div class="bk-tot">${money(r.total)}</div><div class="sub">+ helyi költség ~${money(r.local, true)} → teljes ~${money(r.grand, true)}</div></div>
+        <div><div class="sub">Repjegy + szállás · ${CATN[G.cat]} szállás · ${G.pp ? '1 felnőtt' : '3 fő'}</div><div class="bk-tot">${money(r.total)}</div><div class="sub">+ helyi költség ~${money(r.local, true)} → teljes ~${money(r.grand, true)}</div></div>
         <div class="bk-share"><button class="btn" id="bkshare">Link másolása</button><button class="btn ghost" id="bkedit">Módosítás az építőben</button><span class="sub" id="bkmsg"></span></div>
       </div>
       <div class="sec">${TB().timeline(r)}</div>

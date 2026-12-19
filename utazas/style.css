@@ -721,3 +721,9 @@ main { min-width: 0; }
 .vn-dl { display: grid; gap: 8px; } .vn-dl > div { display: flex; flex-direction: column; gap: 1px; font-size: 14px; } .vn-dl > div > b { font-size: 14.5px; }
 .vn-days .pqc { border-color: var(--s1); } .vn-days .hoi { border-color: #c8902e; }
 @media (max-width: 1100px) { .vn-ps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* ── Család / 1 felnőtt árkapcsoló ── */
+#pp-toggle { position: fixed; top: 10px; right: 10px; z-index: 56; display: flex; gap: 2px; padding: 3px; background: var(--surface); border: 1px solid var(--line); border-radius: 11px; box-shadow: 0 2px 10px rgba(0,0,0,.08); font-size: 13px; }
+#pp-toggle button { border: 0; background: none; font: inherit; padding: 6px 11px; border-radius: 8px; color: var(--ink-2); cursor: pointer; }
+#pp-toggle button.on { background: var(--accent); color: #fff; font-weight: 600; }
+.pp-on #pp-toggle::after { content: "a családi ár fele"; position: absolute; top: 100%; right: 4px; margin-top: 3px; font-size: 11px; color: var(--muted); white-space: nowrap; }

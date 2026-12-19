@@ -517,7 +517,7 @@
       <div class="sec">
         <div class="sec-h"><div><h2>Mennyibe kerül a régión belüli továbbutazás?</h2><p class="sub">Egyirányú jegyek. Skyscanner: egy főre, indikatív havi minimum. Booking.com: konkrét dátumon, három főre.</p></div></div>
         <div class="card tbl-wrap"><table><thead><tr><th>Útvonal</th><th class="r">Skyscanner / fő</th><th class="r">Booking / család</th><th>Jellemző repülés</th></tr></thead><tbody>
-          ${REGIONAL.map(r => `<tr><td>${r.from} → ${r.to}${r.bad ? ' <span class="pill no">kerülendő</span>' : r.good ? ' <span class="pill ok">ajánlott</span>' : ''}</td><td class="r">${r.sky}</td><td class="r">${r.fam ? (r.url ? `<a href="${r.url}" target="_blank" rel="noopener">${r.fam} e Ft</a>` : r.fam + ' e Ft') : '–'}</td><td>${r.time}${r.note ? ` <span class="sub" style="display:inline">(${r.note})</span>` : ''}</td></tr>`).join('')}
+          ${REGIONAL.map(r => `<tr><td>${r.from} → ${r.to}${r.bad ? ' <span class="pill no">kerülendő</span>' : r.good ? ' <span class="pill ok">ajánlott</span>' : ''}</td><td class="r" data-nopp>${r.sky}</td><td class="r">${r.fam ? (r.url ? `<a href="${r.url}" target="_blank" rel="noopener">${r.fam} e Ft</a>` : r.fam + ' e Ft') : '–'}</td><td>${r.time}${r.note ? ` <span class="sub" style="display:inline">(${r.note})</span>` : ''}</td></tr>`).join('')}
         </tbody></table>
         <p class="note">* Az indikatív minimum átszállásos járat. A havi árak eltérő dátumokra vonatkoznak, nem feltétlenül adhatók össze.</p></div>
       </div>
