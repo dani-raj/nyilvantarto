@@ -32,20 +32,25 @@
     while ((n = w.nextNode())) if (/\d/.test(n.data)) fix(n);
   }
   let last = null;
-  const mo = new MutationObserver(ms => { if (last !== on()) paint(); if (!on()) return; for (const m of ms) { if (m.type === 'characterData') fix(m.target); else m.addedNodes.forEach(walk); } });
+  const mo = new MutationObserver(ms => { if (last !== state()) paint(); if (!on()) return; for (const m of ms) { if (m.type === 'characterData') fix(m.target); else m.addedNodes.forEach(walk); } });
   mo.observe(document.body, { subtree: true, childList: true, characterData: true });
 
   const btn = document.createElement('div'); btn.id = 'pp-toggle'; btn.setAttribute('role', 'group'); btn.setAttribute('aria-label', 'Árak megjelenítése');
+  // az új oldalakon három nézet van (maguk számolnak), a régi oldalakon kettő: összesen, illetve az összeg fele
+  const uj = () => !!document.querySelector('#main [data-uj]');
+  const vw = () => (window.G && G.view) || (on() ? 'oli' : 'all');
+  const state = () => vw() + uj();
   const paint = () => {
-    last = on();
-    btn.innerHTML = `<button data-pp="0" aria-pressed="${!on()}" class="${on() ? '' : 'on'}">Család</button><button data-pp="1" aria-pressed="${on()}" class="${on() ? 'on' : ''}">1 felnőtt</button>`;
+    last = state();
+    const cur = !uj() && vw() === 'one' ? 'oli' : vw();
+    btn.innerHTML = [['all', 'Összesen'], ['one', 'Egy főre'], ['oli', 'Egy főre, Olival']].filter(x => uj() || x[0] !== 'one').map(([k, n]) => `<button data-pp="${k}" aria-pressed="${k === cur}" class="${k === cur ? 'on' : ''}">${n}</button>`).join('');
     document.documentElement.classList.toggle('pp-on', on());
   };
   btn.onclick = e => {
     const b = e.target.closest('[data-pp]'); if (!b || !window.G) return;
-    G.pp = b.dataset.pp === '1'; localStorage.setItem('g', JSON.stringify(G)); paint();
+    G.view = b.dataset.pp; G.pp = G.view !== 'all'; localStorage.setItem('g', JSON.stringify(G)); paint();
     const y = scrollY; dispatchEvent(new HashChangeEvent('hashchange'));
-    setTimeout(() => { if (on()) walk(document.body); scrollTo(0, y); }, 60);
+    setTimeout(() => { if (on()) walk(document.body); scrollTo({ top: y, behavior: 'instant' }); }, 60);
   };
   document.body.appendChild(btn); paint();
   if (on()) walk(document.body);

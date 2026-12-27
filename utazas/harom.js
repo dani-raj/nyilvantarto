@@ -117,7 +117,7 @@ const H3 = (() => {
         warn: 'Mindhármótoknak kell ESTA. Costa Ricában bérautóra vagy privát transzferre, nemzeti parki belépőkre és az ázsiainál drágább étkezésre is számoljatok – ezek a táblázatban becslések.',
       },
     },
-    rank: [['slm-bud', 'Kb. 2–2,2 M Ft', 'Rövidebb hosszú repülések, szafari és hat éj paradicsomi strand. A legjobb egyensúly.'], ['bsl-vie', 'Kb. 1,94–2,09 M Ft', 'Közvetlen indulás Bangkokba, utána hosszabb Sri Lanka-i strand. Ár-érték arányban kifejezetten jó.'], ['mcr-bud', 'Kb. 2,1–2,8 M Ft', 'A legnagyobb újdonság, meglepően jó repjegyárral. A szállás és a helyi költség viszont drágább.'], ['slm-vie', 'Kb. 1,94–2,31 M Ft', 'Minden járat közvetlen, de több átmeneti éj és rövidebb szigeti nyaralás.']],
+    rank: [['slm-bud', 'Kb. 2–2,2 M Ft', 'Rövidebb hosszú repülések, szafari és hat éj paradicsomi strand. A legjobb egyensúly.'], ['bsl-vie', 'Kb. 1,97–2,12 M Ft', 'Két külön jeggyel, utána hosszabb Sri Lanka-i strand. Ár-érték arányban kifejezetten jó.'], ['mcr-bud', 'Kb. 2,1–2,8 M Ft', 'A legnagyobb újdonság, meglepően jó repjegyárral. A szállás és a helyi költség viszont drágább.'], ['slm-vie', 'Kb. 1,94–2,31 M Ft', 'Minden járat közvetlen, de több átmeneti éj és rövidebb szigeti nyaralás.']],
     direct: [['Bangkok', 'van', 'kb. 10 óra'], ['Maldív-szigetek (Malé)', 'van', 'kb. 9 óra'], ['Colombo', 'nincs', 'átszállással'], ['Miami', 'nincs', 'átszállással']],
     sky: [['Budapest → Bangkok', 93929], ['Budapest → Colombo', 97819], ['Bangkok → Colombo, közvetlen', 46820], ['Colombo → Malé, közvetlen', 37692], ['Budapest → Miami', 120462]],
   };
@@ -285,19 +285,19 @@ window.Harom = (() => {
   }
 
   // Costa Rica: napirend és az összes járat
-  function crBlock() {
+  function crBlock(sv = S.v) {
     const C = H3.cr, X = t => (t - 6) / 21 * 100, mx = Math.max(...C.all.map(a => a[2]));
     return `<figure class="h3-day"><figcaption><b>Hogyan jön ki Oli napja?</b><span class="sub">Az odaút magyar idő szerint. A sáv a szokásos délutáni alvás, 13:00–14:30.</span></figcaption>
       <div class="h3-dg"><i class="nap" style="left:calc(var(--dl) + (100% - var(--dl)) * ${X(13) / 100});width:calc((100% - var(--dl)) * ${1.5 / 21})"></i>
-      ${C.day.map(([vs, n, seg]) => `<div class="h3-dr ${vs.includes(S.v) ? 'on' : ''}"><span>${n}</span><div>${seg.map(g => `<i class="${g[2]}" style="left:${X(g[0])}%;width:${(g[1] - g[0]) / 21 * 100}%"></i>`).join('')}</div></div>`).join('')}
+      ${C.day.map(([vs, n, seg]) => `<div class="h3-dr ${vs.includes(sv) ? 'on' : ''}"><span>${n}</span><div>${seg.map(g => `<i class="${g[2]}" style="left:${X(g[0])}%;width:${(g[1] - g[0]) / 21 * 100}%"></i>`).join('')}</div></div>`).join('')}
       <div class="h3-dr ax"><span></span><div>${[6, 12, 18, 24].map(t => `<em style="left:${X(t)}%">${t === 24 ? '0' : t}:00</em>`).join('')}</div></div></div>
       <div class="h3-dk"><span><i class="f"></i>repülés</span><span><i class="t"></i>átszállás</span><span><i class="u"></i>út, benne az átszállással</span><span><i class="nap"></i>alvásidő</span></div>
       <p class="note">Miami 6, Costa Rica 7 órával van Budapest mögött, ezért az első napokban Oli alvása is elcsúszik.</p></figure>
     <details class="more" id="h3all" ${S.all ? 'open' : ''}><summary>Mind a ${C.all.length} Costa Rica-járat ár szerint</summary>
-      <div class="h3-al">${C.all.map(([n, dt, pr, x, to]) => { const own = typeof to === 'string', inner = `<span><b>${n}</b><span class="sub">${dt}${x ? ' · ' + x : ''}</span></span><span class="h3-ab"><i style="width:${pr / mx * 100}%"></i></span><b class="num">${ft(pr)}</b><em>${own ? (to === S.v ? 'kiválasztva' : 'kiválasztom') : 'Booking →'}</em>`; return own ? `<button data-var="${to}" class="${to === S.v ? 'on' : ''}">${inner}</button>` : `<a href="${to()}" target="_blank" rel="noopener">${inner}</a>`; }).join('')}</div>
+      <div class="h3-al">${C.all.map(([n, dt, pr, x, to]) => { const own = typeof to === 'string', inner = `<span><b>${n}</b><span class="sub">${dt}${x ? ' · ' + x : ''}</span></span><span class="h3-ab"><i style="width:${pr / mx * 100}%"></i></span><b class="num">${ft(pr)}</b><em>${own ? (to === sv ? 'kiválasztva' : 'kiválasztom') : 'Booking →'}</em>`; return own ? `<button data-var="${to}" class="${to === sv ? 'on' : ''}">${inner}</button>` : `<a href="${to()}" target="_blank" rel="noopener">${inner}</a>`; }).join('')}</div>
       <p class="note">Teljes repjegyár 3 főre, 2026. dec. 27-én a Bookingon ellenőrizve: mind legfeljebb 1 átszállás és 18 óra irányonként. A febr. 2-i, 1 796 000 Ft-os háromvárosos jegy kimaradt, mert ezzel a szűréssel csak 2 885 092 Ft-tól van.</p></details>
     <details class="more" id="h3rank" ${S.rk ? 'open' : ''}><summary>A kutatás végső sorrendje</summary>
-      <div class="h3-al h3-rk">${C.rank.map(([v, k, x], i) => { const V = H3.vars[v]; return `<button data-var="${v}" class="${v === S.v ? 'on' : ''}"><span><b>${i + 1}. ${nev(v)}, ${V.dates}</b><span class="sub">${x}</span></span><span class="sub">összesen ${V.score}/10<br>kényelem ${k}/10</span><b class="num">${ft(V.fl.tot)}</b><em>${v === S.v ? 'kiválasztva' : 'kiválasztom'}</em></button>`; }).join('')}</div>
+      <div class="h3-al h3-rk">${C.rank.map(([v, k, x], i) => { const V = H3.vars[v]; return `<button data-var="${v}" class="${v === sv ? 'on' : ''}"><span><b>${i + 1}. ${nev(v)}, ${V.dates}</b><span class="sub">${x}</span></span><span class="sub">összesen ${V.score}/10<br>kényelem ${k}/10</span><b class="num">${ft(V.fl.tot)}</b><em>${v === sv ? 'kiválasztva' : 'kiválasztom'}</em></button>`; }).join('')}</div>
       <p class="note">A kutatás a két SWISS-indulásra, febr. 2-ra és 17-re koncentrálna. Az 1,16 milliós repjegy után viszont a szállás, az étkezés, a sofőr és a programok miatt az 1,5–2 milliós teljes keret Costa Ricára szűkös.</p></details>
     <details class="more"><summary>Miért éri meg Miamin át hazajönni?</summary><p>Mert a két külön retúr 1 164 540 Ft-tól van, a legolcsóbb budapesti háromvárosos jegy viszont, amelynek minden útja 18 óra alatt marad, 1 931 465 Ft (febr. 8–22.). Ez kb. 767 ezer Ft különbség, cserébe egy plusz háromórás repülés és egy éj Miamiban.</p></details>
     <details class="more"><summary>San José vagy Liberia?</summary><div class="az-isl"><div><b>San José (SJO)</b> – La Fortuna, Manuel Antonio, Uvita: változatosabb körút.</div><div><b>Liberia (LIR)</b> – Guanacaste, Playa Hermosa, Papagayo: egyszerűbb, strandolós nyaralás. Sofőrön és utazási időn is spórolhattok. A SWISS-jeggyel együtt 1 323 346 Ft (febr. 2–16.).</div></div></details>`;
@@ -449,5 +449,5 @@ window.Harom = (() => {
       L.marker(p.ll, { icon: L.divIcon({ className: 'h3-pin ' + p.k, html: `<span style="animation-delay:${fresh && anim ? 0.2 + i * 0.45 : 0}s">${n}</span>`, iconSize: [30, 30], iconAnchor: [15, 15] }) }).addTo(map);
     });
   }
-  return { render, calc, _last: null };
+  return { render, calc, leg, crBlock, drawMap, _last: null };
 })();

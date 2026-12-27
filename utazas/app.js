@@ -41,17 +41,21 @@
   // ── navigáció ──
   const rerender = () => route();
   const PAGES = [
-    { id: '', name: 'Ajánlások', fn: () => App.home(main, rerender), needs: true, main: true },
-    { id: 'harom', name: 'Három út, egy döntés', fn: () => Harom.render(main), main: true },
-    { id: 'negyes', name: 'Négy út egymás mellett', fn: () => Negyes.render(main), main: true },
-    { id: 'azsia', name: 'Bangkok, Sri Lanka, Maldív', fn: () => Azsia.render(main), main: true },
-    { id: 'vietnam', name: 'Bangkok + Vietnám', fn: () => Vietnam.render(main), main: true },
-    { id: 'legolcsobb', name: 'Mi a legolcsóbb?', fn: () => Cheap.render(main), main: true },
-    { id: 'foldgomb', name: 'Földgömb', fn: () => Foldgomb.render(main), needs: true, main: true },
-    { id: 'osszehasonlitas', name: 'Összehasonlítás', fn: () => App.compare(main, rerender), needs: true, main: true },
-    { id: 'epito', name: 'Útvonal-építő', fn: () => TripBuilder.render(main), main: true },
-    { id: 'foglalas', name: 'Foglalási lépések', fn: () => App.booking(main, rerender), needs: true, main: true },
-    { id: 'celok', name: 'Úti célok', fn: () => App.dests(main), main: true },
+    { id: '', name: 'Utak', fn: () => Utak.render(main), main: true, uj: true },
+    { id: 'ut', name: 'Utak', fn: id => Utak.render(main, id), uj: true },
+    { id: 'hasonlit', name: 'Összehasonlítás', fn: () => Utak.compare(main), main: true, uj: true },
+    { id: 'foglal', name: 'Foglalás', fn: () => Utak.booking(main), main: true, uj: true },
+    { id: 'ajanlasok', name: 'Korábbi ajánlások', fn: () => App.home(main, rerender), needs: true, hatter: true },
+    { id: 'harom', name: 'Három út, egy döntés', fn: () => Harom.render(main), hatter: true },
+    { id: 'negyes', name: 'Négy út egymás mellett', fn: () => Negyes.render(main), hatter: true },
+    { id: 'azsia', name: 'Bangkok, Sri Lanka, Maldív', fn: () => Azsia.render(main), hatter: true },
+    { id: 'vietnam', name: 'Bangkok + Vietnám', fn: () => Vietnam.render(main), hatter: true },
+    { id: 'legolcsobb', name: 'Mi a legolcsóbb?', fn: () => Cheap.render(main), hatter: true },
+    { id: 'foldgomb', name: 'Földgömb', fn: () => Foldgomb.render(main), needs: true, hatter: true },
+    { id: 'osszehasonlitas', name: 'Korábbi összehasonlítás', fn: () => App.compare(main, rerender), needs: true, hatter: true },
+    { id: 'epito', name: 'Útvonal-építő', fn: () => TripBuilder.render(main), hatter: true },
+    { id: 'foglalas', name: 'Foglalás az építőből', fn: () => App.booking(main, rerender), needs: true, hatter: true },
+    { id: 'celok', name: 'Úti célok', fn: () => App.dests(main), hatter: true },
     { id: 'harmas', name: 'Bangkok + Sri Lanka + Maldív', fn: () => Harmas.render(main) },
     { id: 'attekintes', name: 'Részletes áttekintés (korábbi)', fn: viewHome, hatter: true },
     { id: 'arak', name: 'Ár-adatbázis', fn: viewPrices, hatter: true },
@@ -69,7 +73,7 @@
   ];
   function buildNav() {
     let h = PAGES.filter(p => p.main).map(p => `<a class="nav-a big" href="#/${p.id}" data-r="/${p.id}">${p.name}</a>`).join('');
-    h += `<details class="nav-h" ${localStorage.getItem('nav-h') === '1' ? 'open' : ''}><summary class="nav-g">Háttér és módszertan</summary>${PAGES.filter(p => p.hatter).map(p => `<a class="nav-a" href="#/${p.id}" data-r="/${p.id}">${p.name}</a>`).join('')}</details>`;
+    h += `<details class="nav-h" ${localStorage.getItem('nav-h') === '1' ? 'open' : ''}><summary class="nav-g">Archívum</summary>${PAGES.filter(p => p.hatter).map(p => `<a class="nav-a" href="#/${p.id}" data-r="/${p.id}">${p.name}</a>`).join('')}</details>`;
     $('#nav').innerHTML = h;
     $('#nav').querySelector('.nav-h').addEventListener('toggle', e => localStorage.setItem('nav-h', e.target.open ? '1' : '0'));
     if (!document.getElementById('menubtn')) {
@@ -84,24 +88,26 @@
     document.getElementById('side').classList.remove('open');
     let full = location.hash.replace(/^#/, '') || '/';
     const qi = full.indexOf('?');
-    if (qi >= 0) { App.applyQuery(full.slice(qi + 1)); history.replaceState(null, '', '#' + full.slice(0, qi)); full = full.slice(0, qi); }
+    if (qi >= 0) { const q = full.slice(qi + 1), ut = full.slice(0, qi).match(/^\/ut\/([\w-]+)/); if (ut) Utak.applyTrip(ut[1], q); else if (!Utak.applyQuery(q)) App.applyQuery(q); history.replaceState(null, '', '#' + full.slice(0, qi)); full = full.slice(0, qi); }
     const path = full;
     const m = path.match(/^\/d\/(\w+)/);
     const sub = path.match(/^\/(\w+)\/([\w-]+)$/);
-    const pid = m ? '/celok' : sub ? '/' + sub[1] : path;
+    const pid = m ? '/celok' : sub ? (sub[1] === 'ut' ? '/' : '/' + sub[1]) : path;
     document.querySelectorAll('.nav-a').forEach(a => a.classList.toggle('on', a.dataset.r === pid));
     window.scrollTo(0, 0);
     const pg = m ? null : PAGES.find(p => p.id === (sub ? sub[1] : path.slice(1))) || PAGES[0];
+    if (!pg || !pg.uj) Utak.leave();
     if (pg && pg.needs && !TripBuilder.loaded()) {
       main.innerHTML = '<p class="lede">Betöltöm az árakat…</p>';
       try { await TripBuilder.load(); } catch (e) { main.innerHTML = `<h1>Az árak nem tölthetők be</h1><p class="lede">Az oldalt helyi szerverről (Inditas.bat) vagy az élő linkről nyissátok meg. (${e.message})</p>`; return; }
     }
     if (m && destById[m[1]]) viewDest(destById[m[1]]);
     else {
-      pg.fn();
-      if (pg.hatter) main.insertAdjacentHTML('afterbegin', `<div class="hatter-note">Háttér és módszertan – korábbi kutatási adatok. Az aktuális, egységes árak az <a href="#/osszehasonlitas">Összehasonlításban</a> és az <a href="#/epito">Útvonal-építőben</a> vannak.</div>`);
+      pg.fn(sub && sub[2]);
+      if (pg.hatter) main.insertAdjacentHTML('afterbegin', `<div class="hatter-note">Archívum: korábbi kutatás, az árak és a járatok régebbiek. A friss árak az <a href="#/">Utak</a> oldalon vannak.</div>`);
       if (sub) { const el = document.getElementById(sub[2]); if (el) setTimeout(() => window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 64), 30); }
     }
+    if (pg && pg.uj) { const tb = document.getElementById('tripbar'); if (tb) tb.hidden = true; document.body.classList.remove('has-tripbar'); return; }
     if (TripBuilder.loaded()) App.bottom(); else TripBuilder.load().then(() => App.bottom()).catch(() => {});
   }
 
