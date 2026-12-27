@@ -45,6 +45,7 @@
     { id: 'ut', name: 'Utak', fn: id => Utak.render(main, id), uj: true },
     { id: 'hasonlit', name: 'Összehasonlítás', fn: () => Utak.compare(main), main: true, uj: true },
     { id: 'foglal', name: 'Foglalás', fn: () => Utak.booking(main), main: true, uj: true },
+    { id: 'archivum', name: 'Régi kutatások', fn: viewArchive, uj: true },
     { id: 'ajanlasok', name: 'Korábbi ajánlások', fn: () => App.home(main, rerender), needs: true, hatter: true },
     { id: 'harom', name: 'Három út, egy döntés', fn: () => Harom.render(main), hatter: true },
     { id: 'negyes', name: 'Négy út egymás mellett', fn: () => Negyes.render(main), hatter: true },
@@ -56,7 +57,7 @@
     { id: 'epito', name: 'Útvonal-építő', fn: () => TripBuilder.render(main), hatter: true },
     { id: 'foglalas', name: 'Foglalás az építőből', fn: () => App.booking(main, rerender), needs: true, hatter: true },
     { id: 'celok', name: 'Úti célok', fn: () => App.dests(main), hatter: true },
-    { id: 'harmas', name: 'Bangkok + Sri Lanka + Maldív', fn: () => Harmas.render(main) },
+    { id: 'harmas', name: 'Mindhárom ország egy útban', fn: () => Harmas.render(main), hatter: true },
     { id: 'attekintes', name: 'Részletes áttekintés (korábbi)', fn: viewHome, hatter: true },
     { id: 'arak', name: 'Ár-adatbázis', fn: viewPrices, hatter: true },
     { id: 'utitervek', name: 'Konkrét útitervek', fn: viewItins, hatter: true },
@@ -73,9 +74,7 @@
   ];
   function buildNav() {
     let h = PAGES.filter(p => p.main).map(p => `<a class="nav-a big" href="#/${p.id}" data-r="/${p.id}">${p.name}</a>`).join('');
-    h += `<details class="nav-h" ${localStorage.getItem('nav-h') === '1' ? 'open' : ''}><summary class="nav-g">Archívum</summary>${PAGES.filter(p => p.hatter).map(p => `<a class="nav-a" href="#/${p.id}" data-r="/${p.id}">${p.name}</a>`).join('')}</details>`;
     $('#nav').innerHTML = h;
-    $('#nav').querySelector('.nav-h').addEventListener('toggle', e => localStorage.setItem('nav-h', e.target.open ? '1' : '0'));
     if (!document.getElementById('menubtn')) {
       const b = document.createElement('button'); b.id = 'menubtn'; b.className = 'menubtn'; b.innerHTML = '☰ Menü';
       b.onclick = () => document.getElementById('side').classList.toggle('open');
@@ -83,7 +82,22 @@
       const sc = document.createElement('div'); sc.id = 'scrim'; sc.onclick = () => document.getElementById('side').classList.remove('open'); document.body.appendChild(sc);
     }
   }
+  // ── régi kutatások: a menüből kikerült, a lapok alján elérhető ──
+  const inArchive = () => sessionStorage.getItem('archiv') === '1';
+  function viewArchive() {
+    sessionStorage.setItem('archiv', '1');
+    main.innerHTML = `<div data-uj><h1>Régi kutatások</h1><p class="lede">Korábbi árak és járatok, itt már nem frissülnek. A friss árak az <a href="#/">Utak</a> oldalon vannak.</p><div class="ut-ar">${PAGES.filter(p => p.hatter).map(p => `<a href="#/${p.id}">${p.name}</a>`).join('')}</div></div>`;
+  }
+  // régi link vagy könyvjelző: az új megfelelőjére visz, hacsak nem a Régi kutatások felől jöttök
+  const MOVED = { harom: '/', azsia: '/ut/sri-lanka-maldiv', harmas: '/ut/bangkok-sri-lanka-maldiv', vietnam: '/ut/bangkok-vietnam', negyes: '/hasonlit', osszehasonlitas: '/hasonlit', foglalas: '/foglal' };
+  let firstRoute = true;
+  function redirectOld() {
+    const id = location.hash.replace(/^#\//, '').split(/[/?]/)[0], first = firstRoute; firstRoute = false;
+    if (!first || inArchive() || /^(utitervek|celok)$/.test(id) || !PAGES.some(p => p.hatter && p.id === id)) return;
+    history.replaceState(null, '', '#' + (MOVED[id] || '/'));
+  }
   async function route() {
+    redirectOld();
     hideTip();
     document.getElementById('side').classList.remove('open');
     let full = location.hash.replace(/^#/, '') || '/';
@@ -104,7 +118,7 @@
     if (m && destById[m[1]]) viewDest(destById[m[1]]);
     else {
       pg.fn(sub && sub[2]);
-      if (pg.hatter) main.insertAdjacentHTML('afterbegin', `<div class="hatter-note">Archívum: korábbi kutatás, az árak és a járatok régebbiek. A friss árak az <a href="#/">Utak</a> oldalon vannak.</div>`);
+      if (pg.hatter) main.insertAdjacentHTML('afterbegin', `<div class="hatter-note">Régi kutatás, az árak és a járatok régebbiek. Friss árak: <a href="#/">Utak</a> · <a href="#/archivum">Többi régi kutatás</a></div>`);
       if (sub) { const el = document.getElementById(sub[2]); if (el) setTimeout(() => window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 64), 30); }
     }
     if (pg && pg.uj) { const tb = document.getElementById('tripbar'); if (tb) tb.hidden = true; document.body.classList.remove('has-tripbar'); return; }

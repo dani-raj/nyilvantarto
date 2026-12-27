@@ -36,14 +36,14 @@
   mo.observe(document.body, { subtree: true, childList: true, characterData: true });
 
   const btn = document.createElement('div'); btn.id = 'pp-toggle'; btn.setAttribute('role', 'group'); btn.setAttribute('aria-label', 'Árak megjelenítése');
-  // az új oldalakon három nézet van (maguk számolnak), a régi oldalakon kettő: összesen, illetve az összeg fele
+  // az új oldalak maguk számolnak, a régieken a szövegátalakító felezi az összegeket
   const uj = () => !!document.querySelector('#main [data-uj]');
-  const vw = () => (window.G && G.view) || (on() ? 'oli' : 'all');
+  const vw = () => (window.G && G.view ? G.view !== 'all' : on()) ? 'oli' : 'all';
   const state = () => vw() + uj();
   const paint = () => {
     last = state();
-    const cur = !uj() && vw() === 'one' ? 'oli' : vw();
-    btn.innerHTML = [['all', 'Összesen'], ['one', 'Egy főre'], ['oli', 'Egy főre, Olival']].filter(x => uj() || x[0] !== 'one').map(([k, n]) => `<button data-pp="${k}" aria-pressed="${k === cur}" class="${k === cur ? 'on' : ''}">${n}</button>`).join('');
+    const cur = vw();
+    btn.innerHTML = [['all', 'Összesen'], ['oli', 'Egy főre, Olival']].map(([k, n]) => `<button data-pp="${k}" aria-pressed="${k === cur}" class="${k === cur ? 'on' : ''}">${n}</button>`).join('');
     document.documentElement.classList.toggle('pp-on', on());
   };
   btn.onclick = e => {

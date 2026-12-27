@@ -101,8 +101,8 @@ const UT = (() => {
   T.tri = { a: '#8a4f9e', b: '#f4edf6', promise: 'Aranyló templomok, elefántok és egy hét lagúna egyetlen útban.', video: T.slm.video, cons: ['Négy repülés és három külön jegy: a legtöbb szervezés ezzel jár.', 'Udawalawe innen egész napos kirándulás a déli partról.', 'Ramadán idején a lakott maldív szigeten néhány étterem napközben zárva lehet.'], moments: [T.bsl.moments[0], T.slm.moments[0], T.slm.moments[1], T.slm.moments[2]] };
   T.vn = { a: '#a8452f', b: '#f9ece7', promise: 'Nagyvárosi fények, aztán egy hét pálmás strand.', cons: ['A vadon élő állatok és a sznorkel gyengébb, mint Sri Lankán és a Maldív-szigeteken.', 'Phu Quocra csak Bangkokon át, külön jeggyel érdemes menni.', 'A budapesti út márciusra is átnyúlik.'], moments: [T.bsl.moments[0], ['Phu Quoc beach 01.jpg', 'Phu Quoc', 'Homok, pálmák és meleg víz, száraz évszakban.'], ['Hội An, Ancient Town, 2020-01 CN-05.jpg', 'Hoi An', 'Lampionos óváros, ha a hoi ani változatot választjátok.']] };
 
-  T.slm.hero = 'Dhoani_view_of_Ukulhas.jpg'; T.tri.hero = T.slm.moments[2][0];
-  const VIEN = 'a bécsi kijutás külön költség', LOND = 'budapesti kijutással, a londoni éjszakák nélkül';
+  T.slm.hero = 'Dhoani_view_of_Ukulhas.jpg'; T.tri.hero = T.slm.moments[2][0]; T.vn.hero = 'Phu Quoc beach 01.jpg'; T.mcr.card = T.mcr.moments[T.mcr.moments.length - 1][0];
+  const VIEN = 'a bécsi kijutás külön költség', LOND = 'a Budapest–London jeggyel együtt, a londoni éjszakák nélkül';
   return {
     chk: '2026-12-27',
     origins: { BUD: 'Budapest', VIE: 'Bécs', LON: 'London' }, onote: { BUD: '', VIE: VIEN, LON: LOND },
