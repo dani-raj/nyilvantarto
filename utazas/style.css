@@ -930,3 +930,5 @@ main { min-width: 0; }
 .h3-al span b { display: block; font-weight: 600; } .h3-al .num { text-align: right; } .h3-al em { font-style: normal; font-size: 12.5px; font-weight: 600; color: var(--h3a); text-align: right; }
 .h3-ab { height: 10px; } .h3-ab i { display: block; height: 100%; border-radius: 4px; background: var(--s1); }
 @media (max-width: 640px) { .h3-dg { --dl: 118px; } .h3-dr { font-size: 12px; } .h3-day { padding: 14px 12px; } .h3-al > * { grid-template-columns: 1fr auto; gap: 4px 12px; } .h3-ab { grid-column: 1 / -1; grid-row: 2; height: 6px; } .h3-al em { grid-column: 2; } }
+.h3-rk > * { grid-template-columns: minmax(0, 1fr) 105px 105px 82px; }
+@media (max-width: 640px) { .h3-rk > * { grid-template-columns: 1fr auto; } .h3-rk > * > span:first-child { grid-column: 1 / -1; } }

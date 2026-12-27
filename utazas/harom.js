@@ -204,6 +204,15 @@ const H3 = (() => {
   H3.routes.find(r => r.id === 'mcr').vars = ['mcr-a', 'mcr-bud', 'mcr-b', 'mcr-lon', 'mcr-cr', 'mcr-ba', 'mcr-af'];
   H3.routes.find(r => r.id === 'mcr').def = 'mcr-bud';
   H3.cr = {
+    // [változat, kényelem Olival, miért]
+    rank: [
+      ['mcr-a', '8', 'A zürichi átszállás nem az alvásidő közepére esik, a hosszú járaton Oli elaludhat. A gyenge pont a 7:00-s indulás San Joséból.'],
+      ['mcr-bud', '8', 'Ugyanezek a járatok, eggyel kevesebb miami éjjel.'],
+      ['mcr-b', '9', 'Nincs hajnali kelés, és Oli a San José–Miami járaton is alhat délután. Az odaút hosszabb.'],
+      ['mcr-lon', '8', 'Közvetlen járat Miamiba és vissza. Főleg akkor jó, ha Londonban is időznétek.'],
+      ['mcr-cr', '8', 'Miami nélkül, délelőtti indulással és egy átszállással.'],
+      ['mcr-ba', '10', 'Közvetlen Boeing 787 Dreamliner: odafelé a délutáni alvás, hazafelé az egész éjszaka a gépen telik. A mostani áron nem jó vétel.'],
+    ],
     // [megnevezés, dátum, ár, megjegyzés, változat | link]
     all: [
       ['Bécs – Costa Rica', 'febr. 17. – márc. 3.', 984580, 'Új találat. Oda 14 óra 55 perc, vissza 17 óra, 1–1 átszállás. Reggel 7:00-kor indul, és nem közvetlen.', () => FL('VIE', 'SJO', d('02-17'), d('03-02'))],
@@ -287,8 +296,11 @@ window.Harom = (() => {
     <details class="more" id="h3all" ${S.all ? 'open' : ''}><summary>Mind a ${C.all.length} Costa Rica-járat ár szerint</summary>
       <div class="h3-al">${C.all.map(([n, dt, pr, x, to]) => { const own = typeof to === 'string', inner = `<span><b>${n}</b><span class="sub">${dt}${x ? ' · ' + x : ''}</span></span><span class="h3-ab"><i style="width:${pr / mx * 100}%"></i></span><b class="num">${ft(pr)}</b><em>${own ? (to === S.v ? 'kiválasztva' : 'kiválasztom') : 'Booking →'}</em>`; return own ? `<button data-var="${to}" class="${to === S.v ? 'on' : ''}">${inner}</button>` : `<a href="${to()}" target="_blank" rel="noopener">${inner}</a>`; }).join('')}</div>
       <p class="note">Teljes repjegyár 3 főre, 2026. dec. 27-én a Bookingon ellenőrizve: mind legfeljebb 1 átszállás és 18 óra irányonként. A febr. 2-i, 1 796 000 Ft-os háromvárosos jegy kimaradt, mert ezzel a szűréssel csak 2 885 092 Ft-tól van.</p></details>
+    <details class="more" id="h3rank" ${S.rk ? 'open' : ''}><summary>A kutatás végső sorrendje</summary>
+      <div class="h3-al h3-rk">${C.rank.map(([v, k, x], i) => { const V = H3.vars[v]; return `<button data-var="${v}" class="${v === S.v ? 'on' : ''}"><span><b>${i + 1}. ${nev(v)}, ${V.dates}</b><span class="sub">${x}</span></span><span class="sub">összesen ${V.score}/10<br>kényelem ${k}/10</span><b class="num">${ft(V.fl.tot)}</b><em>${v === S.v ? 'kiválasztva' : 'kiválasztom'}</em></button>`; }).join('')}</div>
+      <p class="note">A kutatás a két SWISS-indulásra, febr. 2-ra és 17-re koncentrálna. Az 1,16 milliós repjegy után viszont a szállás, az étkezés, a sofőr és a programok miatt az 1,5–2 milliós teljes keret Costa Ricára szűkös.</p></details>
     <details class="more"><summary>Miért éri meg Miamin át hazajönni?</summary><p>Mert a két külön retúr 1 164 540 Ft-tól van, a legolcsóbb budapesti háromvárosos jegy viszont, amelynek minden útja 18 óra alatt marad, 1 931 465 Ft (febr. 8–22.). Ez kb. 767 ezer Ft különbség, cserébe egy plusz háromórás repülés és egy éj Miamiban.</p></details>
-    <details class="more"><summary>San José vagy Liberia?</summary><div class="az-isl"><div><b>San José (SJO)</b> – La Fortuna, Manuel Antonio, Uvita: változatosabb körút.</div><div><b>Liberia (LIR)</b> – Guanacaste, Playa Hermosa, Papagayo: egyszerűbb, strandolós nyaralás, kevesebb autózás. A SWISS-jeggyel együtt 1 323 346 Ft (febr. 2–16.).</div></div></details>`;
+    <details class="more"><summary>San José vagy Liberia?</summary><div class="az-isl"><div><b>San José (SJO)</b> – La Fortuna, Manuel Antonio, Uvita: változatosabb körút.</div><div><b>Liberia (LIR)</b> – Guanacaste, Playa Hermosa, Papagayo: egyszerűbb, strandolós nyaralás. Sofőrön és utazási időn is spórolhattok. A SWISS-jeggyel együtt 1 323 346 Ft (febr. 2–16.).</div></div></details>`;
   }
 
   function render(main) {
@@ -396,6 +408,7 @@ window.Harom = (() => {
     drawMap(r, R);
     main.querySelectorAll('[data-pick]').forEach(b => b.onclick = () => { (S.pick[S.v] = S.pick[S.v] || {})[b.dataset.pick] = +b.dataset.i; redo(); });
     const da = main.querySelector('#h3all'); if (da) da.ontoggle = () => { S.all = da.open ? 1 : 0; save(); };
+    const rk = main.querySelector('#h3rank'); if (rk) rk.ontoggle = () => { S.rk = rk.open ? 1 : 0; save(); };
     const alt = main.querySelector('#h3alt'); if (alt) alt.onchange = () => { S.alt = alt.checked ? 1 : 0; redo(); };
     [['h3o', v => { S.other[S.v + tt] = v; }], ['h3b', v => { S.budget = v; }]].forEach(([id, set]) => { const e = main.querySelector('#' + id); e.oninput = () => { main.querySelector('#' + id + 'v').textContent = ft(+e.value); }; e.onchange = () => { set(+e.value); redo(); }; });
     // lépésjelző: melyik szakasz látszik
