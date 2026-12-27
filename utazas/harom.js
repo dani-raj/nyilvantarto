@@ -123,8 +123,121 @@ const H3 = (() => {
   };
 })();
 
+/* Costa Rica-járatok – 2026. dec. 27-i kutatás, minden ár 3 főre; a Bookingon ugyanaznap ellenőrizve (max. 1 átszállás, max. 18 óra irányonként). */
+(() => {
+  const h = (n, r, p, x = '') => ({ n, r, p, x, g: '' }), N = (a, b) => Math.round((new Date(b) - new Date(a)) / 864e5);
+  // szállásár: a febr. 17. – márc. 2-i keresés éjszakánkénti ára × éjszakák, ezer Ft-ra kerekítve
+  const mk = (n, k, base, list, nolink) => (ci, co) => ({ n, k, ci, co, nolink, opts: list.map(o => h(o[0], o[1], Math.round(o[2] / base * N(ci, co) / 1000) * 1000, o[3])) });
+  const MB = mk('Miami Beach', 'city', 3, [['Beach Place Hotel', '8,1', 179000, 'medence, North Beach'], ['Ocean Reef Suites', '8,4', 342000, 'South Beach'], ['Nassau Suite South Beach', '9,0', 624000, 'lakosztályos, medence']]);
+  const LF = mk('La Fortuna', 'nat', 4, [['Bungalow Batsù', '9,4', 108000], ['Hotel Arenal Country Inn', '8,5', 203000, 'medence'], ['Villa Aurora with Jacuzzi', '9,6', 331000]]);
+  const MA = mk('Manuel Antonio', 'beach', 4, [['Kalegio Lodge Apartments', '9,5', 150000], ['Hotel Plaza Yara', '9,5', 287000, 'medence'], ['Parador Nature Resort & Spa', '9,3', 607000, 'dzsungeles resort']]);
+  const PG = mk('Papagayo-öböl', 'beach', 5, [['Hermosa Paradise', '8,5', 232000], ['Anona Guesthouse', '9,1', 271000], ['Villas Sol Beach Resort', '8,3', 721000]]);
+  const AL = mk('Alajuela', 'tr', 1, [['Repülőtér közeli szállás', '', 27000, 'kedvező'], ['Repülőtér közeli szállás', '', 50000, 'kényelmes'], ['Repülőtér közeli szállás', '', 65000, 'prémium']], 1);
+  const MR = mk('Miami, reptér', 'tr', 1, [['Reptéri hotel', '', 52000, 'kedvező'], ['Reptéri hotel', '', 73000, 'kényelmes'], ['Reptéri hotel', '', 81000, 'prémium']], 1);
+  const d = x => '2027-' + x, L = (d, f, t, dep, arr, dur, al, st = 0, via = '', p = 0, x = '') => ({ d, f, t, dep, arr, dur, al, st, via, p, x });
+  const direct = u => u.replace('&stops=1&duration=18', '&stops=0'), h14 = u => u.replace('duration=18', 'duration=14');
+  const EST = 'A szállásárak becslések: a febr. 17. – márc. 2-i keresés éjszakánkénti árából számoltuk őket ezekre a napokra. A pontos árat a Booking-link mutatja.';
+  const CRW = 'Costa Ricában bérautóra vagy sofőrre, belépőkre és az ázsiainál drágább étkezésre is számoljatok – ezek a táblázatban becslések.';
+  const LIGHT = 'A legolcsóbb jegytípusok (Light, Basic) ára: a feladott poggyász és az egymás melletti ülés általában felár.';
+  const base = { route: 'mcr', from: 'Budapest', fromK: 'BUD', tiers: ['Kedvező', 'Kényelmes', 'Prémium'], other: [[400, 600], [450, 650], [600, 850]], extra: 1, note: EST };
+  const CR = 'Csak Costa Rica', ESTA = 'Mindhármótoknak kell ESTA. ', ETA = 'Londonba belépéshez mindhármótoknak kell brit ETA. ';
+  const txt = { 'Miami Beach': 'Miami: South Beach, Everglades, Frost Science', 'La Fortuna': 'La Fortuna: Arenal-vulkán, lajhárok, függőhidak, termálfürdő', 'Manuel Antonio': 'Manuel Antonio: nemzeti park, majmok, strandolás', Alajuela: 'Alajuela, reptér közeli éj', 'Miami, reptér': 'Miami, pihenés a hazaút előtt' };
+  const hd = x => `${x.slice(5, 7) === '02' ? 'febr.' : 'márc.'} ${+x.slice(8)}.`;
+  const days = (first, stops, last) => [first, ...stops.map(s => [N(s.ci, s.co) > 1 ? (s.ci.slice(5, 7) === s.co.slice(5, 7) ? `${hd(s.ci).slice(0, -1)}–${+s.co.slice(8)}.` : `${hd(s.ci)} – ${hd(s.co)}`) : hd(s.ci), s.k, txt[s.n]]), last];
+  const add = (id, o, first, last) => { H3.vars[id] = { ...base, ...o, days: days(first, o.stops, last) }; };
+  const SWISS = (a, b) => [L(a, 'Budapest', 'Miami', '09:40', '17:30', 830, 'SWISS', 1, 'Zürich, 1 ó 30 p'), L(b, 'Miami', 'Budapest', '19:50', '14:05', 735, 'SWISS', 1, 'Zürich', 1, 'éjszakai repülés')];
+  const AVI = (a, b) => [L(a, 'Miami', 'San José', '12:20', '14:15', 175, 'Avianca'), L(b, 'San José', 'Miami', '07:00', '10:50', 170, 'Avianca', 0, '', 0, 'korai kelés')];
+
+  // febr. 17. – márc. 3.: friss árak és menetidők
+  const C = H3.vars['mcr-bud'], sc = SWISS('febr. 17.', 'márc. 2.'), ac = AVI('febr. 20.', 'márc. 1.');
+  Object.assign(C, { grp: 0, score: '9', who: 'SWISS + Avianca', sub: 'Három éj Miami, nyolc éj Costa Rica, a végén egy pihenő éj Miamiban. Két külön retúrjeggyel, így sokkal olcsóbb, mint egy többvárosos jegy.', warn: ESTA + CRW });
+  Object.assign(C.fl, { tot: 1164540, legs: [sc[0], ac[0], ac[1], sc[1]],
+    tickets: [['SWISS, Budapest–Miami retúr', 665438, () => h14(FL('BUD', 'MIA', d('02-17'), d('03-02')))], ['Avianca, Miami–San José retúr', 499102, () => direct(FL('MIA', 'SJO', d('02-20'), d('03-01')))]],
+    note: 'Az utolsó miami éjszakát tartsátok meg: külön jegyeknél egy késés miatt elveszhetne a hosszú járat. Kényelmesebb visszaút San Joséból American Airlinesszal (13:29-kor indul): összesen 1 345 365 Ft. ' + LIGHT });
+  C.alt.flAdd = 752307 - 499102;
+  C.days[0][2] = 'Indulás 9:40-kor, egy zürichi átszállással 17:30-ra Miamiban';
+
+  let st = [MB(d('02-02'), d('02-06')), LF(d('02-06'), d('02-10')), MA(d('02-10'), d('02-13')), AL(d('02-13'), d('02-14')), MR(d('02-14'), d('02-15'))], s = SWISS('febr. 2.', 'febr. 15.'), a = AVI('febr. 6.', 'febr. 14.');
+  add('mcr-a', { grp: 0, score: '9', who: 'SWISS + Avianca', dates: 'febr. 2–16.', stops: st, warn: ESTA + CRW,
+    sub: 'A kutatás első helyezettje: négy éj Miami, nyolc éj Costa Rica, egy pihenő éj Miamiban. A hosszú járat épp a délutáni alvás előtt indul Zürichből.',
+    fl: { tot: 1164875, legs: [s[0], a[0], a[1], s[1]], tickets: [['SWISS, Budapest–Miami retúr', 665474, () => h14(FL('BUD', 'MIA', d('02-02'), d('02-15')))], ['Avianca, Miami–San José retúr', 499401, () => direct(FL('MIA', 'SJO', d('02-06'), d('02-14')))]],
+      note: 'Az utolsó miami éjszakát tartsátok meg: külön jegyeknél egy késés miatt elveszhetne a hosszú járat. ' + LIGHT },
+    alt: { label: 'Manuel Antonio helyett Papagayo-öböl (Liberia)', flAdd: 657872 - 499401, from: 2, cut: 2, stop: PG(d('02-10'), d('02-14')), note: 'Miami–Liberia közvetlen American Airlines-retúr: 657 872 Ft, 158 471 Ft-tal több a San José-inál. Cserébe rövidebbek az autóutak, és délután (13:29 vagy 15:26) indul a visszaút, nem hajnalban.' } },
+  ['febr. 2.', 'fly', 'Indulás 9:40-kor, egy zürichi átszállással 17:30-ra Miamiban'], ['febr. 15–16.', 'fly', 'Este indulás, másnap 14:05-kor Budapesten']);
+
+  st = [MB(d('02-13'), d('02-17')), LF(d('02-17'), d('02-21')), MA(d('02-21'), d('02-24')), AL(d('02-24'), d('02-25')), MR(d('02-25'), d('02-26'))];
+  add('mcr-b', { grp: 0, score: '8,5', who: 'Iberia + American', dates: 'febr. 13–27.', stops: st, warn: ESTA + CRW,
+    sub: 'Ugyanaz az út jobb időpontokkal: Costa Ricából kora délután indultok vissza, nem hajnalban. Az odaút hosszabb, este 20:50-kor értek Miamiba.',
+    fl: { tot: 1350660, legs: [L('febr. 13.', 'Budapest', 'Miami', '11:10', '20:50', 940, 'Iberia', 1, 'Madrid'), L('febr. 17.', 'Miami', 'San José', '10:21', '12:29', 188, 'American Airlines'), L('febr. 25.', 'San José', 'Miami', '13:29', '17:35', 186, 'American Airlines'), L('febr. 26.', 'Miami', 'Budapest', '15:15', '10:30', 795, 'Iberia', 1, 'Madrid', 1, 'éjszakai repülés')],
+      tickets: [['Iberia, Budapest–Miami retúr', 845540, () => h14(FL('BUD', 'MIA', d('02-13'), d('02-26'))).replace('duration=14', 'duration=16')], ['American Airlines, Miami–San José retúr', 505120, () => direct(FL('MIA', 'SJO', d('02-17'), d('02-25')))]],
+      note: '186 ezer Ft-tal drágább, mint a febr. 2-i út. Ugyanez a járat az American saját jegyeként valamivel olcsóbb is lehet. ' + LIGHT } },
+  ['febr. 13.', 'fly', 'Indulás 11:10-kor, Madridon át este 20:50-re Miamiban'], ['febr. 26–27.', 'fly', 'Délután indulás, másnap 10:30-kor Budapesten']);
+
+  st = [MB(d('02-02'), d('02-06')), LF(d('02-06'), d('02-10')), MA(d('02-10'), d('02-13')), AL(d('02-13'), d('02-14')), MR(d('02-14'), d('02-15'))];
+  add('mcr-lon', { grp: 0, score: '8', who: 'British Airways + Avianca', lab: 'London érintésével', dates: 'febr. 1–16.', stops: st, warn: ETA + ESTA + CRW, miss: 'Nincs benne: 1 éj Londonban, febr. 1-jén.',
+    sub: 'Budapestről előző nap Londonba, onnan közvetlenül Miamiba. Akkor éri meg, ha Londonban is szívesen töltenétek időt.',
+    fl: { tot: 1315367, legs: [L('febr. 1.', 'Budapest', 'London', '17:35', '19:20', 165, 'British Airways'), L('febr. 2.', 'London', 'Miami', '09:45', '14:40', 595, 'British Airways'), a[0], a[1], L('febr. 15.', 'Miami', 'London', '22:00', '11:30', 510, 'British Airways', 0, '', 1, 'éjszakai repülés'), L('febr. 16.', 'London', 'Budapest', '15:40', '19:15', 155, 'British Airways')],
+      tickets: [['British Airways, Budapest–London retúr', 254947, () => direct(FL('BUD', 'LHR', d('02-01'), d('02-16')))], ['British Airways, London–Miami retúr', 561019, () => direct(FL('LHR', 'MIA', d('02-02'), d('02-15')))], ['Avianca, Miami–San José retúr', 499401, () => direct(FL('MIA', 'SJO', d('02-06'), d('02-14')))]],
+      note: 'Három külön jegy. A Budapest–London retúr reggel 7:40-es indulással 194 615 Ft, így az összeg kb. 60 ezer Ft-tal kevesebb. Hazafelé Londonban kb. 4 óra van a két járat között, külön jegyen. ' + LIGHT } },
+  ['febr. 1.', 'fly', 'Délután Londonba, éj a reptér mellett; másnap 9:45-kor közvetlenül Miamiba'], ['febr. 15–16.', 'fly', 'Este közvetlenül Londonba, délután tovább Budapestre']);
+
+  st = [AL(d('02-13'), d('02-14')), LF(d('02-14'), d('02-19')), MA(d('02-19'), d('02-25')), AL(d('02-25'), d('02-26'))];
+  add('mcr-cr', { grp: 1, title: CR, score: '7,5', who: 'Lufthansa', dates: 'febr. 13–27.', stops: st, warn: CRW,
+    sub: 'Miami nélkül, 13 éj Costa Rica. Délelőtti indulás, egyetlen frankfurti átszállás, egy jegyben oda-vissza.',
+    fl: { tot: 1595155, link: () => FL('BUD', 'SJO', d('02-13'), d('02-26')), legs: [L('febr. 13.', 'Budapest', 'San José', '10:00', '19:15', 975, 'Lufthansa', 1, 'Frankfurt'), L('febr. 26.', 'San José', 'Budapest', '21:00', '17:50', 830, 'Lufthansa', 1, 'Frankfurt', 1, 'éjszakai repülés')], note: 'Ugyanezeken a napokon Air France-szal, reggel 6:00-s indulással 1 439 432 Ft. ' + LIGHT } },
+  ['febr. 13.', 'fly', 'Indulás 10:00-kor, Frankfurton át 19:15-re San Joséban'], ['febr. 26–27.', 'fly', 'Este indulás, másnap 17:50-kor Budapesten']);
+
+  st = [AL(d('02-17'), d('02-18')), LF(d('02-18'), d('02-23')), MA(d('02-23'), d('03-01')), AL(d('03-01'), d('03-02'))];
+  add('mcr-af', { grp: 1, title: CR, score: '6', who: 'Air France', dates: 'febr. 17. – márc. 3.', stops: st, warn: CRW + ' A 6:00-s induláshoz érdemes előző éjjel reptéri szállodában aludni; ennek ára nincs benne.', miss: 'Nincs benne: 1 éj a budapesti reptérnél, a 6:00-s indulás miatt.',
+    sub: 'Budapestről a legolcsóbb: 13 éj Costa Rica Miami nélkül, de reggel 6:00-kor indul a gép.',
+    fl: { tot: 1086949, link: () => FL('BUD', 'SJO', d('02-17'), d('03-02')), legs: [L('febr. 17.', 'Budapest', 'San José', '06:00', '15:10', 970, 'Air France', 1, 'Párizs', 0, 'nagyon korai indulás'), L('márc. 2.', 'San José', 'Budapest', '17:25', '17:10', 1005, 'Air France', 1, 'Párizs', 1, 'éjszakai repülés')], note: 'Gyorsabb hazaúttal (19:30-as KLM-járat, 13 ó 55 p) 1 168 269 Ft. ' + LIGHT } },
+  ['febr. 17.', 'fly', 'Indulás 6:00-kor, Párizson át 15:10-re San Joséban'], ['márc. 2–3.', 'fly', 'Délután indulás, másnap 17:10-kor Budapesten']);
+
+  st = [AL(d('02-17'), d('02-18')), LF(d('02-18'), d('02-23')), MA(d('02-23'), d('03-02')), AL(d('03-02'), d('03-03'))];
+  add('mcr-ba', { grp: 1, title: CR, score: '7', who: 'British Airways', lab: 'Londonból közvetlenül', dates: 'febr. 16. – márc. 5.', stops: st, warn: ETA + CRW, miss: 'Nincs benne: 2 éj Londonban, febr. 16-án és márc. 4-én.',
+    sub: 'Olival a legkényelmesebb hosszú repülés: London és San José között nincs átszállás. De drágább, és az egész út 18 napra nyúlik.',
+    fl: { tot: 1911728, legs: [L('febr. 16.', 'Budapest', 'London', '', '', 165, 'British Airways'), L('febr. 17.', 'London', 'San José', '11:10', '16:40', 690, 'British Airways'), L('márc. 3.', 'San José', 'London', '18:40', '10:50', 610, 'British Airways', 0, '', 1, 'éjszakai repülés'), L('márc. 5.', 'London', 'Budapest', '', '', 155, 'British Airways')],
+      tickets: [['British Airways, Budapest–London retúr', 264819, () => direct(FL('BUD', 'LHR', d('02-16'), d('03-05')))], ['British Airways, London–San José retúr', 1646909, () => direct(FL('LHR', 'SJO', d('02-17'), d('03-03')))]],
+      alts: [['febr. 5–19., csak London–San José', 2354351], ['febr. 7–21.', 2272729], ['febr. 14–28.', 2073690]], note: 'A Budapest–London retúr reggel 7:50-es indulással 194 564 Ft-tól van. ' + LIGHT } },
+  ['febr. 16.', 'fly', 'Repülés Londonba, éj a reptér mellett; másnap 11:10-kor közvetlenül San Joséba'], ['márc. 3–5.', 'fly', 'Éjszakai járat Londonba, ott egy éj, márc. 5-én Budapestre']);
+
+  H3.routes.find(r => r.id === 'mcr').vars = ['mcr-a', 'mcr-bud', 'mcr-b', 'mcr-lon', 'mcr-cr', 'mcr-ba', 'mcr-af'];
+  H3.routes.find(r => r.id === 'mcr').def = 'mcr-bud';
+  H3.cr = {
+    // [megnevezés, dátum, ár, megjegyzés, változat | link]
+    all: [
+      ['Bécs – Costa Rica', 'febr. 17. – márc. 3.', 984580, 'Új találat. Oda 14 óra 55 perc, vissza 17 óra, 1–1 átszállás. Reggel 7:00-kor indul, és nem közvetlen.', () => FL('VIE', 'SJO', d('02-17'), d('03-02'))],
+      ['Budapest – Costa Rica, Air France', 'febr. 17. – márc. 3.', 1086949, '6:00-s indulás', 'mcr-af'],
+      ['Budapest – Miami – Costa Rica, SWISS', 'febr. 17. – márc. 3.', 1164540, '', 'mcr-bud'],
+      ['Budapest – Miami – Costa Rica, SWISS', 'febr. 2–16.', 1164875, '', 'mcr-a'],
+      ['Budapest – Costa Rica, KLM', 'febr. 9–24.', 1178938, '6:30-as indulás, oda pont 18 óra', () => FL('BUD', 'SJO', d('02-09'), d('02-23'))],
+      ['Budapest – Costa Rica, SWISS', 'febr. 10–25.', 1222936, '6:15-ös indulás, oda 15 óra 40 perc', () => FL('BUD', 'SJO', d('02-10'), d('02-24'))],
+      ['Budapest – Costa Rica, Air France/KLM', 'febr. 8–22.', 1264256, '6:00-s indulás, oda 16 óra 10 perc', () => FL('BUD', 'SJO', d('02-08'), d('02-21'))],
+      ['London – Miami – Costa Rica', 'febr. 1–16.', 1315367, 'budapesti kijutással, londoni éj nélkül', 'mcr-lon'],
+      ['Budapest – Miami – Liberia', 'febr. 2–16.', 1323346, 'Papagayo és Guanacaste felé, közvetlen Miamiból', () => FL('MIA', 'LIR', d('02-06'), d('02-14')).replace('&stops=1&duration=18', '&stops=0')],
+      ['London – Miami – Costa Rica – London', 'febr. 13–27.', 1336292, 'egy jegyben, budapesti kijutás nélkül; vissza 17 óra 36 perc', () => FLM([['LON.CITY', 'MIA', d('02-13')], ['MIA', 'SJO', d('02-17')], ['SJO', 'LON.CITY', d('02-26')]])],
+      ['SWISS + American, kényelmesebb időpontok', 'febr. 17. – márc. 3.', 1345365, 'San Joséból 13:29-kor indul vissza', () => direct(FL('MIA', 'SJO', d('02-20'), d('03-01')))],
+      ['Budapest – Miami – Costa Rica, Iberia', 'febr. 13–27.', 1350660, 'jobb napszakok', 'mcr-b'],
+      ['Budapest – Costa Rica, Lufthansa', 'febr. 13–27.', 1595155, 'délelőtti indulás', 'mcr-cr'],
+      ['Bécs – Miami – Costa Rica – Bécs', 'febr. 8–22.', 1821989, 'egy jegyben', () => FLM([['VIE', 'MIA', d('02-08')], ['MIA', 'SJO', d('02-12')], ['SJO', 'VIE', d('02-21')]])],
+      ['London – Costa Rica közvetlenül', 'febr. 16. – márc. 5.', 1911728, 'budapesti kijutással, 2 londoni éj nélkül', 'mcr-ba'],
+      ['Budapest – Miami – Costa Rica – Budapest', 'febr. 8–22.', 1931465, 'egy jegyben, 6:40-es indulás', () => FLM([['BUD', 'MIA', d('02-08')], ['MIA', 'SJO', d('02-12')], ['SJO', 'BUD', d('02-21')]])],
+      ['Budapest – Miami – Costa Rica – Budapest', 'febr. 13–27.', 2087004, 'egy jegyben, 6:15-ös indulás', () => FLM([['BUD', 'MIA', d('02-13')], ['MIA', 'SJO', d('02-17')], ['SJO', 'BUD', d('02-26')]])],
+    ],
+    // odaút magyar idő szerint: [változatok, név, [[kezdet, vég, típus]]]; f = repülés, t = átszállás, u = út, benne az átszállással
+    day: [
+      [['mcr-a', 'mcr-bud'], 'SWISS → Miami', [[9.67, 11.33, 'f'], [11.33, 12.83, 't'], [12.83, 23.5, 'f']]],
+      [['mcr-b'], 'Iberia → Miami', [[11.17, 26.83, 'u']]],
+      [['mcr-lon'], 'London → Miami', [[10.75, 20.67, 'f']]],
+      [['mcr-cr'], 'Lufthansa → San José', [[10, 26.25, 'u']]],
+      [['mcr-ba'], 'London → San José', [[12.17, 23.67, 'f']]],
+      [['mcr-af'], 'Air France → San José', [[6, 22.17, 'u']]],
+    ],
+  };
+})();
+
 window.Harom = (() => {
-  const VK = Object.keys(H3.vars);
+  const VK = Object.keys(H3.vars), honnan = x => x + (x === 'Budapest' ? 'ről' : 'ből'), nev = v => H3.vars[v].title || routeOf(v).name;
   const S = Object.assign({ v: 'slm-bud', tier: 1, pick: {}, other: {}, budget: 2000000, alt: 0, grp: 'Dhiffushi' }, (() => { try { return JSON.parse(localStorage.getItem('harom') || '{}'); } catch { return {}; } })());
   if (!H3.vars[S.v]) S.v = 'slm-bud';
   const save = () => localStorage.setItem('harom', JSON.stringify(S));
@@ -162,16 +275,32 @@ window.Harom = (() => {
       <div class="h3-lm ${cls}"><b>${l.dur ? (l.ap ? 'kb. ' : '') + dur(l.dur) : '–'}</b><span class="h3-meter"><i style="width:${w}%"></i><s style="left:70%" title="14 óra"></s><s style="left:90%" title="18 óra"></s></span>${l.x ? `<span class="sub">${l.x}</span>` : ''}</div></div>`;
   }
 
+  // Costa Rica: napirend és az összes járat
+  function crBlock() {
+    const C = H3.cr, X = t => (t - 6) / 21 * 100, mx = Math.max(...C.all.map(a => a[2]));
+    return `<figure class="h3-day"><figcaption><b>Hogyan jön ki Oli napja?</b><span class="sub">Az odaút magyar idő szerint. A sáv a szokásos délutáni alvás, 13:00–14:30.</span></figcaption>
+      <div class="h3-dg"><i class="nap" style="left:calc(var(--dl) + (100% - var(--dl)) * ${X(13) / 100});width:calc((100% - var(--dl)) * ${1.5 / 21})"></i>
+      ${C.day.map(([vs, n, seg]) => `<div class="h3-dr ${vs.includes(S.v) ? 'on' : ''}"><span>${n}</span><div>${seg.map(g => `<i class="${g[2]}" style="left:${X(g[0])}%;width:${(g[1] - g[0]) / 21 * 100}%"></i>`).join('')}</div></div>`).join('')}
+      <div class="h3-dr ax"><span></span><div>${[6, 12, 18, 24].map(t => `<em style="left:${X(t)}%">${t === 24 ? '0' : t}:00</em>`).join('')}</div></div></div>
+      <div class="h3-dk"><span><i class="f"></i>repülés</span><span><i class="t"></i>átszállás</span><span><i class="u"></i>út, benne az átszállással</span><span><i class="nap"></i>alvásidő</span></div>
+      <p class="note">Miami 6, Costa Rica 7 órával van Budapest mögött, ezért az első napokban Oli alvása is elcsúszik.</p></figure>
+    <details class="more" id="h3all" ${S.all ? 'open' : ''}><summary>Mind a ${C.all.length} Costa Rica-járat ár szerint</summary>
+      <div class="h3-al">${C.all.map(([n, dt, pr, x, to]) => { const own = typeof to === 'string', inner = `<span><b>${n}</b><span class="sub">${dt}${x ? ' · ' + x : ''}</span></span><span class="h3-ab"><i style="width:${pr / mx * 100}%"></i></span><b class="num">${ft(pr)}</b><em>${own ? (to === S.v ? 'kiválasztva' : 'kiválasztom') : 'Booking →'}</em>`; return own ? `<button data-var="${to}" class="${to === S.v ? 'on' : ''}">${inner}</button>` : `<a href="${to()}" target="_blank" rel="noopener">${inner}</a>`; }).join('')}</div>
+      <p class="note">Teljes repjegyár 3 főre, 2026. dec. 27-én a Bookingon ellenőrizve: mind legfeljebb 1 átszállás és 18 óra irányonként. A febr. 2-i, 1 796 000 Ft-os háromvárosos jegy kimaradt, mert ezzel a szűréssel csak 2 885 092 Ft-tól van.</p></details>
+    <details class="more"><summary>Miért éri meg Miamin át hazajönni?</summary><p>Mert a két külön retúr 1 164 540 Ft-tól van, a legolcsóbb budapesti háromvárosos jegy viszont, amelynek minden útja 18 óra alatt marad, 1 931 465 Ft (febr. 8–22.). Ez kb. 767 ezer Ft különbség, cserébe egy plusz háromórás repülés és egy éj Miamiban.</p></details>
+    <details class="more"><summary>San José vagy Liberia?</summary><div class="az-isl"><div><b>San José (SJO)</b> – La Fortuna, Manuel Antonio, Uvita: változatosabb körút.</div><div><b>Liberia (LIR)</b> – Guanacaste, Playa Hermosa, Papagayo: egyszerűbb, strandolós nyaralás, kevesebb autózás. A SWISS-jeggyel együtt 1 323 346 Ft (febr. 2–16.).</div></div></details>`;
+  }
+
   function render(main) {
     const V = H3.vars[S.v], R = routeOf(S.v), r = calc(S.v), tt = r.tt;
-    const all = VK.map(v => ({ v, c: calc(v, S.tier, v === S.v) })), mxAll = Math.max(...all.map(x => x.c.total), S.budget) * 1.05;
+    const all = VK.filter(v => !H3.vars[v].extra || v === S.v).map(v => ({ v, c: calc(v, S.tier, v === S.v) })), mxAll = Math.max(...all.map(x => x.c.total), S.budget) * 1.05;
     const kindBar = r.stops.map(x => `<span class="h3-k ${x.s.k}" style="flex:${x.n}"><b>${x.s.n}</b><em>${x.n} éj</em></span>`).join('');
-    const minOf = rid => Math.min(...H3.routes.find(x => x.id === rid).vars.map(v => calc(v, 0, false).base));
+    const minOf = rid => Math.min(...H3.routes.find(x => x.id === rid).vars.filter(v => !H3.vars[v].extra).map(v => calc(v, 0, false).base));
 
     const T = H3T[R.id], place = (s, gs) => H3P[s.n === 'Maldív-szigetek' ? gs : s.n] || {};
     const gal = (imgs, alt) => imgs.length ? `<div class="h3-gal"><div class="h3-gt">${imgs.map((f, i) => `<img src="${IMG(f, 900)}" alt="${alt}" loading="lazy" decoding="async">`).join('')}</div>${imgs.length > 1 ? `<div class="h3-gd">${imgs.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div>` : ''}</div>` : '';
     main.innerHTML = `<div class="h3" style="--h3a:${T.a};--h3b:${T.b}">
-      <div class="h3-hero">${H3.routes.map(x => `<span class="${x.id === R.id ? 'on' : ''}" style="background-image:url('${IMG(x.img, 1400)}')"></span>`).join('')}<div class="h3-hin"><div class="kicker">A legfontosabb kutatás · 2026. dec. 19.</div><h1>Három út, egy döntés</h1><p>Sri Lanka + Maldív, Bangkok + Sri Lanka vagy Miami + Costa Rica? Végigmegyünk rajta: hova mentek, mit láttok, hogyan repültök, hol alszotok, és mennyibe kerül.</p><a class="btn" href="#h3s1" data-jump="h3s1">Kezdjük →</a></div></div>
+      <div class="h3-hero">${H3.routes.map(x => `<span class="${x.id === R.id ? 'on' : ''}" style="background-image:url('${IMG(x.img, 1400)}')"></span>`).join('')}<div class="h3-hin"><div class="kicker">A legfontosabb kutatás · 2026. dec. 19., Costa Rica: dec. 27.</div><h1>Három út, egy döntés</h1><p>Sri Lanka + Maldív, Bangkok + Sri Lanka vagy Miami + Costa Rica? Végigmegyünk rajta: hova mentek, mit láttok, hogyan repültök, hol alszotok, és mennyibe kerül.</p><a class="btn" href="#h3s1" data-jump="h3s1">Kezdjük →</a></div></div>
 
       <div class="h3-short"><span class="h3-medal">1</span><div><b>A rövid válasz:</b> Sri Lanka + Maldív-szigetek Budapestről, febr. 12–26., kb. 2–2,2 M Ft. Rövidebb hosszú repülések, szafari és hat éj trópusi strand. <a href="#" data-go="slm-bud">Ezt nézem meg →</a></div></div>
 
@@ -179,7 +308,8 @@ window.Harom = (() => {
 
       <section class="h3-sec" id="h3s1"><div class="h3-sh"><i>1</i><div><h2>Melyik út?</h2><p class="sub">Koppintsatok egy útra, alatta pedig válasszátok ki, honnan indultok.</p></div></div>
         <div class="h3-rs">${H3.routes.map(x => { const best = H3.rank.findIndex(k => H3.vars[k[0]].route === x.id); return `<button class="h3-r ${x.id === R.id ? 'on' : ''}" data-route="${x.id}" aria-pressed="${x.id === R.id}"><span class="h3-ri" style="background-image:url('${IMG(x.img, 700)}')">${best >= 0 ? `<em>${best + 1}. hely</em>` : ''}</span><span class="h3-rb"><b>${x.name}</b><span class="h3-pr">${H3T[x.id].promise}</span><span class="sub">repjegy + szállás ${m(minOf(x.id))}-tól</span></span></button>`; }).join('')}</div>
-        <div class="h3-vs">${R.vars.map(v => { const X = H3.vars[v], c = calc(v, S.tier, v === S.v); return `<button class="h3-v ${v === S.v ? 'on' : ''}" data-var="${v}" aria-pressed="${v === S.v}"><b>${X.from}ből</b><span>${X.dates}${X.rank ? ` · ${X.rank}. hely` : ''}</span><span class="sub">repjegy ${m(X.fl.tot)}</span></button>`; }).join('')}</div>
+        ${(H3.vars[R.vars[0]].score ? [[0, 'Miamival'], [1, 'Csak Costa Rica']] : [[null, '']]).map(([g, gn]) => `${gn ? `<div class="h3-vg">${gn}</div>` : ''}<div class="h3-vs">${R.vars.filter(v => g == null || H3.vars[v].grp === g).map(v => { const X = H3.vars[v], c = calc(v, S.tier, v === S.v); return `<button class="h3-v ${v === S.v ? 'on' : ''}" data-var="${v}" aria-pressed="${v === S.v}"><b>${X.score ? X.dates : honnan(X.from)}</b><span>${X.score ? `${X.lab || honnan(X.from)} · ${X.who}` : X.dates + (X.rank ? ` · ${X.rank}. hely` : '')}</span><span class="sub">repjegy ${m(X.fl.tot)}${X.score ? ` · <span class="h3-sc">${X.score}/10</span>` : ''}</span></button>`; }).join('')}</div>`).join('')}
+        ${H3.vars[R.vars[0]].score ? '<p class="note">A pontszám a kutatás értékelése: ár, kényelem és időpontok együtt.</p>' : ''}
         <div class="h3-route">
           <div class="h3-map" id="h3map" role="img" aria-label="${R.name} útvonala térképen"></div>
           <div class="h3-rt"><p class="h3-sub">${V.sub}</p>
@@ -199,6 +329,7 @@ window.Harom = (() => {
           <div class="h3-tt"><span>Összes repülőjegy, 3 főre</span><b>${ft(r.fl)}</b></div></div>
         ${V.fl.alts ? `<p class="h3-alts"><span class="sub">Más időpontok ugyanerre:</span> ${V.fl.alts.map(a => `<span class="chip">${a[0]} · ${m(a[1])}</span>`).join(' ')}</p>` : ''}
         <p class="note">${V.fl.note}</p>
+        ${R.id === 'mcr' ? crBlock() : ''}
         <button class="btn ghost h3-next" data-jump="h3s3">Tovább: szállás ↓</button></section>
 
       <section class="h3-sec" id="h3s3"><div class="h3-sh"><i>3</i><div><h2>Hol alszotok?</h2><p class="sub">Válasszatok szintet, vagy megállónként egy konkrét szállást. Minden ár a teljes tartózkodásra szól, hármótokra.</p></div></div>
@@ -224,24 +355,24 @@ window.Harom = (() => {
         ${R.id === 'slm' ? `<details class="more"><summary>Maldív-szigetek: lakott sziget vagy resort?</summary><div class="az-isl"><div><b>Dhiffushi</b> – meglepően kedvező szállások. A Sky Beach (medence) és a Portia (közvetlenül a parton) közötti szintet néznénk elsőként.</div><div><b>Gulhi</b> – rövid a motorcsónakos transzfer: egy helyi szolgáltatónál hármótoknak kb. 80 USD irányonként.</div><div><b>Resortsziget</b> – egészen más költségvetés. A Centara Mirage kifejezetten családoknak készült. Az ellátást és a kötelező hajót külön kell nézni, az ár nem all inclusive.</div></div></details>` : ''}
         <button class="btn ghost h3-next" data-jump="h3s4">Tovább: végösszeg ↓</button></section>
 
-      <section class="h3-sec" id="h3s4"><div class="h3-sh"><i>4</i><div><h2>Mennyi lesz összesen?</h2><p class="sub">${R.name}, ${V.from}ből, ${V.dates} · ${V.tiers[tt].toLowerCase()} szint</p></div></div>
-        <div class="card h3-sum"><div class="h3-big"><span class="sub">Teljes becsült költség</span><b id="h3tot" class="num">${ft(r.total)}</b><span class="h3-verdict ${r.total <= S.budget ? 'ok' : 'over'}">${r.total <= S.budget ? `${ft(S.budget - r.total)} marad a keretből` : `${ft(r.total - S.budget)}-tal a kereten felül`}</span></div>
+      <section class="h3-sec" id="h3s4"><div class="h3-sh"><i>4</i><div><h2>Mennyi lesz összesen?</h2><p class="sub">${nev(S.v)}, ${honnan(V.from)}, ${V.dates} · ${V.tiers[tt].toLowerCase()} szint</p></div></div>
+        <div class="card h3-sum"><div class="h3-big"><span class="sub">Teljes becsült költség</span><b id="h3tot" class="num">${ft(r.total)}</b><span class="h3-verdict ${r.total <= S.budget ? 'ok' : 'over'}">${r.total <= S.budget ? `${ft(S.budget - r.total)} marad a keretből` : `${ft(r.total - S.budget)}-tal a kereten felül`}</span>${V.miss ? `<span class="sub">${V.miss}</span>` : ''}</div>
           <div class="h3-stack"><i class="fl" style="width:${r.fl / mxAll * 100}%"><span>Repjegy</span></i><i class="st" style="width:${r.stay / mxAll * 100}%"><span>Szállás</span></i><i class="ot" style="width:${r.other / mxAll * 100}%"><span>Egyéb</span></i><s style="left:${S.budget / mxAll * 100}%"><em>keret</em></s></div>
           <table class="az-sum"><tbody><tr><td><span class="h3-sw fl"></span>Repülőjegyek</td><td class="r">${ft(r.fl)}</td></tr><tr><td><span class="h3-sw st"></span>Szállások, ${r.N} éj</td><td class="r">${ft(r.stay)}</td></tr><tr><td><span class="h3-sw ot"></span>Egyéb: étkezés, transzfer, programok</td><td class="r">${ft(r.other)}</td></tr></tbody></table>
           <label class="az-sl"><span>Egyéb kiadások <span class="sub">(a kutatás sávja: ${r.rng[0]}–${r.rng[1]} ezer Ft)</span></span><input type="range" id="h3o" min="150000" max="1000000" step="10000" value="${r.other}"><b id="h3ov">${ft(r.other)}</b></label>
           <label class="az-sl"><span>Keret</span><input type="range" id="h3b" min="1500000" max="3500000" step="50000" value="${S.budget}"><b id="h3bv">${ft(S.budget)}</b></label></div>
         ${V.warn ? `<div class="warn">${V.warn}</div>` : ''}
         <h3 class="az-h3">Ugyanezen a szinten a többi út</h3>
-        <div class="card h3-cmp">${[...all].sort((a, b) => a.c.total - b.c.total).map(({ v, c }) => { const X = H3.vars[v]; return `<button class="${v === S.v ? 'on' : ''}" data-var="${v}"><span>${routeOf(v).name} <span class="sub">${X.from}ből</span></span><span class="h3-cb"><i class="fl" style="width:${c.fl / mxAll * 100}%"></i><i class="st" style="width:${c.stay / mxAll * 100}%"></i><i class="ot" style="width:${c.other / mxAll * 100}%"></i><s style="left:${S.budget / mxAll * 100}%"></s></span><b>${m(c.total)}</b></button>`; }).join('')}
+        <div class="card h3-cmp">${[...all].sort((a, b) => a.c.total - b.c.total).map(({ v, c }) => { const X = H3.vars[v]; return `<button class="${v === S.v ? 'on' : ''}" data-var="${v}"><span>${nev(v)} <span class="sub">${honnan(X.from)}${X.extra ? ', ' + X.dates : ''}</span></span><span class="h3-cb"><i class="fl" style="width:${c.fl / mxAll * 100}%"></i><i class="st" style="width:${c.stay / mxAll * 100}%"></i><i class="ot" style="width:${c.other / mxAll * 100}%"></i><s style="left:${S.budget / mxAll * 100}%"></s></span><b>${m(c.total)}</b></button>`; }).join('')}
           <p class="note">A többi útnál a kutatás szállásai ezen a szinten és az egyéb kiadások sávjának közepe. A sáv: repjegy, szállás, egyéb; a vonal a keret.</p></div></section>
 
       <section class="h3-sec"><div class="h3-sh"><i>★</i><div><h2>A kutatás sorrendje</h2><p class="sub">Koppintsatok bármelyikre, és végigmegyünk rajta.</p></div></div>
-        <div class="h3-pod">${H3.rank.map(([v, p, t], i) => `<button class="h3-pd ${v === S.v ? 'on' : ''}" data-go="${v}"><span class="h3-pi" style="background-image:url('${IMG(routeOf(v).img, 500)}')"><em>${i + 1}</em></span><b>${routeOf(v).name}</b><span class="sub">${H3.vars[v].from}ből · ${H3.vars[v].dates}</span><span class="h3-pp">${p}</span><span>${t}</span></button>`).join('')}</div>
+        <div class="h3-pod">${H3.rank.map(([v, p, t], i) => `<button class="h3-pd ${v === S.v ? 'on' : ''}" data-go="${v}"><span class="h3-pi" style="background-image:url('${IMG(routeOf(v).img, 500)}')"><em>${i + 1}</em></span><b>${routeOf(v).name}</b><span class="sub">${honnan(H3.vars[v].from)} · ${H3.vars[v].dates}</span><span class="h3-pp">${p}</span><span>${t}</span></button>`).join('')}</div>
         <div class="callout">A végső vélemény: Miami + Costa Ricát még ne engedjétek el – repjegyben sokkal közelebb van a másik kettőhöz, mint elsőre tűnt. Ha belefér, hogy kicsivel 2 millió fölé menjen, komoly versenyző. A legracionálisabb választás most mégis a febr. 12-i budapesti Sri Lanka + Maldív.</div></section>
 
       <section class="h3-sec">
         <details class="more"><summary>Bécs vagy Budapest?</summary><div class="tbl-wrap"><table><thead><tr><th>Bécsből</th><th>Közvetlen járat</th><th>Repülési idő</th></tr></thead><tbody>${H3.direct.map(x => `<tr><td>${x[0]}</td><td>${x[1] === 'van' ? '<b>van</b>' : 'nincs'}</td><td>${x[2]}</td></tr>`).join('')}</tbody></table></div><p class="note">Az Austrian téli menetrendjében Bangkok és Malé közvetlenül elérhető. A bécsi Malé-retúr érezhetően olcsóbb a bangkokinál, ezért érdemes Malét kiinduló- és végpontnak venni. Budapestről egy átszállással érdemes menni.</p></details>
-        <details class="more"><summary>Miért két külön jegy Miamiba és Costa Ricába?</summary><p>A többvárosos Budapest–Miami–San José–Budapest jegyek 1,93–2,10 M Ft-ba kerültek. Két külön retúrral (SWISS Budapest–Miami és Avianca Miami–San José) 1,17 M Ft – közel 0,8 millióval kevesebb. A két jegy között egy egész éjszaka van Miamiban, így a késés sem veszélyes.</p></details>
+        <details class="more"><summary>Miért két külön jegy Miamiba és Costa Ricába?</summary><p>A többvárosos Budapest–Miami–San José–Budapest jegyek 1,93–2,10 M Ft-ba kerültek. Két külön retúrral (SWISS Budapest–Miami és Avianca Miami–San José) 1,16 M Ft – közel 0,8 millióval kevesebb. A két jegy között egy egész éjszaka van Miamiban, így a késés sem veszélyes.</p></details>
         <details class="more"><summary>Mit mutatott a Skyscanner?</summary><div class="tbl-wrap" data-nopp><table><tbody>${H3.sky.map(x => `<tr><td>${x[0]}</td><td class="r">${ft(x[1])} / fő</td></tr>`).join('')}</tbody></table></div><p class="note">Havi legalacsonyabb egyirányú árak, tájékoztatásul. Nem mutatják biztosan az átszállás idejét, a poggyászt vagy az önálló átszállást, ezért a költségterv nem ezekből, hanem a konkrét, 3 főre szóló Booking-árakból számol.</p></details>
         <details class="more"><summary>Amit foglalás előtt ellenőrizni kell</summary><ul><li>A pontos utazási időket és hogy a többvárosos ajánlatban tényleg a fenti járatok vannak-e.</li><li>Feladott poggyász, Oli fekhelye a szobában, ellátás, transzferek, lemondási feltételek.</li><li>Az árak a dec. 19-i keresések pillanatnyi találatai. Több februári időablakot néztünk, de nem biztos, hogy ezek a hónap abszolút legolcsóbb kombinációi.</li><li>Az egyéb kiadások tervezési összegek, nem ajánlatok.</li></ul></details>
       </section>
@@ -250,7 +381,7 @@ window.Harom = (() => {
     const redo = () => { save(); const y = scrollY; render(main); scrollTo(0, y); };
     const jump = id => { const e = main.querySelector('#' + id); if (e) scrollTo({ top: e.getBoundingClientRect().top + scrollY - 70, behavior: 'smooth' }); };
     main.querySelectorAll('[data-jump]').forEach(b => b.onclick = e => { e.preventDefault(); jump(b.dataset.jump); });
-    main.querySelectorAll('[data-route]').forEach(b => b.onclick = () => { const x = H3.routes.find(r => r.id === b.dataset.route); if (x.id !== R.id) { S.v = x.vars[0]; S.alt = 0; redo(); } });
+    main.querySelectorAll('[data-route]').forEach(b => b.onclick = () => { const x = H3.routes.find(r => r.id === b.dataset.route); if (x.id !== R.id) { S.v = x.def || x.vars[0]; S.alt = 0; redo(); } });
     main.querySelectorAll('[data-var]').forEach(b => b.onclick = () => { S.v = b.dataset.var; redo(); });
     main.querySelectorAll('[data-go]').forEach(b => b.onclick = e => { e.preventDefault(); S.v = b.dataset.go; S.alt = 0; redo(); jump('h3s1'); });
     main.querySelectorAll('[data-tier]').forEach(b => b.onclick = () => { S.tier = +b.dataset.tier; delete S.pick[S.v]; redo(); });
@@ -264,6 +395,7 @@ window.Harom = (() => {
     main.querySelectorAll('[data-yt]').forEach(b => b.onclick = () => { const f = document.createElement('iframe'); f.src = `https://www.youtube-nocookie.com/embed/${b.dataset.yt}?autoplay=1&rel=0&playsinline=1`; f.title = b.getAttribute('aria-label'); f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true; f.className = 'h3-vf'; b.replaceWith(f); });
     drawMap(r, R);
     main.querySelectorAll('[data-pick]').forEach(b => b.onclick = () => { (S.pick[S.v] = S.pick[S.v] || {})[b.dataset.pick] = +b.dataset.i; redo(); });
+    const da = main.querySelector('#h3all'); if (da) da.ontoggle = () => { S.all = da.open ? 1 : 0; save(); };
     const alt = main.querySelector('#h3alt'); if (alt) alt.onchange = () => { S.alt = alt.checked ? 1 : 0; redo(); };
     [['h3o', v => { S.other[S.v + tt] = v; }], ['h3b', v => { S.budget = v; }]].forEach(([id, set]) => { const e = main.querySelector('#' + id); e.oninput = () => { main.querySelector('#' + id + 'v').textContent = ft(+e.value); }; e.onchange = () => { set(+e.value); redo(); }; });
     // lépésjelző: melyik szakasz látszik

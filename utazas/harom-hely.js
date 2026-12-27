@@ -61,8 +61,8 @@ const H3P = {
     oli: 'Sekély, nyugodt víz és rövid utak – kevesebb autóban ülés.',
     air: 33, sea: 26, tv: { _: 'kb. 3–3,5 óra autóval La Fortunából' } },
   Alajuela: { ll: [10.016, -84.214], c: 'cr', imgs: [],
-    lede: 'Csak egy éj a reptér mellett, hogy a reggeli járat ne hajnali autózással kezdődjön.',
-    hi: [['😴', 'Pihenés a hazaút előtt']], oli: '', air: 27, tv: { _: 'kb. 2,5–3 óra autóval Manuel Antonióból' } },
+    lede: 'Csak egy éj a reptér mellett, hogy a repülés napján ne kelljen hosszan autózni.',
+    hi: [['😴', 'Pihenés a repülés körül']], oli: '', air: 27, tv: { _: '10–15 perc a reptérről', 'Manuel Antonio': 'kb. 2,5–3 óra autóval Manuel Antonióból' } },
   'Miami, reptér': { ll: [25.795, -80.287], c: 'us', imgs: [],
     lede: 'Egy nyugodt éj a hosszú hazarepülés előtt, így a két külön jegy között nincs szoros átszállás.',
     hi: [['😴', 'Pihenés a hazaút előtt']], oli: '', air: 24, tv: { _: '3 óra repülés San Joséból' } },
@@ -75,6 +75,6 @@ const H3T = {
     cons: ['Bangkok februárban 33 °C és párás, a forgalom nagy.', 'Négy szállás és több hosszú autóút Sri Lankán.', 'A budapesti változatnál hajnali 2:40-kor indul a hazaút.'],
     moments: [["Wat Arun 03-2012-01.JPG", "Wat Arun a folyóról", "A hajnal temploma a Chao Phraya partján, hajóról a legszebb."], ["Udawalawe Elephant Transit Home 2017-10-27 (40).jpg", "Elefántkölykök etetése", "Az Elephant Transit Home-ban az árva kölykök tejet kapnak, fix időpontban."], ["Galle_Fort.jpg", "Galle, a régi erőd", "Séta a falakon naplementekor, alattatok az Indiai-óceán."], ["White sands of Dalawella.jpg", "Öt nap strand", "Unawatuna és Dalawella: nyugodt öblök, pálmák, langyos víz."]] },
   mcr: { a: '#2f6b3a', b: '#eef4ea', video: { id: 'b6DvOnPu2IQ', t: 'Costa Rica négy gyerekkel', x: 'Egy hónap La Fortunában és a csendes-óceáni parton Manuel Antonio mellett: függőhidak, termálfürdő, lajhárok és majmok.', who: 'Create. Play. Travel.', len: '18 perc', lang: 'angol' }, promise: 'Lajhárok a fán, vulkán a háttérben, majmok a strand fölött.',
-    cons: ['Mindhármótoknak kell ESTA, és a helyi költség (autó, belépők, étkezés) drágább, mint Ázsiában.', 'La Fortunából Manuel Antonióig kb. 4–4,5 óra autózás.', 'Miamiban februárban csak kb. 24 °C van, és a víz is hűvösebb.', 'La Fortunában februárban is lehet rövid eső.'],
+    cons: ['Miami miatt mindhármótoknak kell ESTA, és a helyi költség (autó, belépők, étkezés) drágább, mint Ázsiában.', 'La Fortunából Manuel Antonióig kb. 4–4,5 óra autózás.', 'Miamiban februárban csak kb. 24 °C van, és a víz is hűvösebb.', 'La Fortunában februárban is lehet rövid eső.'],
     moments: [["Bradypus.jpg", "Lajhár a fán", "La Fortunában és Manuel Antonióban szinte biztos a találkozás."], ["Arenal_volcano_(70785p)_(cropped).jpg", "Az Arenal-vulkán", "Tökéletes kúp az esőerdő fölött, a szállásról is látszik."], ["Arenal Hanging Bridges 0745 adj.jpg", "Függőhidak a lombok között", "Babakocsival nem, de kézen fogva Olival is végigjárható."], ["Manuel-antonio-quepos-costa-rica-second-beach.JPG", "Strand a dzsungel alján", "Manuel Antonio öblei egyenesen a nemzeti parkból nyílnak."], ["Lifeguard stand, Miami Beach.jpg", "Miami Beach", "Színes vízimentő-bódék, art deco házak, széles homokos part."]] },
 };
