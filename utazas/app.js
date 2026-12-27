@@ -43,7 +43,7 @@
   const PAGES = [
     { id: '', name: 'Utak', fn: () => Utak.render(main), main: true, uj: true },
     { id: 'ut', name: 'Utak', fn: id => Utak.render(main, id), uj: true },
-    { id: 'melyik', name: 'Sri Lanka vagy Costa Rica?', fn: id => Melyik.render(main, id), main: true, uj: true },
+    { id: 'melyik', name: 'Melyik út legyen?', fn: id => Melyik.render(main, id), main: true, uj: true },
     { id: 'hasonlit', name: 'Összehasonlítás', fn: () => Utak.compare(main), main: true, uj: true },
     { id: 'foglal', name: 'Foglalás', fn: () => Utak.booking(main), main: true, uj: true },
     { id: 'archivum', name: 'Régi kutatások', fn: viewArchive, uj: true },

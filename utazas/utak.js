@@ -112,13 +112,13 @@ window.Utak = (() => {
       <h3 class="ut-q">${inD.some(x => x.d[S.d] === 'Önmagában') ? 'Önmagában vagy valamivel együtt?' : 'Mivel együtt?'}</h3>
       <div class="ut-cs">${inD.map(x => { const rs = O.map(k => calc(cur(x, k))), lo = Math.min(...rs.map(r => r.total)); return `<a class="ut-c" href="#/ut/${x.id}"><b>${x.d[S.d]}</b><span class="ut-cw">${x.why}</span>${rs.map(r => `<span class="ut-cl ${r.total === lo ? 'lo' : ''}"><span>${honnan(originOf(r.v))}</span><em>${m(shown(r))}</em></span>`).join('')}</a>`; }).join('')}</div>
       <p class="note">Repjegy, szállás, étkezés és programok együtt, ${VX[view()]}. A bécsi kijutás nincs benne.</p>
-      <p class="ut-vs2"><a href="#/melyik">Sri Lanka vagy Costa Rica? Nézzétek meg egymás mellett →</a></p>
+      <p class="ut-vs2"><a href="#/melyik">Bangkok, Sri Lanka és Maldív, vagy Miami és Costa Rica? Nézzétek meg egymás mellett →</a></p>
       <p class="ut-mo"><span class="sub">További úti célok, novemberi árakkal, ellenőrizetlen járatokkal:</span> ${UT.more.map(x => `<a href="#/${x[1]}">${x[0]}</a>`).join(' · ')}</p>${foot}`;
     main.querySelectorAll('[data-dest]').forEach(b => b.onclick = () => { S.d = b.dataset.dest; save(); const y = scrollY; home(main); scrollTo({ top: y, behavior: 'instant' }); });
     const ds = main.querySelector('.ut-ds'), dn = ds.querySelector('.on'); ds.scrollLeft = sx; ds.scrollTo({ left: dn.offsetLeft - ds.offsetLeft - (ds.clientWidth - dn.offsetWidth) / 2, behavior: sx ? 'smooth' : 'instant' });
   }
 
-  const MQ = { 'sri-lanka': 'orszag', 'costa-rica': 'orszag', 'bangkok-sri-lanka': 'varos', 'costa-rica-miami': 'varos', 'sri-lanka-maldiv': 'tenger' };
+  const MQ = { 'sri-lanka': 'orszag', 'costa-rica': 'orszag', 'bangkok-sri-lanka': 'varos', 'costa-rica-miami': 'varos', 'sri-lanka-maldiv': 'tenger', 'bangkok-sri-lanka-maldiv': 'tenger' };
   // ── egy út ──
   function trip(main, id) {
     world(combo(id).t); S.c = id; if (!combo(id).d[S.d]) S.d = Object.keys(combo(id).d)[0]; save();
@@ -160,7 +160,7 @@ window.Utak = (() => {
         ${row('tud', 'Jó tudni', X.warn ? 'beutazás, költségek, időjárás' : `${T.cons.length} dolog indulás előtt`, `${X.warn ? `<div class="warn">${X.warn}</div>` : ''}<ul class="ut-ul">${T.cons.map(x => `<li>${x}</li>`).join('')}</ul><p class="note">${X.sub}</p>`)}
       </section>
 
-      <section class="ut-sec"><h2>Mihez képest?</h2><div class="ut-k3">${near(c).map(x => `<a href="#/ut/${x.c.id}"><b>${x.c.name}</b><em>${m(shown(x.r))}</em><span class="sub">${honnan(originOf(x.r.v))} · leghosszabb repülés ${durT(x.r.max)}</span><span>${x.c.why}</span></a>`).join('')}</div>${MQ[c.id] ? `<p class="ut-vs2"><a href="#/melyik/${MQ[c.id]}">Sri Lanka vagy Costa Rica? Nézzétek meg egymás mellett →</a></p>` : ''}</section>
+      <section class="ut-sec"><h2>Mihez képest?</h2><div class="ut-k3">${near(c).map(x => `<a href="#/ut/${x.c.id}"><b>${x.c.name}</b><em>${m(shown(x.r))}</em><span class="sub">${honnan(originOf(x.r.v))} · leghosszabb repülés ${durT(x.r.max)}</span><span>${x.c.why}</span></a>`).join('')}</div>${MQ[c.id] ? `<p class="ut-vs2"><a href="#/melyik/${MQ[c.id]}">Bangkok, Sri Lanka és Maldív, vagy Miami és Costa Rica? Nézzétek meg egymás mellett →</a></p>` : ''}</section>
       <p class="note">Képek: Wikimedia Commons és Unsplash (${UT.photographers.join(', ')}).</p>${foot}</div></div>`;
 
     bind(main, r, c); bar(r);
