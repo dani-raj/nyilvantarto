@@ -65,6 +65,7 @@ window.Melyik = (() => {
   const SRC = [['Brit külügy: Sri Lanka', 'https://www.gov.uk/foreign-travel-advice/sri-lanka'], ['Brit külügy: Costa Rica', 'https://www.gov.uk/foreign-travel-advice/costa-rica/health'], ['CDC: Sri Lanka', 'https://wwwnc.cdc.gov/travel/destinations/traveler/none/sri-lanka'], ['CDC: Costa Rica', 'https://wwwnc.cdc.gov/travel/destinations/traveler/none/costa-rica'], ['Smartraveller: Sri Lanka', 'https://www.smartraveller.gov.au/destinations/asia/sri-lanka'], ['Smartraveller: Costa Rica', 'https://www.smartraveller.gov.au/destinations/americas/costa-rica']];
   const GULF = /Doha|Dubaj|Abu|Sardzsa/;
 
+  let nap = 0; // melyik minta-nap látszik
   function render(main, id) {
     Utak.leave(); const key = MODE[id] ? id : 'orszag', M = MODE[key], H = Utak.help, S = Utak.S, o = S.o === 'VIE' ? 'VIE' : 'BUD';
     const R = [M.a, M.b].map(c => H.of(c, o)), both = f => R.map(f), ex = i => M.x[i];
@@ -72,11 +73,19 @@ window.Melyik = (() => {
     const longest = r => r.stops.reduce((a, s) => s.n > a.n ? s : a);
     const cell = (i, body) => `<div class="mq-c ${i ? 'b' : 'a'}">${body}</div>`, pair = f => `<div class="mq-2">${cell(0, f(0))}${cell(1, f(1))}</div>`;
     const cn = i => i ? 'Costa Rica' : 'Sri Lanka';
-    const topic = t => `<section class="mq-t"><h2>${t.h}</h2>${pair(i => {
+    // képkártyák: oldalra húzhatók, a képre bökve nagyban nyílnak
+    const shots = [];
+    const card = (c, who) => { shots.push([c, who]); return `<figure class="mq-k1"><button data-kep="${shots.length - 1}" aria-label="${c[1]}, nagyban"><img src="${IMG('u:' + c[0], 760)}" alt="" loading="lazy">${who ? `<i>${who}</i>` : ''}</button><figcaption><b>${c[1]}</b>${c[2]}</figcaption></figure>`; };
+    const strip = (i, k) => { const own = k[i ? 'b' : 'a'] || [], e = (ex(i) && k[ex(i)]) || [];
+      return `<div class="mq-g"><div class="mq-gs" tabindex="0" aria-label="${cn(i)} képekben">${own.map(c => card(c, '')).join('')}${e.map(c => card(c, NAME[ex(i)])).join('')}</div><div class="mq-gn"><button data-g="-1" aria-label="Előző kép">‹</button><span>1 / ${own.length + e.length}</span><button data-g="1" aria-label="Következő kép">›</button></div></div>`; };
+    const day = (i, k) => { const d = k.napok[nap][1 + i];
+      return `<ol class="mq-d">${d.map(x => `<li${x[3] ? '' : ' class="ures"'}><time>${x[0]}</time><div><b>${x[1]}</b><p>${x[2]}</p></div>${x[3] ? `<img src="${IMG('u:' + x[3], 300)}" alt="" loading="lazy">` : ''}</li>`).join('')}</ol>`; };
+    const topic = (t, ti) => { const k = MELYIK_K[t.h] || {};
+      return `<section class="mq-t" id="mq${ti}"><h2>${t.h}</h2>${k.napok ? `<div class="seg mq-ns" role="group" aria-label="Melyik nap?">${k.napok.map((n, x) => `<button data-nap="${x}" class="${x === nap ? 'on' : ''}" aria-pressed="${x === nap}">${n[0]}</button>`).join('')}</div>` : ''}${pair(i => {
       const s = i ? t.b : t.a, e = ex(i) && t[ex(i)], n = `<b class="mq-n">${cn(i)}</b>`;
-      return `<div class="mq-im"><img src="${IMG(s[0], 900)}" alt="" loading="lazy">${e && e[0] ? `<img src="${IMG(e[0], 600)}" alt="" loading="lazy">` : ''}</div>${n}<p>${s[1]}</p>${e ? `<b class="mq-n">${NAME[ex(i)]}</b><p>${e[1]}</p>` : ''}`; })}<p class="mq-w">${t.w[key] || t.w._}</p>${t.n ? `<p class="note">${t.n}</p>` : ''}</section>`;
+      return `${k.napok ? n + day(i, k) : strip(i, k) + n}<p>${s[1]}</p>${e ? `<b class="mq-n">${NAME[ex(i)]}</b><p>${e[1]}</p>` : ''}${k.nagy ? `<div class="mq-f"><strong>${k.nagy[i][0]}</strong><span>${k.nagy[i][1]}</span></div>` : ''}`; })}<p class="mq-w">${t.w[key] || t.w._}</p>${t.n ? `<p class="note">${t.n}</p>` : ''}</section>`; };
     const rows = [
-      ['Ár mindennel', both(r => `<b>${H.m(H.shown(r))}</b>`)], ['Ebből repjegy', both(r => H.m(H.sh(r.fl)))], ['Dátum', both(r => r.X.dates)],
+      ['Ár mindennel', both(r => `<b>${H.m(H.shown(r))}</b>`)], ['Ebből repjegy', both(r => H.m(H.sh(r.fl)))], ['Szállás', both(r => H.m(H.sh(r.stay)))], ['Étkezés, autó, programok (becslés)', both(r => H.m(H.sh(r.other)))], ['Hol alszotok?', both(r => r.stops.map(s => `${H.nev(s)}, ${s.n} éj`).join('<br>'))], ['Dátum', both(r => r.X.dates)],
       ['Leghosszabb repülés, átszállással', both(r => H.durT(r.max))], ['Átszállás', both(r => vias(r) || 'nincs')], ['Autózás helyben, összesen', M.ut], ['Leghosszabb egy helyben', both(r => { const s = longest(r); return `${s.n} éj, ${H.nev(s)}`; })], ['Szállások száma', both(r => r.stops.length)], ['Időeltolódás', M.ido],
       ['Februári idő a parton', ['30 °C, a víz 28 °C', '31 °C, a víz 28 °C']]];
     const gulf = R.map(r => r.X.fl.legs.some(l => GULF.test(l.via || '')));
@@ -84,19 +93,43 @@ window.Melyik = (() => {
     main.innerHTML = `<div class="ut mq" data-nopp data-uj>
       <div class="mq-h"><h1>Sri Lanka vagy Costa Rica?</h1>${[0, 1].map(i => `<a class="mq-s" href="#/ut/${i ? M.b : M.a}"><img src="${IMG(M.img[i], 1400)}" alt=""><span><b>${M.n[i]}</b><em>${H.m(H.shown(R[i]))} · leghosszabb repülés ${H.durT(R[i].max)}</em></span></a>`).join('')}</div>
       <div class="ut-w"><div class="mq-k"><div class="seg" role="group" aria-label="Mit hasonlítsunk?">${Object.entries(MODE).map(([k, v]) => `<button data-mq="${k}" class="${k === key ? 'on' : ''}" aria-pressed="${k === key}">${v.t}</button>`).join('')}</div><div class="seg" role="group" aria-label="Honnan indultok?">${['BUD', 'VIE'].map(k => `<button data-mo="${k}" class="${k === o ? 'on' : ''}" aria-pressed="${k === o}">${H.honnan(k)}</button>`).join('')}</div></div>
+      <nav class="mq-j" aria-label="Ugrás témához">${[...T.map(t => t.h), 'Út és ár', 'Ha valaki rosszul lesz', 'Ami csalódás lehet'].map((h, i) => `<button data-j="mq${i}">${h.replace(/\?$/, '')}</button>`).join('')}</nav>
       ${T.map(topic).join('')}
-      <section class="mq-t"><h2>Út és ár</h2><table class="mq-tb"><thead><tr><th></th><th>${M.n[0]}</th><th>${M.n[1]}</th></tr></thead><tbody>${rows.map(([n, v]) => `<tr><th>${n}</th><td>${v[0]}</td><td>${v[1]}</td></tr>`).join('')}</tbody></table>
+      <section class="mq-t" id="mq${T.length}"><h2>Út és ár</h2><table class="mq-tb"><thead><tr><th></th><th>${M.n[0]}</th><th>${M.n[1]}</th></tr></thead><tbody>${rows.map(([n, v]) => `<tr><th>${n}</th><td>${v[0]}</td><td>${v[1]}</td></tr>`).join('')}</tbody></table>
         <p class="note">Az ár ${H.vx()}, repjeggyel, szállással, étkezéssel és programokkal.</p>
         ${gulf[0] ? '<div class="warn"><b>Átszállás az Öböl-térségben.</b> A Sri Lanka-i út Dohán vagy az Emírségeken át megy. A brit külügy most légtérzárakra és törölt járatokra figyelmeztet a közel-keleti helyzet miatt. A nagy repterek december végén működtek, de foglalás előtt ezt újra meg kell nézni, és módosítható jegyet érdemes venni.</div>' : ''}</section>
-      <section class="mq-t"><h2>Ha valaki rosszul lesz</h2>${pair(i => list(i, i ? HEALTH.cr[1] : HEALTH.sl[1], HEALTH))}
+      <section class="mq-t" id="mq${T.length + 1}"><h2>Ha valaki rosszul lesz</h2>${pair(i => list(i, i ? HEALTH.cr[1] : HEALTH.sl[1], HEALTH))}
         <p class="mq-w">Vidéken mindkét országban messze van a legjobb kórház. A brit külügy Costa Rica ellátását írja le jobbnak, Sri Lankán viszont nincs malária.</p>
         <p class="note">Mindkettőhöz: biztosítás betegszállítással, hepatitis A és kanyaró elleni védettség ellenőrzése, Olinak lázcsillapító és rehidratáló por. Februári induláshoz most érdemes időpontot kérni az utazásorvoshoz. Olvasva dec. 27-én: ${SRC.map(s => `<a href="${s[1]}" target="_blank" rel="noopener">${s[0]}</a>`).join(' · ')}. A helyi rendelők adatai utazási oldalakról valók, indulás előtt ellenőrizzétek.</p></section>
-      <section class="mq-t"><h2>Ami csalódás lehet</h2>${pair(i => list(i, i ? BAD.cr : BAD.sl, BAD))}</section>
+      <section class="mq-t" id="mq${T.length + 2}"><h2>Ami csalódás lehet</h2>${pair(i => list(i, i ? BAD.cr : BAD.sl, BAD))}</section>
       <section class="mq-t mq-e"><h2>Akkor ezt, ha…</h2>${pair(i => { const e = END[key][i]; return `<h3>${e[0]}</h3><ul>${e[1].filter(x => gulf[0] || !/Öböl-térség/.test(x)).map(x => `<li>${x}</li>`).join('')}</ul><a class="btn" href="#/ut/${i ? M.b : M.a}">Megnézem ezt az utat</a>`; })}</section>
-      <p class="note">Képek: Unsplash. A leírások egy része általános tudásból való, az árak a többi oldaléval egyeznek.</p><p class="ut-foot"><a href="#/">← Összes út</a></p></div></div>`;
+      <p class="note">Képek: Unsplash. Néhány kép hangulatkép, nem pontosan a leírt helyen készült. A leírások egy része általános tudásból való, az árak a többi oldaléval egyeznek.</p><p class="ut-foot"><a href="#/">← Összes út</a></p></div></div>`;
     const again = k => { const y = scrollY; render(main, k); scrollTo({ top: y, behavior: 'instant' }); };
     main.querySelectorAll('[data-mq]').forEach(b => b.onclick = () => { history.replaceState(null, '', '#/melyik/' + b.dataset.mq); again(b.dataset.mq); });
+    main.querySelectorAll('[data-j]').forEach(b => b.onclick = () => main.querySelector('#' + b.dataset.j).scrollIntoView({ behavior: 'smooth' }));
+    main.querySelectorAll('[data-nap]').forEach(b => b.onclick = () => { nap = +b.dataset.nap; again(key); });
+    main.querySelectorAll('.mq-g').forEach(g => {
+      const s = g.querySelector('.mq-gs'), n = s.children.length, lab = g.querySelector('.mq-gn span'), [prev, next] = g.querySelectorAll('.mq-gn button');
+      const step = () => s.children.length > 1 ? s.children[1].offsetLeft - s.children[0].offsetLeft : 1;
+      const at = () => s.scrollLeft + s.clientWidth >= s.scrollWidth - 4 ? n - 1 : Math.min(n - 1, Math.round(s.scrollLeft / step()));
+      const upd = () => { const i = at(); lab.textContent = `${i + 1} / ${n}`; prev.disabled = i === 0; next.disabled = i === n - 1; };
+      g.querySelectorAll('[data-g]').forEach(b => b.onclick = () => s.scrollTo({ left: (at() + +b.dataset.g) * step(), behavior: 'smooth' }));
+      s.addEventListener('scroll', upd, { passive: true }); prev.disabled = true; next.disabled = n < 2;
+    });
+    main.querySelectorAll('[data-kep]').forEach(b => b.onclick = () => big(shots, +b.dataset.kep));
     main.querySelectorAll('[data-mo]').forEach(b => b.onclick = () => { S.o = b.dataset.mo; H.save(); again(key); });
+  }
+  // egy kép nagyban, lapozva; Esc vagy a háttér bezárja
+  function big(shots, i) {
+    const d = document.createElement('dialog'); d.className = 'mq-big'; d.setAttribute('aria-label', 'Kép nagyban');
+    const show = () => { const [c, who] = shots[i]; d.innerHTML = `<img src="${IMG('u:' + c[0], 1600)}" alt=""><p><b>${c[1]}${who ? ', ' + who : ''}</b> ${c[2]}</p><button class="x" aria-label="Bezárás">×</button><button class="p" aria-label="Előző">‹</button><button class="n" aria-label="Következő">›</button>`; };
+    const go = k => { i = (i + k + shots.length) % shots.length; show(); };
+    d.onclick = e => { const b = e.target.closest('button'); if (!b) { if (e.target === d) d.close(); return; } b.className === 'x' ? d.close() : go(b.className === 'n' ? 1 : -1); };
+    d.onkeydown = e => { if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1); };
+    let x0 = null; d.ontouchstart = e => { x0 = e.touches[0].clientX; }; d.ontouchend = e => { const m = e.changedTouches[0].clientX - x0; if (Math.abs(m) > 50) go(m < 0 ? 1 : -1); };
+    const off = () => d.close(); addEventListener('hashchange', off);
+    d.onclose = () => { removeEventListener('hashchange', off); d.remove(); };
+    show(); document.body.append(d); d.showModal();
   }
   return { render };
 })();
