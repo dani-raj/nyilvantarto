@@ -104,7 +104,7 @@ window.Utak = (() => {
       <div class="ut-ds">${UT.dests.map(x => { const fits = UT.combos.some(k => k.d[x.id] && calc(cur(k)).total <= S.budget); return `<button class="ut-d ${x.id === S.d ? 'on' : ''} ${fits ? '' : 'dim'}" data-dest="${x.id}" aria-pressed="${x.id === S.d}"><span class="ut-di" style="background-image:url('${IMG(x.img, 600)}')"></span><span class="ut-db"><b>${x.name}</b><span>${x.tag}</span><small>repjegy ${from(x.id).join('<br>')}</small></span></button>`; }).join('')}</div>
       <label class="ut-bud"><span>Belefér ennyibe, hármunknak mindennel</span><input type="range" id="utb" min="1500000" max="4000000" step="50000" value="${S.budget}"><b id="utbv">${m(S.budget)}</b></label>
 
-      <h2 class="ut-q">${dest(S.d).name} – önmagában vagy valamivel együtt?</h2>
+      <h2 class="ut-q">${dest(S.d).name} – ${inD.some(x => x.d[S.d] === 'Önmagában') ? 'önmagában vagy valamivel együtt?' : 'mivel együtt?'}</h2>
       <div class="ut-cs">${inD.map(x => { const k = calc(cur(x)), ov = k.total - S.budget, tg = tags(x.id, list).slice(0, 2); return `<button class="ut-c ${x.id === c.id ? 'on' : ''} ${ov > 0 ? 'dim' : ''}" data-combo="${x.id}" aria-pressed="${x.id === c.id}"><b>${x.d[S.d]}</b><span class="ut-cp">${price(k)}</span><span class="sub">${honnan(orig(x))} · ${k.N} éj</span><span class="ut-tg">${tg.map(t => `<i>${t}</i>`).join('')}${ov > 0 ? `<i class="ov">${m(ov)}-tal a keret fölött</i>` : ''}</span></button>`; }).join('')}</div>
       ${S.d === 'mv' ? '<p class="note">A Maldív-szigetek csak Sri Lankával együtt szerepelnek, ahogy kértétek.</p>' : ''}
 
