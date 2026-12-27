@@ -55,12 +55,23 @@ window.Utak = (() => {
   const toggleFav = v => { S.fav = isFav(v) ? S.fav.filter(k => k.split('~')[0] !== v) : [...S.fav, favKey(v)]; save(); };
   const heart = (v, big) => `<button class="ut-h ${isFav(v) ? 'on' : ''}" data-fav="${v}" aria-pressed="${isFav(v)}" aria-label="${isFav(v) ? 'Levétel a közös listáról' : 'Mentés a közös listára'}">${isFav(v) ? '♥' : '♡'}${big ? `<span>${isFav(v) ? 'A listán' : 'Mentés'}</span>` : ''}</button>`;
   const clean = k => { const [v, t] = k.split('~'); return V[v] && comboOf(v) ? v + '~' + ([0, 1, 2].includes(+t) ? +t : 1) : null; };
+  // üzenetek a közös listán: a linkben utaznak; egy ember egy úthoz egy mondatot ír, az újabb nyer, az üres törlést jelent
+  S.uz = Array.isArray(S.uz) ? S.uz : []; S.nev = typeof S.nev === 'string' ? S.nev : '';
+  const esc = t => String(t).replace(/[&<>"']/g, x => `&#${x.charCodeAt(0)};`);
+  const putNote = (v, who, t, at) => {
+    who = String(who).trim().slice(0, 20); t = String(t).trim().slice(0, 140); at = +at || 0; if (!V[v] || !comboOf(v) || !who) return;
+    const o = S.uz.find(n => n[0] === v && n[1].toLowerCase() === who.toLowerCase());
+    if (o) { if (at > o[3]) { o[2] = t; o[3] = at; } } else if (S.uz.length < 80) S.uz.push([v, who, t, at]);
+  };
+  const enc = a => btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(a)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  const dec = t => JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.replace(/-/g, '+').replace(/_/g, '/')), x => x.charCodeAt(0))));
   function applyQuery(q) {
-    const f = new URLSearchParams(q).get('lista'); if (!f) return false;
+    const P = new URLSearchParams(q), f = P.get('lista'); if (!f) return false;
+    try { const a = dec(P.get('uz') || 'W10'); if (Array.isArray(a)) a.slice(0, 80).forEach(n => { if (Array.isArray(n)) putNote(...n); }); } catch { /* sérült link: a lista üzenetek nélkül jön át */ }
     const had = S.fav.map(k => k.split('~')[0]); f.split(',').map(clean).filter(Boolean).forEach(k => { if (!had.includes(k.split('~')[0])) { S.fav.push(k); had.push(k.split('~')[0]); } });
     save(); return true;
   }
-  const share = () => `${location.origin}${location.pathname}#/hasonlit?lista=${S.fav.join(',')}`;
+  const share = () => `${location.origin}${location.pathname}#/hasonlit?lista=${S.fav.join(',')}${(u => u.length ? '&uz=' + enc(u) : '')(S.uz.filter(n => isFav(n[0])))}`;
   function toast(t) { let e = document.getElementById('ut-toast'); if (!e) { e = document.createElement('div'); e.id = 'ut-toast'; e.setAttribute('role', 'status'); document.body.appendChild(e); } e.textContent = t; e.classList.add('on'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('on'), 2600); }
   async function send(url, title) {
     if (navigator.share && matchMedia('(pointer: coarse)').matches) { try { await navigator.share({ title, url }); return; } catch (e) { if (e.name === 'AbortError') return; } }
@@ -82,24 +93,33 @@ window.Utak = (() => {
   const foot = '<p class="ut-foot"><a href="#/archivum">Régi kutatások</a></p>';
   const opens = new Set(); let openFor = null;
   function render(main, id) { if (id && combo(id)) trip(main, id); else home(main); }
+  // színvilág: a teljes oldal (menü, gombok, háttér) az aktuális úthoz igazodik
+  const world = w => { const e = document.documentElement; if (w) e.dataset.w = w; else delete e.dataset.w; };
+  const daysTo = X => { const [, h, n] = X.fl.legs[0].d.match(/(febr|márc)\D+(\d+)/); return Math.ceil((new Date(2027, h === 'febr' ? 1 : 2, +n) - Date.now()) / 864e5); };
+  const left = X => { const n = daysTo(X); return n > 0 ? `még ${n} nap az indulásig` : ''; };
   function home(main) {
-    leave();
-    const inD = UT.combos.filter(x => x.d[S.d]), O = ['BUD', 'VIE'];
+    leave(); world('home');
+    const inD = UT.combos.filter(x => x.d[S.d]), O = ['BUD', 'VIE'], D = dest(S.d);
     const from = dd => { const b = UT.combos.filter(x => x.d[dd]).flatMap(x => O.map(k => calc(cur(x, k)))).sort((a, z) => a.total - z.total)[0]; return `${m(shown(b))}-tól, ${honnan(originOf(b.v))}`; };
-    main.innerHTML = `<div class="ut" data-nopp data-uj>
-      <header class="ut-top"><div class="kicker">2027. február · két hét · hármasban</div><h1>Hová menjünk?</h1></header>
-      <div class="ut-ds">${UT.dests.map(x => `<button class="ut-d ${x.id === S.d ? 'on' : ''}" data-dest="${x.id}" aria-pressed="${x.id === S.d}"><span class="ut-di" style="background-image:url('${IMG(x.img, 600)}')"></span><span class="ut-db"><b>${x.name}</b><span>${x.tag}</span><small>${from(x.id)}</small></span></button>`).join('')}</div>
-      <h2 class="ut-q">${dest(S.d).name} – ${inD.some(x => x.d[S.d] === 'Önmagában') ? 'önmagában vagy valamivel együtt?' : 'mivel együtt?'}</h2>
-      <div class="ut-cs">${inD.map(x => { const T = H3T[x.t], rs = O.map(k => calc(cur(x, k))), lo = Math.min(...rs.map(r => r.total)); return `<a class="ut-c" href="#/ut/${x.id}"><span class="ut-ci" style="background-image:url('${IMG(T.card || T.hero || T.moments[0][0], 600)}')"></span><span class="ut-cb"><b>${x.d[S.d]}</b><span class="ut-cw">${x.why}</span>${rs.map(r => `<span class="ut-cl ${r.total === lo ? 'lo' : ''}"><span>${honnan(originOf(r.v))}</span><em>${m(shown(r))}</em></span>`).join('')}</span></a>`; }).join('')}</div>
+    if (!main.querySelector('.ut-bg')) main.innerHTML = `<div class="ut ut-home" data-nopp data-uj><div class="ut-bg" aria-hidden="true">${UT.dests.map(x => `<i data-bg="${x.id}"></i>`).join('')}</div><div class="ut-w ut-stage"></div></div>`;
+    const paint = b => { if (!b.style.backgroundImage) b.style.backgroundImage = `url('${IMG(dest(b.dataset.bg).img, innerWidth * Math.min(devicePixelRatio, 2) > 1500 ? 2200 : 1400)}')`; }, bgs = [...main.querySelectorAll('[data-bg]')];
+    bgs.forEach(b => { if (b.dataset.bg === S.d) paint(b); b.classList.toggle('on', b.dataset.bg === S.d); });
+    setTimeout(() => { bgs.forEach(paint); const b = main.querySelector('.ut-bg'); if (b) b.classList.add('kesz'); }, 600);
+    const st = main.querySelector('.ut-stage'), sx = st.querySelector('.ut-ds') ? st.querySelector('.ut-ds').scrollLeft : 0;
+    st.innerHTML = `<header><div class="kicker">2027. február · két hét · hármasban</div><h1>Hová menjünk?</h1></header>
+      <div class="ut-ds">${UT.dests.map(x => `<button class="ut-d ${x.id === S.d ? 'on' : ''}" data-dest="${x.id}" aria-pressed="${x.id === S.d}"><span class="ut-di" style="background-image:url('${IMG(x.img, 160)}')"></span><b>${x.name}</b></button>`).join('')}</div>
+      <div class="ut-name"><h2>${D.name}</h2><p>${D.tag}</p><p class="ut-from">${from(D.id)}</p></div>
+      <h3 class="ut-q">${inD.some(x => x.d[S.d] === 'Önmagában') ? 'Önmagában vagy valamivel együtt?' : 'Mivel együtt?'}</h3>
+      <div class="ut-cs">${inD.map(x => { const rs = O.map(k => calc(cur(x, k))), lo = Math.min(...rs.map(r => r.total)); return `<a class="ut-c" href="#/ut/${x.id}"><b>${x.d[S.d]}</b><span class="ut-cw">${x.why}</span>${rs.map(r => `<span class="ut-cl ${r.total === lo ? 'lo' : ''}"><span>${honnan(originOf(r.v))}</span><em>${m(shown(r))}</em></span>`).join('')}</a>`; }).join('')}</div>
       <p class="note">Repjegy, szállás, étkezés és programok együtt, ${VX[view()]}. A bécsi kijutás nincs benne.</p>
-      <p class="ut-mo"><span class="sub">További úti célok, novemberi árakkal, ellenőrizetlen járatokkal:</span> ${UT.more.map(x => `<a href="#/${x[1]}">${x[0]}</a>`).join(' · ')}</p>${foot}</div>`;
+      <p class="ut-mo"><span class="sub">További úti célok, novemberi árakkal, ellenőrizetlen járatokkal:</span> ${UT.more.map(x => `<a href="#/${x[1]}">${x[0]}</a>`).join(' · ')}</p>${foot}`;
     main.querySelectorAll('[data-dest]').forEach(b => b.onclick = () => { S.d = b.dataset.dest; save(); const y = scrollY; home(main); scrollTo({ top: y, behavior: 'instant' }); });
-    const ds = main.querySelector('.ut-ds'), dn = ds.querySelector('.on'); ds.scrollLeft = dn.offsetLeft - ds.offsetLeft - (ds.clientWidth - dn.offsetWidth) / 2;
+    const ds = main.querySelector('.ut-ds'), dn = ds.querySelector('.on'); ds.scrollLeft = sx; ds.scrollTo({ left: dn.offsetLeft - ds.offsetLeft - (ds.clientWidth - dn.offsetWidth) / 2, behavior: sx ? 'smooth' : 'instant' });
   }
 
   // ── egy út ──
   function trip(main, id) {
-    S.c = id; if (!combo(id).d[S.d]) S.d = Object.keys(combo(id).d)[0]; save();
+    world(combo(id).t); S.c = id; if (!combo(id).d[S.d]) S.d = Object.keys(combo(id).d)[0]; save();
     if (openFor !== id) { opens.clear(); openFor = id; }
     const c = combo(id), vid = cur(c), o = orig(c), r = calc(vid), X = r.X, T = H3T[c.t];
     const row = (k, name, sum, body) => `<details class="ut-r" data-row="${k}" ${opens.has(k) ? 'open' : ''}><summary><b>${name}</b><span>${sum}</span></summary><div class="ut-rb">${body}</div></details>`;
@@ -115,14 +135,14 @@ window.Utak = (() => {
     const days = `<div class="h3-map" id="h3map" role="img" aria-label="${c.name} útvonala térképen"></div><div class="h3-days"><ol>${X.days.map(x => `<li class="${x[1]}"><b>${x[0]}</b><span>${x[2]}</span></li>`).join('')}</ol></div>
       ${T.video ? `<div class="h3-vid"><button class="h3-vp" data-yt="${T.video.id}" aria-label="Videó lejátszása: ${T.video.t}" style="background-image:url('https://i.ytimg.com/vi/${T.video.id}/hqdefault.jpg')"><span>▶</span></button><div class="h3-vt"><b>${T.video.t}</b><p>${T.video.x}</p><span class="sub">${T.video.who} · ${T.video.len} · ${T.video.lang} nyelvű · YouTube</span></div></div>` : ''}`;
 
-    main.innerHTML = `<div class="h3 ut" data-nopp data-uj style="--h3a:${T.a};--h3b:${T.b}">
-      <p class="ut-back"><a href="#/">← Összes út</a></p>
-      <div class="ut-hero"><img src="${IMG(T.hero || T.moments[0][0], 1400)}" alt=""><div><h1>${c.name}</h1><p>${T.promise}</p></div><div class="ut-ha">${heart(vid, 1)}<button class="ut-h" data-share><span>Küldés</span></button></div></div>
+    main.innerHTML = `<div class="h3 ut ut-trip" data-nopp data-uj style="--h3a:${T.a};--h3b:${T.b}">
+      <div class="ut-hero"><img src="${IMG(T.hero || T.moments[0][0], 1800)}" alt=""><p class="ut-back"><a href="#/">← Összes út</a></p><div class="ut-ha">${heart(vid, 1)}<button class="ut-h" data-share><span>Küldés</span></button></div><div class="ut-ht"><span class="ut-hk">${[X.dates, left(X)].filter(Boolean).join(' · ')}</span><h1>${c.name}</h1><p>${T.promise}</p></div></div>
+      <div class="ut-w">
       <div class="ut-pr card"><div><span class="sub">${honnan(o)}, ${X.dates}</span><b class="ut-big">${ft(shown(r))}</b><span class="sub">${VX[view()]}</span></div>
         <table class="az-sum"><tbody><tr><td>Repülőjegyek<small>egy felnőtt jegye Oli nélkül: ${r.ap ? 'kb. ' : ''}${ft(r.ad)}</small></td><td class="r">${ft(sh(r.fl))}</td></tr><tr><td>Szállás, ${r.N} éj</td><td class="r">${ft(sh(r.stay))}</td></tr><tr><td>Étkezés, közlekedés, programok (becslés)</td><td class="r">${ft(sh(r.other))}</td></tr></tbody></table>
         ${X.miss ? `<p class="note">${X.miss}</p>` : ''}</div>
       <p class="ut-rt">${route}</p>
-      <div class="ut-mm">${(T.moments.length > 4 ? [...T.moments.slice(0, 3), T.moments[T.moments.length - 1]] : T.moments).map(x => `<figure><img src="${IMG(x[0], 600)}" alt="" loading="lazy"><figcaption><b>${x[1]}</b><span>${x[2]}</span></figcaption></figure>`).join('')}</div>
+      <div class="ut-mm">${(T.moments.length > 4 ? [...T.moments.slice(0, 3), T.moments[T.moments.length - 1]] : T.moments).map(x => `<figure><img src="${IMG(x[0], 800)}" alt="" loading="lazy"><figcaption><b>${x[1]}</b><span>${x[2]}</span></figcaption></figure>`).join('')}</div>
 
       <section class="ut-sec"><h2>Honnan mennyi?</h2>
         <div class="ut-or">${Object.keys(UT.origins).map(k => {
@@ -139,7 +159,7 @@ window.Utak = (() => {
       </section>
 
       <section class="ut-sec"><h2>Mihez képest?</h2><div class="ut-k3">${near(c).map(x => `<a href="#/ut/${x.c.id}"><b>${x.c.name}</b><em>${m(shown(x.r))}</em><span class="sub">${honnan(originOf(x.r.v))} · leghosszabb repülés ${durT(x.r.max)}</span><span>${x.c.why}</span></a>`).join('')}</div></section>
-      <p class="note">Képek: Wikimedia Commons.</p>${foot}</div>`;
+      <p class="note">Képek: Wikimedia Commons és Unsplash (${UT.photographers.join(', ')}).</p>${foot}</div></div>`;
 
     bind(main, r, c); bar(r);
     const map = () => Harom.drawMap(r, { id: c.t });
@@ -190,9 +210,16 @@ window.Utak = (() => {
     leave(); const list = all().sort((a, b) => a.r.total - b.r.total), favs = S.fav.map(k => k.split('~')).filter(k => V[k[0]] && comboOf(k[0])).map(([v, t]) => calc(v, +t));
     main.innerHTML = `<div class="ut" data-nopp data-uj><header class="ut-top"><h1>Összehasonlítás</h1></header>
       <section class="ut-sec first"><div class="ut-sh"><h2>Közös lista</h2>${favs.length ? '<button class="btn" id="utsend">Lista elküldése</button>' : ''}</div>
-        ${favs.length ? `<p class="sub">Aki megnyitja a linket, ugyanezeket az utakat látja a saját listáján.</p><div class="ut-fs">${favs.map(r => { const c = comboOf(r.v), T = H3T[c.t]; return `<div class="ut-f"><button class="ut-fi" data-open="${r.v}" data-t="${r.tt}" aria-label="${c.name} megnyitása" style="background-image:url('${IMG(T.hero || T.moments[0][0], 600)}')"></button>${heart(r.v)}<b>${c.name}</b><span class="ut-cp">${m(shown(r))}</span><dl><dt>Honnan</dt><dd>${honnan(originOf(r.v))}</dd><dt>Mikor</dt><dd>${r.X.dates}</dd><dt>Szállás</dt><dd>${r.X.tiers[r.tt].toLowerCase()}</dd><dt>Leghosszabb út</dt><dd>${durT(r.max)}</dd><dt>Éjszakák</dt><dd>${where(r)}</dd></dl><button class="btn ghost" data-open="${r.v}" data-t="${r.tt}">Megnézem</button></div>`; }).join('')}</div>` : '<p class="sub">Még üres. A szívecskével bármelyik utat ide mentheted, aztán egy linkkel átküldheted a listát.</p>'}</section>
+        ${favs.length ? `<p class="sub">Írjatok egy-egy mondatot az utakhoz, aztán küldjétek el a listát. Az új üzenetek mindig a linkkel jutnak át a másikhoz.</p><label class="ut-nv"><span>A neved</span><input id="utnev" maxlength="20" value="${esc(S.nev)}" autocomplete="off"></label><div class="ut-fs">${favs.map(r => { const c = comboOf(r.v), T = H3T[c.t]; return `<div class="ut-f"><button class="ut-fi" data-open="${r.v}" data-t="${r.tt}" aria-label="${c.name} megnyitása" style="background-image:url('${IMG(T.hero || T.moments[0][0], 600)}')"></button>${heart(r.v)}<b>${c.name}</b><span class="ut-cp">${m(shown(r))}</span>${left(r.X) ? `<span class="sub">${left(r.X)}</span>` : ''}${S.uz.filter(n => n[0] === r.v && n[2]).map(n => `<blockquote>„${esc(n[2])}”<cite>${esc(n[1])}</cite></blockquote>`).join('')}<form class="ut-uf" data-uz="${r.v}"><input maxlength="140" placeholder="${S.nev && S.uz.some(n => n[0] === r.v && n[2] && n[1].toLowerCase() === S.nev.toLowerCase()) ? 'Átírom az enyémet' : 'Miért ez?'}" aria-label="Üzenet ehhez: ${c.name}"><button class="btn">Mentés</button></form><dl><dt>Honnan</dt><dd>${honnan(originOf(r.v))}</dd><dt>Mikor</dt><dd>${r.X.dates}</dd><dt>Szállás</dt><dd>${r.X.tiers[r.tt].toLowerCase()}</dd><dt>Leghosszabb út</dt><dd>${durT(r.max)}</dd><dt>Éjszakák</dt><dd>${where(r)}</dd></dl><button class="btn ghost" data-open="${r.v}" data-t="${r.tt}">Megnézem</button></div>`; }).join('')}</div>` : '<p class="sub">Még üres. A szívecskével bármelyik utat ide mentheted, aztán egy linkkel átküldheted a listát.</p>'}</section>
       <section class="ut-sec"><div class="ut-sh"><h2>Minden út egymás mellett</h2><div class="seg" role="group">${['BUD', 'VIE'].map(k => `<button data-co="${k}" class="${(S.o === 'VIE' ? 'VIE' : 'BUD') === k ? 'on' : ''}">${honnan(k)}</button>`).join('')}</div></div><p class="sub">${VN[view()]}: ${VX[view()]}. Szállás: ${['kedvező', 'kényelmes', 'prémium'][S.tier]}.</p><label class="ut-bud"><span>Belefér ennyibe, hármunknak mindennel</span><input type="range" id="utb" min="1500000" max="4000000" step="50000" value="${S.budget}"><b id="utbv">${m(S.budget)}</b></label>${table(list)}</section>${foot}</div>`;
     common(main, () => compare(main));
+    const nv = main.querySelector('#utnev'); if (nv) nv.onchange = () => { S.nev = nv.value.trim(); save(); };
+    main.querySelectorAll('[data-uz]').forEach(f => f.onsubmit = e => {
+      e.preventDefault(); const v = f.dataset.uz, t = f.querySelector('input').value; S.nev = nv.value.trim();
+      if (!S.nev) { nv.focus(); toast('Előbb írd be a neved a lista tetején'); return; }
+      if (!t.trim() && !S.uz.some(n => n[0] === v && n[2] && n[1].toLowerCase() === S.nev.toLowerCase())) return;
+      putNote(v, S.nev, t, Date.now()); save(); const y = scrollY; compare(main); scrollTo({ top: y, behavior: 'instant' }); toast(t.trim() ? 'Mentve. Küldd el a listát, hogy a másik is lássa' : 'Az üzeneted törölve');
+    });
     const sb = main.querySelector('#utsend'); if (sb) sb.onclick = () => send(share(), 'Közös utazási lista');
     main.querySelectorAll('[data-co]').forEach(b => b.onclick = () => { S.o = b.dataset.co; save(); compare(main); });
     const ub = main.querySelector('#utb'); ub.oninput = () => { main.querySelector('#utbv').textContent = m(+ub.value); }; ub.onchange = () => { S.budget = +ub.value; save(); const y = scrollY; compare(main); scrollTo({ top: y, behavior: 'instant' }); };
@@ -201,7 +228,7 @@ window.Utak = (() => {
 
   // ── foglalás ──
   function booking(main) {
-    leave(); const c = combo(S.c), r = calc(cur(c)), X = r.X, done = S.bk[r.v] = S.bk[r.v] || {}, names = r.stops.map(x => (place(x).c || '')), has = k => names.includes(k), us = r.stops.some(x => /Miami/.test(x.s.n));
+    leave(); world(combo(S.c).t); const c = combo(S.c), r = calc(cur(c)), X = r.X, done = S.bk[r.v] = S.bk[r.v] || {}, names = r.stops.map(x => (place(x).c || '')), has = k => names.includes(k), us = r.stops.some(x => /Miami/.test(x.s.n));
     r.stops.forEach((x, i) => stop(x, i, r));
     const it = (id, h, link, p) => `<div class="ut-bi ${done[id] ? 'done' : ''}"><label><input type="checkbox" data-bk="${id}" ${done[id] ? 'checked' : ''}><span>${h}</span></label>${p ? `<b class="num">${p}</b>` : ''}${link ? `<a href="${link}" target="_blank" rel="noopener">Booking →</a>` : ''}</div>`;
     const docs = ['Útlevél mindhármótoknak, az utazás után még legalább 6 hónapig érvényes', us && 'ESTA (USA) mindhármótoknak', X.lon && 'Brit ETA mindhármótoknak', r.v === 'cr-vie' && 'Kanadai eTA a hazaúthoz', has('lk') && 'Sri Lanka: elektronikus beutazási engedély', has('mv') && 'Maldív-szigetek: online utasnyilatkozat indulás előtt', has('th') && 'Thaiföld: online érkezési lap', has('vn') && 'Vietnám: vízumszabályok ellenőrzése'].filter(Boolean);
@@ -214,5 +241,5 @@ window.Utak = (() => {
       <section class="ut-sec"><h2>4. Minden más</h2>${rest.map((t, i) => it('r' + i, t)).join('')}</section>${foot}</div>`;
     main.querySelectorAll('[data-bk]').forEach(b => b.onchange = () => { done[b.dataset.bk] = b.checked ? 1 : 0; save(); b.closest('.ut-bi').classList.toggle('done', b.checked); });
   }
-  return { render, compare, booking, leave, applyQuery, applyTrip, calc, S };
+  return { render, world, compare, booking, leave, applyQuery, applyTrip, calc, S };
 })();

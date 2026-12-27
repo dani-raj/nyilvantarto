@@ -97,7 +97,7 @@
     history.replaceState(null, '', '#' + (MOVED[id] || '/'));
   }
   async function route() {
-    redirectOld();
+    redirectOld(); Utak.world('');
     hideTip();
     document.getElementById('side').classList.remove('open');
     let full = location.hash.replace(/^#/, '') || '/';

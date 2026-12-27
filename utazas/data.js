@@ -2,7 +2,7 @@
 // Forrás: négy kutatási összefoglaló (Skyscanner + Booking.com keresések, 2026. nov. 28.)
 // Minden összeg a teljes háromfős családra (2 felnőtt + 1 hároméves) vonatkozik, ha nincs másként jelölve.
 
-const IMG = (file, w = 1000) =>
+const IMG = (file, w = 1000) => file.startsWith('u:') ? `https://images.unsplash.com/photo-${file.slice(2)}?w=${w}&q=72&auto=format&fit=crop` :
   'https://en.wikipedia.org/wiki/Special:FilePath/' + encodeURIComponent(file) + '?width=' + w;
 
 // Booking.com szállás-link (követőparaméterek nélkül)
