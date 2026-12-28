@@ -119,11 +119,18 @@ window.Utak = (() => {
     const ds = main.querySelector('.ut-ds'), dn = ds.querySelector('.on'); ds.scrollLeft = sx; ds.scrollTo({ left: dn.offsetLeft - ds.offsetLeft - (ds.clientWidth - dn.offsetWidth) / 2, behavior: sx ? 'smooth' : 'instant' });
   }
 
+  // Monteverdével vagy nélküle: éjszakasávok, két kártya
+  function monte(vid) {
+    const M = UT.monte, d = calc('mcr-mv').total - calc('mcr-ve').total;
+    return `<section class="ut-sec"><h2>Mire megy el a 13 éjszaka?</h2><div class="ut-sv">${M.sav.map(([n, l, v]) => `<div class="${v && v === vid ? 'on' : ''}"><b>${n}</b><span>${l.map(x => `<i class="${x[2]}" style="flex:${x[1]}"><em>${x[1]}</em><small>${x[0]}</small></i>`).join('')}</span></div>`).join('')}</div>
+      <h2 class="ut-h2">Monteverdével vagy nélküle?</h2><div class="ut-mi">${M.ut.map(([v, n, im, t, h, p]) => `<button data-var="${v}" class="${v === vid ? 'on' : ''}" aria-pressed="${v === vid}"><img src="${IMG(im, 800)}" alt="" loading="lazy"><span><b>${n}</b><em>${m(shown(calc(v)))}</em><small>${h} autózás · sofőrrel kb. ${num(sh(p) / 1000)} ezer Ft</small>${t}</span></button>`).join('')}</div>
+      <p class="note">${Math.abs(d) < 60000 ? 'Árban szinte mindegy: ' : ''}Monteverdével a szállás olcsóbb, a sofőr drágább. A sofőrár egy helyi cég 2026-os árlistájából van (egy másik cég ára hasonló), adóval és gyereküléssel, az egész autóra. Ha végig sofőrrel mentek, a helyi költség inkább a becslés teteje lesz: számoljatok még kb. ${num(sh(100000) / 1000)} ezer Ft-tal.</p></section>`;
+  }
   // Miami az elején vagy a végén, és a hat időpont
   function miami(vid) {
     const M = UT.miami, mn = Math.min(...M.ido.map(x => x[1])), mx = Math.max(...M.ido.map(x => x[1]));
     const url = x => FLM([['BUD', 'SJO', '2027-' + x[2]], ['MIA', 'BUD', '2027-' + x[3]]]);
-    return `<section class="ut-sec"><h2>Miami az elején vagy a végén?</h2><div class="ut-mi">${M.ut.map(([v, n, im, t]) => { const q = calc(v); return `<button data-var="${v}" class="${v === vid ? 'on' : ''}" aria-pressed="${v === vid}"><img src="${IMG(im, 800)}" alt="" loading="lazy"><span><b>${n}</b><em>${m(shown(q))}</em><small>${V[v].dates} · repjegy ${m(sh(q.fl))}</small>${t}</span></button>`; }).join('')}</div>
+    return `<section class="ut-sec"><h2>Miami az elején vagy a végén?</h2><div class="ut-mi kis">${M.ut.map(([w, n, im, t]) => { const v = w === 'mcr-ve' && vid === 'mcr-mv' ? vid : w, q = calc(v); return `<button data-var="${v}" class="${v === vid ? 'on' : ''}" aria-pressed="${v === vid}"><img src="${IMG(im, 800)}" alt="" loading="lazy"><span><b>${n}</b><em>${m(shown(q))}</em><small>${V[v].dates} · repjegy ${m(sh(q.fl))}</small>${t}</span></button>`; }).join('')}</div>
       <h3 class="ut-mh">Mikor olcsóbb a repjegy?</h3><p class="sub">Miami a végén, délelőtti indulással, ${VX[view()]}.</p>
       <div class="ut-md">${M.ido.map(x => `<a href="${url(x)}" target="_blank" rel="noopener" class="${x[1] === mn ? 'lo' : ''}"><b>${x[0]}</b><i><u style="width:${Math.round(x[1] / mx * 100)}%"></u></i><em>${m(sh(x[1]))}</em>${x[4] ? `<small>${x[4]}</small>` : ''}</a>`).join('')}</div>
       <p class="note">Dec. 28-i Booking-árak két jeggyel: a hosszú utak egyben, a San José–Miami járat külön. A link a hosszú utakat nyitja meg.</p>
@@ -146,7 +153,7 @@ window.Utak = (() => {
       <p class="note">${X.fl.note}</p>`;
     const stays = `${seg('tier', X.tiers.map((n, i) => [i, n]), r.tt)}${X.alt ? `<label class="h3-tg"><input type="checkbox" id="utalt" ${S.alt[vid] ? 'checked' : ''}> ${X.alt.label}</label>${S.alt[vid] ? `<p class="note">${X.alt.note}</p>` : ''}` : ''}
       <div class="h3-stops">${r.stops.map((x, i) => stop(x, i, r)).join('')}</div>${X.note ? `<p class="note">${X.note}</p>` : ''}`;
-    const days = `<div class="h3-map" id="h3map" role="img" aria-label="${c.name} útvonala térképen"></div><div class="h3-days"><ol>${X.days.map(x => `<li class="${x[1]}"><b>${x[0]}</b><span>${x[2]}</span></li>`).join('')}</ol></div>
+    const days = `<div class="h3-map" id="h3map" role="img" aria-label="${c.name} útvonala térképen"></div>${c.t === 'mcr' ? '<p class="note">A térkép a Costa Rica-i megállókat mutatja, Miami innen három óra repülés észak felé.</p>' : ''}<div class="h3-days"><ol>${X.days.map(x => `<li class="${x[1]}"><b>${x[0]}</b><span>${x[2]}</span></li>`).join('')}</ol></div>
       ${T.video ? `<div class="h3-vid"><button class="h3-vp" data-yt="${T.video.id}" aria-label="Videó lejátszása: ${T.video.t}" style="background-image:url('https://i.ytimg.com/vi/${T.video.id}/hqdefault.jpg')"><span>▶</span></button><div class="h3-vt"><b>${T.video.t}</b><p>${T.video.x}</p><span class="sub">${T.video.who} · ${T.video.len} · ${T.video.lang} nyelvű · YouTube</span></div></div>` : ''}`;
 
     main.innerHTML = `<div class="h3 ut ut-trip" data-nopp data-uj style="--h3a:${T.a};--h3b:${T.b}">
@@ -158,7 +165,7 @@ window.Utak = (() => {
       <p class="ut-rt">${route}</p>
       <div class="ut-mm">${(T.moments.length > 4 ? [...T.moments.slice(0, 3), T.moments[T.moments.length - 1]] : T.moments).map(x => `<figure><img src="${IMG(x[0], 800)}" alt="" loading="lazy"><figcaption><b>${x[1]}</b><span>${x[2]}</span></figcaption></figure>`).join('')}</div>
 
-      ${c.id === 'costa-rica-miami' && o === 'BUD' ? miami(vid) : ''}
+      ${c.id === 'costa-rica-miami' && o === 'BUD' ? monte(vid) + miami(vid) : ''}
       <section class="ut-sec"><h2>Honnan mennyi?</h2>
         <div class="ut-or">${Object.keys(UT.origins).map(k => {
           const v = cheapest(c, k);
@@ -173,6 +180,7 @@ window.Utak = (() => {
         ${row('tud', 'Jó tudni', X.warn ? 'beutazás, költségek, időjárás' : `${T.cons.length} dolog indulás előtt`, `${X.warn ? `<div class="warn">${X.warn}</div>` : ''}<ul class="ut-ul">${T.cons.map(x => `<li>${x}</li>`).join('')}</ul><p class="note">${X.sub}</p>`)}
       </section>
 
+      ${c.id === 'costa-rica-miami' && o === 'BUD' ? `<section class="ut-sec"><h2>Olival ezt nyugodtan hagyjátok ki</h2><ul class="ut-ki">${UT.monte.ki.map(x => `<li><b>${x[0]}</b><span>${x[1]}</span></li>`).join('')}</ul></section>` : ''}
       <section class="ut-sec"><h2>Mihez képest?</h2><div class="ut-k3">${near(c).map(x => `<a href="#/ut/${x.c.id}"><b>${x.c.name}</b><em>${m(shown(x.r))}</em><span class="sub">${honnan(originOf(x.r.v))} · leghosszabb repülés ${durT(x.r.max)}</span><span>${x.c.why}</span></a>`).join('')}</div>${MQ[c.id] ? `<p class="ut-vs2"><a href="#/melyik/${MQ[c.id]}">Bangkok, Sri Lanka és Maldív, vagy Miami és Costa Rica? Nézzétek meg egymás mellett →</a></p>` : ''}</section>
       <p class="note">Képek: Wikimedia Commons és Unsplash (${UT.photographers.join(', ')}).</p>${foot}</div></div>`;
 

@@ -1101,3 +1101,13 @@ main:has(.mq) { max-width: none; } .mq { --sa: #994a0b; --sb: #1b6a41; }
 .ut-md a:hover b { text-decoration: underline; } .ut-md b { font-weight: 600; } .ut-md em { font-style: normal; text-align: right; font-variant-numeric: tabular-nums; }
 .ut-md i { height: 8px; border-radius: 99px; background: var(--surface-2); overflow: hidden; } .ut-md u { display: block; height: 100%; border-radius: 99px; background: var(--accent); opacity: .35; } .ut-md .lo u { opacity: 1; } .ut-md .lo em { font-weight: 700; } .ut-md small { grid-column: 2 / -1; font-size: 13px; color: var(--ink-2); }
 @media (max-width: 700px) { .ut-mi { grid-template-columns: 1fr; } .ut-md a { grid-template-columns: 1fr auto; } .ut-md i { grid-column: 1 / -1; grid-row: 2; } .ut-md small { grid-column: 1 / -1; } }
+
+/* Monteverdével vagy nélküle: éjszakasávok, kihagyható programok */
+.ut-sv { display: grid; gap: 14px; margin-top: 12px; } .ut-sv > div { display: grid; grid-template-columns: 210px 1fr; align-items: center; gap: 4px 14px; font-size: 15px; } .ut-sv b { font-weight: 500; } .ut-sv .on b { font-weight: 700; color: var(--accent); }
+.ut-sv span { display: flex; gap: 3px; } .ut-sv i { min-width: 0; padding: 7px 10px; border-radius: 8px; font-style: normal; line-height: 1.25; color: #fff; overflow: hidden; } .ut-sv em { display: block; font: 650 18px/1.1 var(--serif); } .ut-sv small { display: block; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ut-sv .nat { background: #2f6b3a; } .ut-sv .mv { background: #1f6f7a; } .ut-sv .beach { background: #a85a12; } .ut-sv .city { background: #5b4bb5; } .ut-sv .tr { background: #6b665c; }
+.ut-h2 { margin-top: 34px; }
+.ut-mi.kis button { grid-template: none / 130px 1fr; align-items: stretch; } .ut-mi.kis img { height: 100%; aspect-ratio: auto; min-height: 120px; } .ut-mi.kis button > span { padding: 12px 14px; font-size: 14px; } .ut-mi.kis b { font-size: 17px; } .ut-mi.kis em { font-size: 16px; } .ut-mi.kis small { margin-bottom: 4px; }
+.ut-ki { list-style: none; margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px 24px; font-size: 15px; } .ut-ki b { display: block; font-weight: 600; } .ut-ki span { color: var(--ink-2); font-size: 14px; }
+@media (max-width: 1000px) { .ut-sv > div { grid-template-columns: 1fr; } .ut-sv i { padding: 7px 8px; } }
+@media (max-width: 700px) { .ut-sv > div { grid-template-columns: 1fr; } .ut-sv i { padding: 6px 4px 6px 6px; } .ut-sv .mv { min-width: 68px; } .ut-sv small { font-size: 10.5px; letter-spacing: -.02em; white-space: normal; } .ut-mi.kis button { grid-template-columns: 96px 1fr; } .ut-ki { grid-template-columns: 1fr 1fr; gap: 12px 16px; } }

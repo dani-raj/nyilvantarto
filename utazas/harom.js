@@ -434,7 +434,8 @@ window.Harom = (() => {
     const uniq = []; pts.forEach(p => { if (!uniq.length || uniq[uniq.length - 1].ll.join() !== p.ll.join()) uniq.push(p); });
     map = L.map(el, { scrollWheelZoom: false, zoomControl: false, attributionControl: true, dragging: !L.Browser.mobile, tap: false });
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 12, attribution: '© OpenStreetMap' }).addTo(map);
-    map.fitBounds(L.latLngBounds(uniq.map(p => p.ll)), { padding: [36, 36] });
+    const cr = R.id === 'mcr' ? uniq.filter(p => p.c === 'cr') : []; // Miami messze van: a nagyítás a Costa Rica-i megállókhoz igazodik
+    map.fitBounds(L.latLngBounds((cr.length > 2 ? cr : uniq).map(p => p.ll)), { padding: [36, 36] });
     const anim = !matchMedia('(prefers-reduced-motion: reduce)').matches, key = R.id + r.stops.map(x => x.s.n + x.o.g).join(), fresh = Harom._mk !== key; Harom._mk = key;
     const seen = new Set();
     uniq.forEach((p, i) => {
