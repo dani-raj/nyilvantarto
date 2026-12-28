@@ -111,7 +111,7 @@ window.Melyik = (() => {
   // egy kép nagyban, lapozva; Esc vagy a háttér bezárja
   function big(shots, i) {
     const d = document.createElement('dialog'); d.className = 'mq-big'; d.setAttribute('aria-label', 'Kép nagyban');
-    const show = () => { const [c, who] = shots[i]; d.innerHTML = `<img src="${IMG('u:' + c[0], 1600)}" alt=""><p><b>${c[1]}${who ? ', ' + who : ''}</b> ${c[2]}</p><button class="x" aria-label="Bezárás">×</button><button class="p" aria-label="Előző">‹</button><button class="n" aria-label="Következő">›</button>`; };
+    const show = () => { const [c, who] = shots[i]; d.innerHTML = `<img src="${IMG(/\.\w+$/.test(c[0]) ? c[0] : 'u:' + c[0], 1600)}" alt=""><p><b>${c[1]}${who ? ', ' + who : ''}</b> ${c[2]}</p><button class="x" aria-label="Bezárás">×</button><button class="p" aria-label="Előző">‹</button><button class="n" aria-label="Következő">›</button>`; };
     const go = k => { i = (i + k + shots.length) % shots.length; show(); };
     d.onclick = e => { const b = e.target.closest('button'); if (!b) { if (e.target === d) d.close(); return; } b.className === 'x' ? d.close() : go(b.className === 'n' ? 1 : -1); };
     d.onkeydown = e => { if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1); };
@@ -120,5 +120,5 @@ window.Melyik = (() => {
     d.onclose = () => { removeEventListener('hashchange', off); d.remove(); };
     show(); document.body.append(d); d.showModal();
   }
-  return { render };
+  return { render, big };
 })();

@@ -162,7 +162,7 @@ window.Utak = (() => {
       <div class="ut-pr card"><div><span class="sub">${honnan(o)}, ${X.dates}</span><b class="ut-big">${ft(shown(r))}</b><span class="sub">${VX[view()]}</span></div>
         <table class="az-sum"><tbody><tr><td>Repülőjegyek<small>egy felnőtt jegye Oli nélkül: ${r.ap ? 'kb. ' : ''}${ft(r.ad)}</small></td><td class="r">${ft(sh(r.fl))}</td></tr><tr><td>Szállás, ${r.N} éj</td><td class="r">${ft(sh(r.stay))}</td></tr><tr><td>Étkezés, közlekedés, programok (becslés)</td><td class="r">${ft(sh(r.other))}</td></tr></tbody></table>
         ${X.miss ? `<p class="note">${X.miss}</p>` : ''}</div>
-      <p class="ut-rt">${route}</p>
+      <p class="ut-rt">${route}</p>${/^costa/.test(c.id) ? '<p class="ut-crl"><a href="#/costarica">Milyen Costa Rica? Helyek, állatok, strandok képekkel →</a></p>' : ''}
       <div class="ut-mm">${(T.moments.length > 4 ? [...T.moments.slice(0, 3), T.moments[T.moments.length - 1]] : T.moments).map(x => `<figure><img src="${IMG(x[0], 800)}" alt="" loading="lazy"><figcaption><b>${x[1]}</b><span>${x[2]}</span></figcaption></figure>`).join('')}</div>
 
       ${c.id === 'costa-rica-miami' && o === 'BUD' ? monte(vid) + miami(vid) : ''}
@@ -224,7 +224,7 @@ window.Utak = (() => {
     const al = main.querySelector('#utalt'); if (al) al.onchange = () => { S.alt[r.v] = al.checked ? 1 : 0; redo(); };
   }
   function applyTrip(id, q) {
-    const p = new URLSearchParams(q), v = p.get('valtozat'), t = +p.get('szint'); if (!v || !V[v] || !comboOf(v) || comboOf(v).id !== id) return;
+    const p = new URLSearchParams(q), v = p.get('valtozat'), t = p.has('szint') ? +p.get('szint') : null; if (!v || !V[v] || !comboOf(v) || comboOf(v).id !== id) return;
     S.o = originOf(v); S.v[id + S.o] = v; if ([0, 1, 2].includes(t)) S.tier = t; save();
   }
 
@@ -264,6 +264,6 @@ window.Utak = (() => {
       <section class="ut-sec"><h2>4. Minden más</h2>${rest.map((t, i) => it('r' + i, t)).join('')}</section>${foot}</div>`;
     main.querySelectorAll('[data-bk]').forEach(b => b.onchange = () => { done[b.dataset.bk] = b.checked ? 1 : 0; save(); b.closest('.ut-bi').classList.toggle('done', b.checked); });
   }
-  const help = { of: (id, o) => calc(cur(combo(id), o)), m, ft, sh, shown, durT, nev, honnan, save, vx: () => VX[view()] };
+  const help = { of: (id, o, v) => calc(v || cur(combo(id), o)), m, ft, sh, shown, durT, nev, honnan, save, vx: () => VX[view()] };
   return { render, world, compare, booking, leave, applyQuery, applyTrip, calc, S, help };
 })();
