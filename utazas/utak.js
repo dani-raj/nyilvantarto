@@ -264,6 +264,6 @@ window.Utak = (() => {
       <section class="ut-sec"><h2>4. Minden más</h2>${rest.map((t, i) => it('r' + i, t)).join('')}</section>${foot}</div>`;
     main.querySelectorAll('[data-bk]').forEach(b => b.onchange = () => { done[b.dataset.bk] = b.checked ? 1 : 0; save(); b.closest('.ut-bi').classList.toggle('done', b.checked); });
   }
-  const help = { of: (id, o, v) => calc(v || cur(combo(id), o)), m, ft, sh, shown, durT, nev, honnan, save, vx: () => VX[view()] };
+  const help = { of: (id, o, v) => calc(v || cur(combo(id), o)), m, ft, sh, shown, durT, nev, honnan, save, send, toast, vx: () => VX[view()] };
   return { render, world, compare, booking, leave, applyQuery, applyTrip, calc, S, help };
 })();

@@ -104,7 +104,7 @@
     document.getElementById('side').classList.remove('open');
     let full = location.hash.replace(/^#/, '') || '/';
     const qi = full.indexOf('?');
-    if (qi >= 0) { const q = full.slice(qi + 1), ut = full.slice(0, qi).match(/^\/ut\/([\w-]+)/); if (ut) Utak.applyTrip(ut[1], q); else if (!Utak.applyQuery(q)) App.applyQuery(q); history.replaceState(null, '', '#' + full.slice(0, qi)); full = full.slice(0, qi); }
+    if (qi >= 0) { const q = full.slice(qi + 1), ut = full.slice(0, qi).match(/^\/ut\/([\w-]+)/); if (ut) Utak.applyTrip(ut[1], q); else if (/^\/costarica$/.test(full.slice(0, qi))) CRTerv.applyQuery(q); else if (!Utak.applyQuery(q)) App.applyQuery(q); history.replaceState(null, '', '#' + full.slice(0, qi)); full = full.slice(0, qi); }
     const path = full;
     const m = path.match(/^\/d\/(\w+)/);
     const sub = path.match(/^\/(\w+)\/([\w-]+)$/);
