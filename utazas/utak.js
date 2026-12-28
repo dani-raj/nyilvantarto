@@ -2,6 +2,7 @@
 window.Utak = (() => {
   const S = Object.assign({ c: 'costa-rica', d: 'cr', o: 'BUD', v: {}, tier: 1, pick: {}, alt: {}, budget: 2500000, fav: [], bk: {} }, (() => { try { return JSON.parse(localStorage.getItem('utak') || '{}'); } catch { return {}; } })());
   const save = () => localStorage.setItem('utak', JSON.stringify(S));
+  if (!S.mv) { delete S.v['costa-rica-miamiBUD']; S.mv = 1; } // új alapváltozat: Miami a végén
   const V = H3.vars, combo = id => UT.combos.find(c => c.id === id), dest = id => UT.dests.find(d => d.id === id);
   if (!combo(S.c)) S.c = 'costa-rica';
   if (!combo(S.c).d[S.d]) S.d = Object.keys(combo(S.c).d)[0];
@@ -16,7 +17,7 @@ window.Utak = (() => {
   const originOf = v => Object.entries(comboOf(v).vars).find(([, l]) => l.includes(v))[0];
   const orig = (c, o = S.o) => c.vars[o] ? o : 'BUD';
   const cur = (c, o = S.o) => { const k = orig(c, o), s = S.v[c.id + k]; return c.vars[k].includes(s) ? s : c.vars[k][0]; };
-  const cheapest = (c, o) => (c.vars[o] || []).slice().sort((a, b) => V[a].fl.tot - V[b].fl.tot)[0];
+  const cheapest = (c, o) => c.def && c.def[o] || (c.vars[o] || []).slice().sort((a, b) => V[a].fl.tot - V[b].fl.tot)[0];
 
   // ── árnézet: all = összesen, oli = egy felnőtt + Oli jegyének fele, vagyis a teljes ár fele ──
   const view = () => window.G && G.view && G.view !== 'all' ? 'oli' : 'all';
@@ -118,6 +119,17 @@ window.Utak = (() => {
     const ds = main.querySelector('.ut-ds'), dn = ds.querySelector('.on'); ds.scrollLeft = sx; ds.scrollTo({ left: dn.offsetLeft - ds.offsetLeft - (ds.clientWidth - dn.offsetWidth) / 2, behavior: sx ? 'smooth' : 'instant' });
   }
 
+  // Miami az elején vagy a végén, és a hat időpont
+  function miami(vid) {
+    const M = UT.miami, mn = Math.min(...M.ido.map(x => x[1])), mx = Math.max(...M.ido.map(x => x[1]));
+    const url = x => FLM([['BUD', 'SJO', '2027-' + x[2]], ['MIA', 'BUD', '2027-' + x[3]]]);
+    return `<section class="ut-sec"><h2>Miami az elején vagy a végén?</h2><div class="ut-mi">${M.ut.map(([v, n, im, t]) => { const q = calc(v); return `<button data-var="${v}" class="${v === vid ? 'on' : ''}" aria-pressed="${v === vid}"><img src="${IMG(im, 800)}" alt="" loading="lazy"><span><b>${n}</b><em>${m(shown(q))}</em><small>${V[v].dates} · repjegy ${m(sh(q.fl))}</small>${t}</span></button>`; }).join('')}</div>
+      <h3 class="ut-mh">Mikor olcsóbb a repjegy?</h3><p class="sub">Miami a végén, délelőtti indulással, ${VX[view()]}.</p>
+      <div class="ut-md">${M.ido.map(x => `<a href="${url(x)}" target="_blank" rel="noopener" class="${x[1] === mn ? 'lo' : ''}"><b>${x[0]}</b><i><u style="width:${Math.round(x[1] / mx * 100)}%"></u></i><em>${m(sh(x[1]))}</em>${x[4] ? `<small>${x[4]}</small>` : ''}</a>`).join('')}</div>
+      <p class="note">Dec. 28-i Booking-árak két jeggyel: a hosszú utak egyben, a San José–Miami járat külön. A link a hosszú utakat nyitja meg.</p>
+      <p class="note"><b>Londonból átszállás nélkül:</b> ${M.lon.map(x => `${x[0].toLowerCase().replace('costa rica', 'Costa Rica').replace('miami', 'Miami')}, ${x[1]}: ${m(sh(x[2]))}`).join('; ')}. Csak repjegy, a londoni kijutás és szállás nélkül. Ezeket a kutatásból vettük át, dec. 28-án a Bookingon nem találtuk meg újra.</p>
+      <p class="note"><b>Bécsből</b> ugyanezekre a napokra 1,20 M Ft a repjegy hármótokra, de Newarkban csak 1 óra 37 perc jut az amerikai beléptetésre és a csomagokra. Olival ez kockázatos, ezért nem számoltunk vele.</p></section>`;
+  }
   const MQ = { 'sri-lanka': 'orszag', 'costa-rica': 'orszag', 'bangkok-sri-lanka': 'varos', 'costa-rica-miami': 'varos', 'sri-lanka-maldiv': 'tenger', 'bangkok-sri-lanka-maldiv': 'tenger' };
   // ── egy út ──
   function trip(main, id) {
@@ -146,6 +158,7 @@ window.Utak = (() => {
       <p class="ut-rt">${route}</p>
       <div class="ut-mm">${(T.moments.length > 4 ? [...T.moments.slice(0, 3), T.moments[T.moments.length - 1]] : T.moments).map(x => `<figure><img src="${IMG(x[0], 800)}" alt="" loading="lazy"><figcaption><b>${x[1]}</b><span>${x[2]}</span></figcaption></figure>`).join('')}</div>
 
+      ${c.id === 'costa-rica-miami' && o === 'BUD' ? miami(vid) : ''}
       <section class="ut-sec"><h2>Honnan mennyi?</h2>
         <div class="ut-or">${Object.keys(UT.origins).map(k => {
           const v = cheapest(c, k);
@@ -153,7 +166,7 @@ window.Utak = (() => {
           const q = calc(v); return `<button class="ut-o ${k === o ? 'on' : ''}" data-or="${k}" aria-pressed="${k === o}"><b>${UT.origins[k]}${v === best ? '<i>legolcsóbb repjegy</i>' : ''}</b><span class="ut-op">${ft(sh(q.fl))}</span><span class="sub">repjegy, ${V[v].dates} · ${q.st ? `legfeljebb ${q.st} átszállás` : 'végig közvetlen'}</span><span class="sub">mindennel ${m(shown(q))}${UT.onote[k] ? ' · ' + UT.onote[k] : ''}</span></button>`; }).join('')}</div></section>
 
       <section class="ut-sec ut-rows">
-        ${c.vars[o].length > 1 ? row('mas', 'Más időpontok', `${c.vars[o].length - 1} másik ${honnan(o)}`, `<div class="ut-vs">${c.vars[o].map(v => { const q = calc(v); return `<button class="h3-v ${v === vid ? 'on' : ''}" data-var="${v}" aria-pressed="${v === vid}"><b>${V[v].dates}</b><span>${V[v].lab && !V[v].lon ? V[v].lab + ' · ' : ''}${V[v].who}</span><span class="sub">repjegy ${ft(sh(q.fl))}${q.early ? ' · korai indulással' : ''}</span></button>`; }).join('')}</div>`) : ''}
+        ${c.vars[o].length > 1 ? row('mas', c.id === 'costa-rica-miami' ? 'Más változatok' : 'Más időpontok', `${c.vars[o].length - 1} másik ${honnan(o)}`, `<div class="ut-vs">${c.vars[o].map(v => { const q = calc(v); return `<button class="h3-v ${v === vid ? 'on' : ''}" data-var="${v}" aria-pressed="${v === vid}"><b>${V[v].dates}</b><span>${V[v].lab && !V[v].lon ? V[v].lab + ' · ' : ''}${V[v].who}</span><span class="sub">repjegy ${ft(sh(q.fl))}${q.early ? ' · korai indulással' : ''}</span></button>`; }).join('')}</div>`) : ''}
         ${row('fl', 'Repülés', `${r.st ? `irányonként legfeljebb ${r.st} átszállás` : 'végig közvetlen'}, leghosszabb ${durT(r.max)}`, flight)}
         ${row('st', 'Szállás és helyek', `${r.stops.length} szállás, ${X.tiers[r.tt].toLowerCase()} · ${ft(sh(r.stay))}`, stays)}
         ${row('nap', 'Napról napra', T.video ? 'térkép, program, videó' : 'térkép és program', days)}
