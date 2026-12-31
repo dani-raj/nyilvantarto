@@ -70,24 +70,42 @@ window.Jaratok = (() => {
     return { t: r.join(' '), rov: rov.join(', '), baj: kelt || ind < FEL || ind - LE >= 30 };
   }
 
-  // ── napi menetrend: csak fentről lefelé kell olvasni ──
-  function menet(v, l, fajta) {
-    const elso = l[0], ut = l[l.length - 1], p0 = perc(elso[2]), be = v.g && fajta === 'oda', sorok = [], add = (i, t, h, c = '', k = '') => sorok.push(`<li class="${c}"><b>${i}${k ? `<small>${k}</small>` : ''}</b><span>${t}</span><em>${h}</em></li>`);
-    if (be) add(ora(p0 - 300), 'Induljatok Bécsbe', 'kb. 3 ó út', 'm');
-    add(ora(Math.round((p0 - 120) / 5) * 5), 'Legyetek kint a reptéren', '', 'm');
-    l.forEach((x, i) => {
-      if (i) { const e = l[i - 1], kulon = /SriLankan/.test(x[0]) && !/SriLankan|QR/.test(e[0]); add('', `Átszállás ${x[1] === 'MLE' ? 'Maléban' : HOL[x[1]]}${kulon ? '<small>külön jegy, újra be kell csekkolni</small>' : ''}`, T(wait(e, x)), 'w'); if (datum(e[4]) !== datum(x[2])) sorok.push(`<li class="d">${nagy(nap(x[2]))}, ${hetnap(x[2])}</li>`); }
-      const mas = datum(x[2]) !== datum(x[4]);
-      add(`${oo(x[2])} – ${oo(x[4])}`, `${HELY[x[1]]} → ${HELY[x[3]]}<small>${x[0]}</small>`, T(dur(x)), 'f', mas ? `${masnap(x[4])} érkezik` : '');
-      if (mas && i < l.length - 1 && datum(x[4]) === datum(l[i + 1][2])) sorok.push(`<li class="d">${nagy(nap(x[4]))}, ${hetnap(x[4])}</li>`);
+  // ── Skyscanner: a keresés az indulási időre szűrve, így csak a kiválasztott járat jön be. Ellenőrizve 2026. dec. 31-én ──
+  const SKY = { 'cr0': [1042408], 'mi0': [865310, 254126], 'mi1': [861125, 254126], 'mi2': [810807, 329814], 'em0': [1090000, 211310], 'em1': [1055100, 211310], 'em2': [1178800, 211310], 'em3': [1299730], 'os0': [985260, 336169], 'os1': [985260, 336169] }; // hármótokra
+  const U0 = v => U.find(u => u.v.includes(v));
+  function jegyek(v) {
+    const u = U0(v), sz = v.g ? [[[v.o[0]], v.b], [[v.o[1]], v.k]] : v.k && v.t.length === 1 ? [[v.o, v.k, v.b]] : v.k ? [[v.o, v.b], [v.k]] : [[v.o, v.b]];
+    return sz.map((s, i) => {
+      const p = s.map(l => [l[0][1], l[l.length - 1][3], datum(l[0][2]), perc(l[0][2])]), retur = p.length === 2 && p[0][0] === p[1][1] && p[0][1] === p[1][0], ap = x => x.toLowerCase(), ym = x => '27' + x.replace('-', '');
+      const ut = p.length === 1 || retur ? `flights/${ap(p[0][0])}/${ap(p[0][1])}/${p.map(x => ym(x[2])).join('/')}/` : `d/${p.map(x => `${ap(x[0])}/2027-${x[2]}/${ap(x[1])}`).join('/')}/`;
+      return { s, mle: !i && /délutáni/.test(v.n) ? oo(v.o[1][4]) : '', ar: SKY[u.id + u.v.indexOf(v)][i], mi: p.length === 1 ? 'egyirányú jegy' : p.length === 3 ? 'egy jegy mindhárom útra' : 'egy jegy az oda- és a hazaútra', url: `https://www.skyscanner.hu/transport/${ut}?adultsv2=2&childrenv2=3&cabinclass=economy${ut[0] === 'f' ? `&rtn=${retur ? 1 : 0}` : ''}&departure-times=${p.map(x => `${x[3] - 2}-${x[3] + 2}`).join(',')}` };
     });
-    if (v.g && fajta === 'haza') add(`kb. ${ora(perc(ut[4]) + 240)}`, 'Otthon vagytok', 'kb. 4 ó Bécsből', 'm');
-    const napk = Math.round((Date.UTC(2027, ...datum(ut[4]).split('-').map((x, i) => i ? +x : x - 1)) - Date.UTC(2027, ...datum(elso[2]).split('-').map((x, i) => i ? +x : x - 1))) / 864e5);
-    const o = fajta === 'kozben' ? null : oli(v, fajta === 'haza');
+  }
+  const idok = s => s.map(l => `${HELY[l[0][1]]} ${oo(l[0][2])}`).join(', ');
+  const skyLink = (j, h) => `<a class="jm-s" href="${j.url}" target="_blank" rel="noopener"><span>Ez a járat a Skyscanneren<small>${j.mi}, indulás: ${idok(j.s)}${j.mle ? `. A listából a Maléba ${j.mle}-kor érkezőt válasszátok.` : ''}</small></span><b>${h.ft(h.sh(j.ar))}</b></a>`;
+
+  // ── napi menetrend: helyi és budapesti idő külön oszlopban ──
+  function menet(v, l, fajta) {
+    const h = H(), elso = l[0], ut = l[l.length - 1], d0 = datum(elso[2]), be = v.g && fajta === 'oda', sorok = [];
+    // percek → óra, és a dátum, ha már nem az indulás napja
+    const cella = (n, k) => { const dt = new Date(n * 6e4), md = `${String(dt.getUTCMonth() + 1).padStart(2, '0')}-${String(dt.getUTCDate()).padStart(2, '0')}`; return `<td data-k="${k}"><b>${ora(n)}</b>${md === d0 ? '' : `<small>${nap(md)}, ${hetnap(md)}</small>`}</td>`; };
+    const ido2 = (ap, n, szov, c = '') => sorok.push(`<tr class="${c}"><th scope="row">${szov}</th>${cella(n + TZ[ap] * 60, 'helyi')}${cella(n + 60, 'budapesti')}</tr>`), koz = (szov, c) => sorok.push(`<tr class="${c}"><td colspan="3">${szov}</td></tr>`);
+    const n0 = utc(elso[1], elso[2]);
+    if (be) ido2('BUD', n0 - 300, 'Induljatok Bécsbe', 'm');
+    ido2(elso[1], Math.round((n0 - 120) / 5) * 5, 'Legyetek kint a reptéren', 'm');
+    l.forEach((x, i) => {
+      if (i) { const e = l[i - 1], kulon = /SriLankan/.test(x[0]) && !/SriLankan|QR/.test(e[0]); koz(`Átszállás ${x[1] === 'MLE' ? 'Maléban' : HOL[x[1]]}: <b>${T(wait(e, x))}</b>${kulon ? '. Külön jegy, újra be kell csekkolni.' : ''}`, 'w'); }
+      ido2(x[1], utc(x[1], x[2]), `Indulás: ${HELY[x[1]]}`, 'f');
+      koz(`Repülés: <b>${T(dur(x))}</b> <small>${x[0]}</small>`, 'r');
+      ido2(x[3], utc(x[3], x[4]), `Érkezés: ${HELY[x[3]]}`, 'f v');
+    });
+    if (v.g && fajta === 'haza') ido2('BUD', utc(ut[3], ut[4]) + 240, 'Otthon vagytok, kb.', 'm');
+    const kul = datum(ut[4]) !== d0, o = fajta === 'kozben' ? null : oli(v, fajta === 'haza'), z = (ap, t) => TZ[ap] === 1 ? '' : 'helyi idő szerint ';
     return `<section class="jm"><h3>${nagy(nap(elso[2]))}, ${hetnap(elso[2])}: ${uti(elso[1])} → ${uti(ut[3])}</h3>
-      <p class="jm-f">${nagy(szak(elso[2]))} ${oo(elso[2])}-kor indul a gépetek${v.g && fajta === 'oda' ? ' Bécsből' : ''}, ${napk ? masnap(ut[4]) : szak(ut[4])} ${oo(ut[4])}-kor ${HOL[ut[3]]} vagytok.</p>
-      <ol>${sorok.join('')}</ol>${l.length > 1 ? `<p class="jm-o">Felszállástól leszállásig összesen <b>${T(sum(l))}</b>.</p>` : ''}${ut[3] === 'LIR' ? '<p class="jm-o">Liberiából a papagayói strandok becslésünk szerint fél–egy óra autóval.</p>' : ''}
-      ${o ? `<p class="jm-a${o.baj ? ' baj' : ''}"><b>Oli alvása</b>${o.t}</p>` : ''}</section>`;
+      <p class="jm-f">${nagy(`${z(elso[1])}${szak(elso[2])}`)} ${oo(elso[2])}-kor indul a gépetek${be ? ' Bécsből' : ''}, ${TZ[elso[1]] === TZ[ut[3]] || fajta !== 'haza' && TZ[elso[1]] !== 1 ? '' : z(ut[3])}${kul ? masnap(ut[4]) : szak(ut[4])} ${oo(ut[4])}-kor ${HOL[ut[3]]} vagytok.</p>
+      <table class="jm-t"><thead><tr><td></td><th scope="col">Helyi idő</th><th scope="col">Budapesti idő</th></tr></thead><tbody>${sorok.join('')}</tbody></table>${l.length > 1 ? `<p class="jm-o">Felszállástól leszállásig összesen <b>${T(sum(l))}</b>.</p>` : ''}${ut[3] === 'LIR' ? '<p class="jm-o">Liberiából a papagayói strandok becslésünk szerint fél–egy óra autóval.</p>' : ''}
+      ${o ? `<p class="jm-a${o.baj ? ' baj' : ''}"><b>Oli alvása</b>${o.t}</p>` : ''}
+      ${jegyek(v).filter(j => j.s.some(q => q.some(x => l.includes(x)))).map(j => skyLink(j, h)).join('')}</section>`;
   }
   const ott = x => `<p class="jm-e"><b>${x[2] ? x[1] - 1 : x[1]} éjszaka ${MARAD[x[0]]}</b><span>${x[2] ? `a ${x[1]}. éjjel már a reptérre mentek` : `${x[1] - 1} teljes nap`}</span></p>`;
 
@@ -104,17 +122,17 @@ window.Jaratok = (() => {
       <p class="jr-p jo">${u.jo}</p><p class="jr-p">${u.de}</p>
       ${u.v.length > 1 ? `<h3>Melyik járattal?</h3><div class="jr-v" role="group" aria-label="${u.n}: járatok">${u.v.map((x, i) => `<button data-ja="${u.id}" data-i="${i}" class="${x === v ? 'on' : ''}" aria-pressed="${x === v}"><span>${x.n}</span><em>${h.ft(h.sh(ara(x)))}</em></button>`).join('')}</div>` : ''}</header>
       ${menet(v, v.o, 'oda')}${ott(v.h[0])}${v.k ? menet(v, v.k, 'kozben') + ott(v.h[1]) : ''}${menet(v, v.b, 'haza')}
-      <section class="jm"><h3>Jegyek</h3><p class="jm-o">Az árra koppintva a Booking keresése nyílik meg, ott a fenti járatszámokat keressétek.</p><div class="jr-t">${v.t.map(t => `<a href="${t[2]()}" target="_blank" rel="noopener"><span>${t[0]}<small>${t[3]}</small></span><b>${h.ft(h.sh(t[1]))}</b></a>`).join('')}</div>
+      <section class="jm"><h3>Jegyek a Bookingon</h3><p class="jm-o">A fenti Skyscanner-linkek rögtön a kiválasztott járatot nyitják meg. Itt ugyanezek a Bookingon, ott a járatszámokat keressétek.</p><div class="jr-t">${v.t.map(t => `<a href="${t[2]()}" target="_blank" rel="noopener"><span>${t[0]}<small>${t[3]}</small></span><b>${h.ft(h.sh(t[1]))}</b></a>`).join('')}</div>
       <p class="jm-o">Leghosszabb repülés: ${T(Math.max(...l.map(dur)))}. Időeltolódás: ${String(t).replace('.', ',')} óra. Ezt válasszátok, ha ${u.ha}</p></section></article>`;
   }
   function render(main) {
     Utak.leave(); Utak.world();
     const draw = () => {
       const sel = U.find(u => u.id === S.sel) || U[0];
-      main.innerHTML = `<div class="ut ja" data-nopp data-uj><header class="ut-top"><h1>Melyik járattal menjünk?</h1><p>Válasszatok egy utat, és lejjebb ott a teljes menetrendje. Minden időpont helyi idő, ahogy a jegyen is.</p></header>
+      main.innerHTML = `<div class="ut ja" data-nopp data-uj><header class="ut-top"><h1>Melyik járattal menjünk?</h1><p>Válasszatok egy utat, és lejjebb ott a teljes menetrendje. A helyi és a budapesti idő külön oszlopban áll.</p></header>
       ${valaszto(sel)}${tabla(sel)}${reszlet(sel)}
       <div class="ja-v"><button class="ct-ks" data-fel>Másik út választása</button><button class="ct-ks" data-jkuld>Link küldése ezekkel a járatokkal</button></div>
-      <p class="note">Booking-árak, 2026. dec. 31-én ellenőrizve, két felnőttre és egy hároméves gyerekre. Az ülésfoglalás nincs benne. A szállás becslés, kényelmes szinten, korábbi keresések éjszakánkénti áraiból. Indulás előtt mindenhol két óra reptéri idővel, Bécsbe három, onnan haza négy órával számoltunk. Oli alvásideje feltételezés: kb. 20:00–6:30.</p></div>`;
+      <p class="note">Fent Booking-árak, a menetrendben Skyscanner-árak, mindkettő 2026. dec. 31-én ellenőrizve, két felnőttre és egy hároméves gyerekre. Az ülésfoglalás nincs benne. A szállás becslés, kényelmes szinten, korábbi keresések éjszakánkénti áraiból. Indulás előtt mindenhol két óra reptéri idővel, Bécsbe három, onnan haza négy órával számoltunk. Oli alvásideje feltételezés: kb. 20:00–6:30.</p></div>`;
       const ujra = (q, fn) => { fn(); save(); const y = scrollY; draw(); scrollTo({ top: y, behavior: 'instant' }); main.querySelector(q).focus({ preventScroll: true }); };
       const gor = e => scrollTo({ top: e.getBoundingClientRect().top + scrollY - 76, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
       main.querySelectorAll('[data-sel]').forEach(b => b.onclick = () => { ujra(`[data-sel="${b.dataset.sel}"]`, () => { S.sel = b.dataset.sel; }); const e = main.querySelector('#menetrend'); if (e.getBoundingClientRect().top > innerHeight * .6) gor(e); });
