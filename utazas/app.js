@@ -43,6 +43,7 @@
   const PAGES = [
     { id: '', name: 'Utak', fn: () => Utak.render(main), main: true, uj: true },
     { id: 'ut', name: 'Utak', fn: id => Utak.render(main, id), uj: true },
+    { id: 'jarat', name: 'Repülőjáratok', fn: () => Jaratok.render(main), main: true, uj: true },
     { id: 'costarica', name: 'Costa Rica', fn: () => CostaRica.render(main), main: true, uj: true },
     { id: 'melyik', name: 'Melyik út legyen?', fn: id => Melyik.render(main, id), main: true, uj: true },
     { id: 'hasonlit', name: 'Összehasonlítás', fn: () => Utak.compare(main), main: true, uj: true },
@@ -104,7 +105,7 @@
     document.getElementById('side').classList.remove('open');
     let full = location.hash.replace(/^#/, '') || '/';
     const qi = full.indexOf('?');
-    if (qi >= 0) { const q = full.slice(qi + 1), ut = full.slice(0, qi).match(/^\/ut\/([\w-]+)/); if (ut) Utak.applyTrip(ut[1], q); else if (/^\/costarica$/.test(full.slice(0, qi))) CRTerv.applyQuery(q); else if (!Utak.applyQuery(q)) App.applyQuery(q); history.replaceState(null, '', '#' + full.slice(0, qi)); full = full.slice(0, qi); }
+    if (qi >= 0) { const q = full.slice(qi + 1), ut = full.slice(0, qi).match(/^\/ut\/([\w-]+)/); if (ut) Utak.applyTrip(ut[1], q); else if (/^\/costarica$/.test(full.slice(0, qi))) CRTerv.applyQuery(q); else if (/^\/jarat$/.test(full.slice(0, qi))) Jaratok.applyQuery(q); else if (!Utak.applyQuery(q)) App.applyQuery(q); history.replaceState(null, '', '#' + full.slice(0, qi)); full = full.slice(0, qi); }
     const path = full;
     const m = path.match(/^\/d\/(\w+)/);
     const sub = path.match(/^\/(\w+)\/([\w-]+)$/);

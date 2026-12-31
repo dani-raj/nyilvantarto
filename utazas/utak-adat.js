@@ -30,7 +30,8 @@ const UT = (() => {
 
   // ── Sri Lanka + Maldív: friss árak ──
   Object.assign(V['slm-bud'], { who: 'Qatar Airways + SriLankan' });
-  Object.assign(V['slm-bud'].fl, { tot: 1400148, ad: 486583, note: 'Mind a három repülés egy jegyben. Ugyanezen az áron van este 18:50-es járat is Maléba, de a szigeti hajó miatt a reggeli a jobb.' });
+  Object.assign(V['slm-bud'].fl, { tot: 1399613, ad: 486404, note: 'Mind a három repülés egy jegyben. Ugyanezen az áron van este 18:50-es járat is Maléba, de a szigeti hajó miatt a reggeli a jobb.' });
+  Object.assign(V['slm-bud'].fl.legs[0], { arr: '01:55', dur: 725 }); V['slm-bud'].chk = '2026-12-31';
   V['slm-bud'].fl.legs[1] = L('febr. 19.', 'Colombo', 'Malé', '07:20', '08:15', 85, 'SriLankan Airlines', 0, '', 0, 'korai kelés');
   Object.assign(V['slm-vie'], { who: 'Austrian + Gulf Air' });
   Object.assign(V['slm-vie'].fl, { tot: 1396549 }); V['slm-vie'].fl.tickets[0].splice(1, 1, 1049547); V['slm-vie'].fl.tickets[0].push(359641); V['slm-vie'].fl.tickets[1].splice(1, 1, 347002); V['slm-vie'].fl.tickets[1].push(119201);
@@ -84,10 +85,10 @@ const UT = (() => {
   const st1 = (n, k, ci, co, x, opts) => ({ n, k, ci: d(ci), co: d(co), x, opts: opts.map(o => h(...o)) });
   ['mcr-bud', 'mcr-a', 'mcr-b'].forEach(k => { V[k].lab = 'Miami oda-vissza'; });
   const CRJ = 'Costa Rica belépéskor kérheti a továbbutazó jegyet, legyen kéznél. ';
-  V['mcr-ve'] = { ...mi, extra: 1, rank: null, score: null, alt: null, chk: '2026-12-28', from: 'Budapest', lab: 'Miami a végén', dates: 'febr. 23. – márc. 9.', who: 'Lufthansa, SWISS + American',
+  V['mcr-ve'] = { ...mi, extra: 1, rank: null, score: null, alt: null, chk: '2026-12-31', from: 'Budapest', lab: 'Miami a végén', dates: 'febr. 23. – márc. 9.', who: 'Lufthansa, SWISS + American',
     sub: 'Tíz éj Costa Rica, aztán három éj Miami. Csak egyszer mentek Miamiba, így nincs hajnali kelés és külön reptéri éj.', warn: CRJ + mi.warn,
     note: 'A szállásárak dec. 28-i Booking-árak ezekre a napokra, hármótokra. Több korábbi kedvencünk ekkor már betelt, ezért itt mások szerepelnek. Miamiban a hotel helyben üdülési díjat is kérhet.',
-    fl: { tot: 1176020, tickets: [['Lufthansa / SWISS, Budapest–San José és Miami–Budapest', 891232, () => FLM([['BUD', 'SJO', d('02-23')], ['MIA', 'BUD', d('03-08')]]), 305494], ['American Airlines, San José–Miami', 284788, () => FLO('SJO', 'MIA', d('03-05')), 100332]],
+    fl: { tot: 1214118, tickets: [['Lufthansa / SWISS, Budapest–San José és Miami–Budapest', 865910, () => FLM([['BUD', 'SJO', d('02-23')], ['MIA', 'BUD', d('03-08')]]), 296638], ['American Airlines, San José–Miami', 348208, () => FLO('SJO', 'MIA', d('03-05')), 123258]],
       legs: [L('febr. 23.', 'Budapest', 'San José', '10:00', '19:15', 975, 'Lufthansa', 1, 'Frankfurt, 2 ó 15 p'), L('márc. 5.', 'San José', 'Miami', '13:29', '17:35', 186, 'American Airlines'), L('márc. 8.', 'Miami', 'Budapest', '19:50', '14:05', 735, 'SWISS', 1, 'Zürich, 1 ó 35 p', 1, 'éjszakai repülés')],
       note: 'A két hosszú utat egy többállomásos jegyként vegyétek meg, a San José–Miami szakaszt külön: egyetlen jegyként jóval drágább. Ezek a legolcsóbb jegytípusok (Light, Basic): kabinbőrönd jár hozzájuk, a feladott poggyász és az egymás melletti ülés általában felár.' },
     stops: [
@@ -169,7 +170,7 @@ const UT = (() => {
     miami: {
       ut: [['mcr-ve', 'A végén', 'Ocean_drive_day_2009j.JPG', 'Mire odaértek, Oli már átállt az ottani időre. Délután repültök San Joséból, és egy nagyváros zárja az utat.'], ['mcr-vo', 'Az elején', 'Lifeguard stand, Miami Beach.jpg', 'Két könnyű nap autózás nélkül, ráhangolódni. A tengerpart marad a végére, de az első napokon Oli hajnalban kel.']],
       // [dátum, repjegy 3 főre, oda, haza, SJO–MIA napja, megjegyzés]
-      ido: [['febr. 5–19.', 1416513, '02-05', '02-18', 'egészen februárban'], ['febr. 7–21.', 1658371, '02-07', '02-20', ''], ['febr. 14–28.', 1718403, '02-14', '02-27', ''], ['febr. 19. – márc. 5.', 1436355, '02-19', '03-04', 'reggel 6:15-ös indulással olcsóbb'], ['febr. 21. – márc. 7.', 1331416, '02-21', '03-06', ''], ['febr. 23. – márc. 9.', 1176020, '02-23', '03-08', 'ezt számoltuk végig']],
+      ido: [['febr. 5–19.', 1416513, '02-05', '02-18', 'egészen februárban'], ['febr. 7–21.', 1658371, '02-07', '02-20', ''], ['febr. 14–28.', 1718403, '02-14', '02-27', ''], ['febr. 19. – márc. 5.', 1436355, '02-19', '03-04', 'reggel 6:15-ös indulással olcsóbb'], ['febr. 21. – márc. 7.', 1331416, '02-21', '03-06', ''], ['febr. 23. – márc. 9.', 1214118, '02-23', '03-08', 'ezt számoltuk végig']],
       lon: [['Costa Rica, aztán Miami', 'febr. 17. – márc. 3.', 1499343], ['Miami, aztán Costa Rica', 'febr. 11–25.', 1661194]],
     },
     more: [['Mexikó', 'd/mexiko'], ['Dominika', 'd/dominika'], ['Barbados', 'd/barbados'], ['Saint Lucia', 'd/saintlucia'], ['Curaçao', 'd/curacao'], ['Dél-Afrika', 'utitervek/af-c'], ['Kenya', 'd/kenya'], ['Zanzibár', 'd/zanzibar']],

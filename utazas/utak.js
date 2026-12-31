@@ -110,6 +110,7 @@ window.Utak = (() => {
     st.innerHTML = `<header><div class="kicker">2027. február · két hét · hármasban</div><h1>Hová menjünk?</h1></header>
       <div class="ut-ds">${UT.dests.map(x => `<button class="ut-d ${x.id === S.d ? 'on' : ''}" data-dest="${x.id}" aria-pressed="${x.id === S.d}"><span class="ut-di" style="background-image:url('${IMG(x.img, 160)}')"></span><b>${x.name}</b></button>`).join('')}</div>
       <div class="ut-name"><h2>${D.name}</h2><p>${D.tag}</p><p class="ut-from">${from(D.id)}</p></div>
+      <a class="ut-jl" href="#/jarat"><span><b>Melyik járattal menjünk?</b>Négy lehetőség pontos időpontokkal és jegyárakkal →</span></a>
       <h3 class="ut-q">${inD.some(x => x.d[S.d] === 'Önmagában') ? 'Önmagában vagy valamivel együtt?' : 'Mivel együtt?'}</h3>
       <div class="ut-cs">${inD.map(x => { const rs = O.map(k => calc(cur(x, k))), lo = Math.min(...rs.map(r => r.total)); return `<a class="ut-c" href="#/ut/${x.id}"><b>${x.d[S.d]}</b><span class="ut-cw">${x.why}</span>${rs.map(r => `<span class="ut-cl ${r.total === lo ? 'lo' : ''}"><span>${honnan(originOf(r.v))}</span><em>${m(shown(r))}</em></span>`).join('')}</a>`; }).join('')}</div>
       <p class="note">Repjegy, szállás, étkezés és programok együtt, ${VX[view()]}. A bécsi kijutás nincs benne.</p>
@@ -133,7 +134,7 @@ window.Utak = (() => {
     return `<section class="ut-sec"><h2>Miami az elején vagy a végén?</h2><div class="ut-mi kis">${M.ut.map(([w, n, im, t]) => { const v = w === 'mcr-ve' && vid === 'mcr-mv' ? vid : w, q = calc(v); return `<button data-var="${v}" class="${v === vid ? 'on' : ''}" aria-pressed="${v === vid}"><img src="${IMG(im, 800)}" alt="" loading="lazy"><span><b>${n}</b><em>${m(shown(q))}</em><small>${V[v].dates} · repjegy ${m(sh(q.fl))}</small>${t}</span></button>`; }).join('')}</div>
       <h3 class="ut-mh">Mikor olcsóbb a repjegy?</h3><p class="sub">Miami a végén, délelőtti indulással, ${VX[view()]}.</p>
       <div class="ut-md">${M.ido.map(x => `<a href="${url(x)}" target="_blank" rel="noopener" class="${x[1] === mn ? 'lo' : ''}"><b>${x[0]}</b><i><u style="width:${Math.round(x[1] / mx * 100)}%"></u></i><em>${m(sh(x[1]))}</em>${x[4] ? `<small>${x[4]}</small>` : ''}</a>`).join('')}</div>
-      <p class="note">Dec. 28-i Booking-árak két jeggyel: a hosszú utak egyben, a San José–Miami járat külön. A link a hosszú utakat nyitja meg.</p>
+      <p class="note">Dec. 28-i Booking-árak két jeggyel (a febr. 23-i induláshoz dec. 31-i): a hosszú utak egyben, a San José–Miami járat külön. A link a hosszú utakat nyitja meg.</p>
       <p class="note"><b>Londonból átszállás nélkül:</b> ${M.lon.map(x => `${x[0].toLowerCase().replace('costa rica', 'Costa Rica').replace('miami', 'Miami')}, ${x[1]}: ${m(sh(x[2]))}`).join('; ')}. Csak repjegy, a londoni kijutás és szállás nélkül. Ezeket a kutatásból vettük át, dec. 28-án a Bookingon nem találtuk meg újra.</p>
       <p class="note"><b>Bécsből</b> ugyanezekre a napokra 1,20 M Ft a repjegy hármótokra, de Newarkban csak 1 óra 37 perc jut az amerikai beléptetésre és a csomagokra. Olival ez kockázatos, ezért nem számoltunk vele.</p></section>`;
   }
