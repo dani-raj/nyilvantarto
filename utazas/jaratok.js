@@ -6,11 +6,11 @@ window.Jaratok = (() => {
   // [járat, honnan, indul, hová, érkezik]
   const A1 = ['LH1333', 'BUD', '02-23 10:00', 'FRA', '02-23 11:45'], SJ = [['LH519', 'SJO', '03-09 21:00', 'FRA', '03-10 14:35'], ['LH1338', 'FRA', '03-10 16:15', 'BUD', '03-10 17:50']];
   const EKB = [['EK649', 'CMB', '03-12 02:40', 'DXB', '03-12 05:45'], ['EK111', 'DXB', '03-12 10:05', 'BUD', '03-12 13:05']], EK1 = ['EK112', 'BUD', '02-26 15:10', 'DXB', '02-26 23:25'];
-  const MC = ['SriLankan', 'MLE', '03-03 15:35', 'CMB', '03-03 17:30'], OSB = [['OS22', 'MLE', '02-16 10:25', 'VIE', '02-16 16:15']], OSM = ['SriLankan', 'MLE', '02-03 15:35', 'CMB', '02-03 17:30'], OSK = [['SriLankan', 'CMB', '02-11 13:30', 'MLE', '02-11 14:25']];
+  const MC = ['SriLankan', 'MLE', '03-03 15:35', 'CMB', '03-03 17:30'], OSK = [['UL115', 'CMB', '02-11 13:30', 'MLE', '02-11 14:25']];
   const NO = 'csak kabinbőrönd', AA = ['American Airlines, Miami – Liberia', 265832, () => FLO('MIA', 'LIR', d('02-26')), NO], UL = ['SriLankan, Malé – Colombo', 218040, () => FLO('MLE', 'CMB', d('03-03')), 'poggyász: nézzétek meg foglaláskor'];
   const MI = p => ['Lufthansa / SWISS, Budapest – Miami és San José – Budapest', p, () => FLM([['BUD', 'MIA', d('02-23')], ['SJO', 'BUD', d('03-09')]]), NO];
   const EK = p => ['Emirates, Budapest – Malé és Colombo – Budapest', p, () => FLM([['BUD', 'MLE', d('02-26')], ['CMB', 'BUD', d('03-12')]]), 'fejenként 25 kg feladott bőrönd benne van'];
-  const OS = [['Austrian, Bécs – Malé retúr', 1091399, () => FL('VIE', 'MLE', d('02-02'), d('02-16')), NO], ['SriLankan, Malé – Colombo retúr', 353352, () => FL('MLE', 'CMB', d('02-03'), d('02-11')), 'poggyász: nézzétek meg foglaláskor']];
+  const OS = [['Emirates, Bécs – Colombo és Malé – Bécs', 1098090, () => FLM([['VIE', 'CMB', d('02-02')], ['MLE', 'VIE', d('02-16')]]), 'feladott bőrönd benne van, fejenként 30 kg oda, 25 kg vissza'], ['SriLankan, Colombo – Malé', 287861, () => FLO('CMB', 'MLE', d('02-11')), 'fejenként 30 kg feladott bőrönd benne van']];
   const U = [
     { id: 'cr', n: 'Costa Rica', img: 'u:1705351978871-2b3316c25e6d', c: '#2f7a45', al: 'Lufthansa', jo: 'Egyetlen jegy, és este indul haza, amikor Oli úgyis aludna.', de: 'A leghosszabb egybefüggő repülés: 12 óra 15 perc.', ha: 'egy országra szánnátok az egész időt, a lehető legkevesebb szervezéssel.',
       v: [{ n: 'Lufthansa, Frankfurton át', ej: '14 éj Costa Rica', h: [['Costa Rica', 14]], t: [['Lufthansa, Budapest – San José retúr', 1136210, () => FL('BUD', 'SJO', d('02-23'), d('03-09')), NO + '; feladott bőrönddel és rugalmasabb jeggyel +108 014 Ft']], o: [A1, ['LH518', 'FRA', '02-23 14:00', 'SJO', '02-23 19:15']], b: SJ, st: [['Alajuela', 2], ['la-fortuna', 5], ['manuel-antonio', 7]] }] },
@@ -23,9 +23,8 @@ window.Jaratok = (() => {
         { n: 'Emirates, délutáni, 4 ó 50 p Dubajban', ej: '4 éj Maldív, 8–9 éj Sri Lanka', h: [['Maldív', 4], ['Sri Lanka', 9, 'az utolsó éjjel már a reptérre mentek']], t: [EK(1150624), UL], o: [EK1, ['EK658', 'DXB', '02-27 04:15', 'MLE', '02-27 09:25']], k: [MC], b: EKB, st: [['Dhiffushi', 4], ['Negombo', 2], ['Udawalawe', 2], ['Unawatuna', 5]] },
         { n: 'Emirates, délutáni, 3 ó Dubajban', ej: '4 éj Maldív, 8–9 éj Sri Lanka', h: [['Maldív', 4], ['Sri Lanka', 9, 'az utolsó éjjel már a reptérre mentek']], t: [EK(1280871), UL], o: [EK1, ['EK656', 'DXB', '02-27 02:25', 'MLE', '02-27 07:35']], k: [MC], b: EKB, st: [['Dhiffushi', 4], ['Negombo', 2], ['Udawalawe', 2], ['Unawatuna', 5]] },
         { n: 'Qatar, febr. 12–26., egy jegyben', ej: '6 éj Sri Lanka, 6 éj Maldív', h: [['Sri Lanka', 6], ['Maldív', 6]], t: [['Qatar Airways / SriLankan, mindhárom út egyben', 1399613, () => FLM([['BUD', 'CMB', d('02-12')], ['CMB', 'MLE', d('02-19')], ['MLE', 'BUD', d('02-25')]]), 'fejenként 25 kg feladott bőrönd benne van']], o: [['QR202', 'BUD', '02-12 09:20', 'DOH', '02-12 16:25'], ['QR658', 'DOH', '02-12 18:40', 'CMB', '02-13 01:55']], k: [['SriLankan', 'CMB', '02-19 07:20', 'MLE', '02-19 08:15']], b: [['QR675', 'MLE', '02-25 21:05', 'DOH', '02-25 23:55'], ['QR201', 'DOH', '02-26 02:35', 'BUD', '02-26 06:25']], st: [['Negombo', 3], ['Udawalawe', 2], ['Unawatuna', 2], ['Dhiffushi', 6]] }] },
-    { id: 'os', n: 'Sri Lanka + Maldív, Bécsből', img: 'Dhoani_view_of_Ukulhas.jpg', c: '#6a4c9c', al: 'Austrian, SriLankan', d: 1, jo: 'A két hosszú repülés közvetlen, odafelé Oli közel kilenc órát alhat egyben a gépen.', de: 'Bécsbe is el kell jutni, érkezés után Maléban sokat kell várni, és hazafelé közel tíz óra repülés nappal.', ha: 'a közvetlen hosszú repülés a legfontosabb, és nem zavar a bécsi indulás.',
-      v: [{ n: 'Késő esti indulás, 21:35', ej: '8 éj Sri Lanka, 5 éj Maldív', h: [['Sri Lanka', 8], ['Maldív', 5]], t: OS, o: [['OS19', 'VIE', '02-02 21:35', 'MLE', '02-03 10:30'], OSM], k: OSK, b: OSB, g: 1, st: [['Negombo', 2], ['Udawalawe', 2], ['Unawatuna', 4], ['Dhiffushi', 5]] },
-        { n: 'Kora esti indulás, 19:50', ej: '8 éj Sri Lanka, 5 éj Maldív', h: [['Sri Lanka', 8], ['Maldív', 5]], t: OS, o: [['OS21', 'VIE', '02-02 19:50', 'MLE', '02-03 08:45'], OSM], k: OSK, b: OSB, g: 1, st: [['Negombo', 2], ['Udawalawe', 2], ['Unawatuna', 4], ['Dhiffushi', 5]] }] },
+    { id: 'os', n: 'Sri Lanka + Maldív, Bécsből', img: 'Dhoani_view_of_Ukulhas.jpg', c: '#6a4c9c', al: 'Emirates, SriLankan', jo: 'Egyenesen Sri Lankára érkeztek, onnan mentek a Maldív-szigetekre, és onnan haza. A feladott bőrönd is benne van.', de: 'Bécsbe is el kell jutni, és odafelé Olinak kétszer is megszakad az éjszakája.', ha: 'Sri Lankával kezdenétek és a tengerparttal zárnátok, és nem zavar a bécsi indulás.',
+      v: [{ n: 'Emirates, Dubajon át', ej: '8 éj Sri Lanka, 5 éj Maldív', h: [['Sri Lanka', 8], ['Maldív', 5]], t: OS, o: [['EK128', 'VIE', '02-02 14:55', 'DXB', '02-02 23:25'], ['EK2030, a flydubai gépével', 'DXB', '02-03 02:15', 'CMB', '02-03 08:15']], k: OSK, b: [['EK659', 'MLE', '02-16 11:00', 'DXB', '02-16 14:10'], ['EK125', 'DXB', '02-16 15:40', 'VIE', '02-16 18:50']], g: 1, st: [['Negombo', 2], ['Udawalawe', 2], ['Unawatuna', 4], ['Dhiffushi', 5]] }] },
   ];
   const S = (() => { try { return JSON.parse(localStorage.getItem('jarat') || '{}'); } catch { return {}; } })();
   const save = () => { try { localStorage.setItem('jarat', JSON.stringify(S)); } catch { /* privát mód */ } };
@@ -61,28 +60,28 @@ window.Jaratok = (() => {
     let kelt = 0;
     f.slice(1).forEach((x, i) => { const a = f[i][1]; if (alv(a, x[0]) < 30) return; kelt = 1; const este = n1(a) >= LE && n1(a) < 1260; r.push(este ? `${HOL[l[i][3]]} épp lefekvésidőben szálltok át, ${mond(a)}.` : `${l[i][3] === 'MLE' ? 'Maléban' : HOL[l[i][3]]} fel kell ébreszteni az átszálláshoz, ${mond(a)}.`); rov.push(este ? `${ora(a)}-kor átszállás` : `${ora(a)}-kor ébresztés`); });
     const veg = kozos(n1(vege), n1(vege) + 1, 1320, 1440) || n1(vege) < FEL - 30;
-    if (veg) { kelt = 1; r.push(`Leszálláskor fel kell ébreszteni, ${mond(vege)}. A szálláson alszik tovább.`); rov.push(`${ora(vege)}-kor ébresztés`); }
+    if (veg) { kelt = 1; r.push(`Leszálláskor fel kell ébreszteni, ${mond(vege)}. ${!haza ? 'A szálláson' : v.g ? 'Hazafelé az autóban' : 'Otthon'} alszik tovább.`); rov.push(`${ora(vege)}-kor ébresztés`); }
     const egy = Math.max(...f.map(x => alv(x[0], x[1])));
     if (egy >= 120) r.push(`A gépen egyben legfeljebb ${hossz(egy)} aludhat.`);
     else if (!r.length) r.push(v.g && haza ? 'Végig nappal repültök.' : egy ? 'Nem kell felébreszteni. Kicsit később fekszik le, de már a szálláson.' : 'Végig nappal repültök.');
-    if (v.g && haza) r.push(`Bécsben az ő órája szerint már ${ora(vege)} van, úgyhogy hazafelé az autóban fog elaludni.`);
+    if (v.g && haza && !veg) r.push(`Bécsben az ő órája szerint már ${ora(vege)} van, úgyhogy hazafelé az autóban fog elaludni.`);
     if (!kelt && ind >= FEL) rov.push('nem kell felébreszteni');
     return { t: r.join(' '), rov: rov.join(', '), baj: kelt || ind < FEL || ind - LE >= 30 };
   }
 
   // ── Skyscanner: a keresés az indulási időre szűrve, így csak a kiválasztott járat jön be. Ellenőrizve 2026. dec. 31-én ──
-  const SKY = { 'cr0': [1042408], 'mi0': [865310, 254126], 'mi1': [861125, 254126], 'mi2': [810807, 329814], 'em0': [1090000, 211310], 'em1': [1055100, 211310], 'em2': [1178800, 211310], 'em3': [1299730], 'os0': [985260, 336169], 'os1': [985260, 336169] }; // hármótokra
+  const SKY = { 'cr0': [1042408], 'mi0': [865310, 254126], 'mi1': [861125, 254126], 'mi2': [810807, 329814], 'em0': [1090000, 211310], 'em1': [1055100, 211310], 'em2': [1178800, 211310], 'em3': [1299730], 'os0': [1024700, 227400] }; // hármótokra
   const U0 = v => U.find(u => u.v.includes(v));
   function jegyek(v) {
-    const u = U0(v), sz = v.g ? [[[v.o[0]], v.b], [[v.o[1]], v.k]] : v.k && v.t.length === 1 ? [[v.o, v.k, v.b]] : v.k ? [[v.o, v.b], [v.k]] : [[v.o, v.b]];
+    const u = U0(v), sz = v.k && v.t.length === 1 ? [[v.o, v.k, v.b]] : v.k ? [[v.o, v.b], [v.k]] : [[v.o, v.b]];
     return sz.map((s, i) => {
       const p = s.map(l => [l[0][1], l[l.length - 1][3], datum(l[0][2]), perc(l[0][2])]), retur = p.length === 2 && p[0][0] === p[1][1] && p[0][1] === p[1][0], ap = x => x.toLowerCase(), ym = x => '27' + x.replace('-', '');
       const ut = p.length === 1 || retur ? `flights/${ap(p[0][0])}/${ap(p[0][1])}/${p.map(x => ym(x[2])).join('/')}/` : `d/${p.map(x => `${ap(x[0])}/2027-${x[2]}/${ap(x[1])}`).join('/')}/`;
-      return { s, mle: !i && /délutáni/.test(v.n) ? oo(v.o[1][4]) : '', ar: SKY[u.id + u.v.indexOf(v)][i], mi: p.length === 1 ? 'egyirányú jegy' : p.length === 3 ? 'egy jegy mindhárom útra' : 'egy jegy az oda- és a hazaútra', url: `https://www.skyscanner.hu/transport/${ut}?adultsv2=2&childrenv2=3&cabinclass=economy${ut[0] === 'f' ? `&rtn=${retur ? 1 : 0}` : ''}&departure-times=${p.map(x => `${x[3] - 2}-${x[3] + 2}`).join(',')}` };
+      return { s, mle: i ? '' : /délutáni/.test(v.n) ? `Maléba ${oo(v.o[1][4])}` : v.g ? `Colombóba ${oo(v.o[1][4])}` : '', ar: SKY[u.id + u.v.indexOf(v)][i], mi: p.length === 1 ? 'egyirányú jegy' : p.length === 3 ? 'egy jegy mindhárom útra' : 'egy jegy az oda- és a hazaútra', url: `https://www.skyscanner.hu/transport/${ut}?adultsv2=2&childrenv2=3&cabinclass=economy${ut[0] === 'f' ? `&rtn=${retur ? 1 : 0}` : ''}&departure-times=${p.map(x => `${x[3] - 2}-${x[3] + 2}`).join(',')}` };
     });
   }
   const idok = s => s.map(l => `${HELY[l[0][1]]} ${oo(l[0][2])}`).join(', ');
-  const skyLink = (j, h) => `<a class="jm-s" href="${j.url}" target="_blank" rel="noopener"><span>Ez a járat a Skyscanneren<small>${j.mi}, indulás: ${idok(j.s)}${j.mle ? `. A listából a Maléba ${j.mle}-kor érkezőt válasszátok.` : ''}</small></span><b>${h.ft(h.sh(j.ar))}</b></a>`;
+  const skyLink = (j, h) => `<a class="jm-s" href="${j.url}" target="_blank" rel="noopener"><span>Ez a járat a Skyscanneren<small>${j.mi}, indulás: ${idok(j.s)}${j.mle ? `. A listából a ${j.mle}-kor érkezőt válasszátok.` : ''}</small></span><b>${h.ft(h.sh(j.ar))}</b></a>`;
 
   // ── napi menetrend: helyi és budapesti idő külön oszlopban ──
   function menet(v, l, fajta) {
