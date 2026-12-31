@@ -92,7 +92,7 @@ window.Jaratok = (() => {
     const ido2 = (ap, n, szov, c = '') => sorok.push(`<tr class="${c}"><th scope="row">${szov}</th>${cella(n + TZ[ap] * 60, 'helyi')}${cella(n + 60, 'budapesti')}</tr>`), koz = (szov, c) => sorok.push(`<tr class="${c}"><td colspan="3">${szov}</td></tr>`);
     const n0 = utc(elso[1], elso[2]);
     if (be) ido2('BUD', n0 - 300, 'Induljatok Bécsbe', 'm');
-    ido2(elso[1], Math.round((n0 - 120) / 5) * 5, 'Legyetek kint a reptéren', 'm');
+    ido2(elso[1], Math.round((n0 - 120) / 5) * 5, 'Reptérre érni', 'm');
     l.forEach((x, i) => {
       if (i) { const e = l[i - 1], kulon = /SriLankan/.test(x[0]) && !/SriLankan|QR/.test(e[0]); koz(`Átszállás ${x[1] === 'MLE' ? 'Maléban' : HOL[x[1]]}: <b>${T(wait(e, x))}</b>${kulon ? '. Külön jegy, újra be kell csekkolni.' : ''}`, 'w'); }
       ido2(x[1], utc(x[1], x[2]), `Indulás: ${HELY[x[1]]}`, 'f');
@@ -103,9 +103,9 @@ window.Jaratok = (() => {
     const kul = datum(ut[4]) !== d0, o = fajta === 'kozben' ? null : oli(v, fajta === 'haza'), z = (ap, t) => TZ[ap] === 1 ? '' : 'helyi idő szerint ';
     return `<section class="jm"><h3>${nagy(nap(elso[2]))}, ${hetnap(elso[2])}: ${uti(elso[1])} → ${uti(ut[3])}</h3>
       <p class="jm-f">${nagy(`${z(elso[1])}${szak(elso[2])}`)} ${oo(elso[2])}-kor indul a gépetek${be ? ' Bécsből' : ''}, ${TZ[elso[1]] === TZ[ut[3]] || fajta !== 'haza' && TZ[elso[1]] !== 1 ? '' : z(ut[3])}${kul ? masnap(ut[4]) : szak(ut[4])} ${oo(ut[4])}-kor ${HOL[ut[3]]} vagytok.</p>
-      <table class="jm-t"><thead><tr><td></td><th scope="col">Helyi idő</th><th scope="col">Budapesti idő</th></tr></thead><tbody>${sorok.join('')}</tbody></table>${l.length > 1 ? `<p class="jm-o">Felszállástól leszállásig összesen <b>${T(sum(l))}</b>.</p>` : ''}${ut[3] === 'LIR' ? '<p class="jm-o">Liberiából a papagayói strandok becslésünk szerint fél–egy óra autóval.</p>' : ''}
+      <div class="jm-g"><table class="jm-t"><thead><tr><td></td><th scope="col">Helyi idő</th><th scope="col">Budapesti idő</th></tr></thead><tbody>${sorok.join('')}</tbody></table><div class="jm-b">${l.length > 1 ? `<p class="jm-o">Felszállástól leszállásig összesen <b>${T(sum(l))}</b>.</p>` : ''}${ut[3] === 'LIR' ? '<p class="jm-o">Liberiából a papagayói strandok becslésünk szerint fél–egy óra autóval.</p>' : ''}
       ${o ? `<p class="jm-a${o.baj ? ' baj' : ''}"><b>Oli alvása</b>${o.t}</p>` : ''}
-      ${jegyek(v).filter(j => j.s.some(q => q.some(x => l.includes(x)))).map(j => skyLink(j, h)).join('')}</section>`;
+      ${jegyek(v).filter(j => j.s.some(q => q.some(x => l.includes(x)))).map(j => skyLink(j, h)).join('')}</div></div></section>`;
   }
   const ott = x => `<p class="jm-e"><b>${x[2] ? x[1] - 1 : x[1]} éjszaka ${MARAD[x[0]]}</b><span>${x[2] ? `a ${x[1]}. éjjel már a reptérre mentek` : `${x[1] - 1} teljes nap`}</span></p>`;
 
