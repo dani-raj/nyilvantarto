@@ -101,20 +101,46 @@ window.Jaratok = (() => {
     });
     if (v.g && fajta === 'haza') ido2('BUD', utc(ut[3], ut[4]) + 240, 'Otthon vagytok, kb.', 'm');
     const kul = datum(ut[4]) !== d0, o = fajta === 'kozben' ? null : oli(v, fajta === 'haza'), z = (ap, t) => TZ[ap] === 1 ? '' : 'helyi idő szerint ';
-    return `<section class="jm"><h3>${nagy(nap(elso[2]))}, ${hetnap(elso[2])}: ${uti(elso[1])} → ${uti(ut[3])}</h3>
+    return `<section class="jm"><div class="kj-h"><h3>${nagy(nap(elso[2]))}, ${hetnap(elso[2])}: ${uti(elso[1])} → ${uti(ut[3])}</h3>${sziv(l)}</div>
       <p class="jm-f">${nagy(`${z(elso[1])}${szak(elso[2])}`)} ${oo(elso[2])}-kor indul a gépetek${be ? ' Bécsből' : ''}, ${TZ[elso[1]] === TZ[ut[3]] || fajta !== 'haza' && TZ[elso[1]] !== 1 ? '' : z(ut[3])}${kul ? masnap(ut[4]) : szak(ut[4])} ${oo(ut[4])}-kor ${HOL[ut[3]]} vagytok.</p>
       <div class="jm-g"><table class="jm-t"><thead><tr><td></td><th scope="col">Helyi idő</th><th scope="col">Budapesti idő</th></tr></thead><tbody>${sorok.join('')}</tbody></table><div class="jm-b">${l.length > 1 ? `<p class="jm-o">Felszállástól leszállásig összesen <b>${T(sum(l))}</b>.</p>` : ''}${ut[3] === 'LIR' ? '<p class="jm-o">Liberiából a papagayói strandok becslésünk szerint fél–egy óra autóval.</p>' : ''}
       ${o ? `<p class="jm-a${o.baj ? ' baj' : ''}"><b>Oli alvása</b>${o.t}</p>` : ''}
-      ${jegyek(v).filter(j => j.s.some(q => q.some(x => l.includes(x)))).map(j => skyLink(j, h)).join('')}</div></div></section>`;
+      ${kepest(v, l, fajta)}${jegyek(v).filter(j => j.s.some(q => q.some(x => l.includes(x)))).map(j => skyLink(j, h)).join('')}</div></div></section>`;
   }
   const ott = x => `<p class="jm-e"><b>${x[2] ? x[1] - 1 : x[1]} éjszaka ${MARAD[x[0]]}</b><span>${x[2] ? `a ${x[1]}. éjjel már a reptérre mentek` : `${x[1] - 1} teljes nap`}</span></p>`;
+
+  // ── kedvenc járatok: egy irány = egy kulcs, az első bejelölt a viszonyítási alap ──
+  const NEV = { oda: 'Odaút', kozben: 'Továbbutazás', haza: 'Hazaút' };
+  const kulcs = l => { const a = l[0], b = l[l.length - 1], t = x => x.replace(/\D/g, ''); return a[1] + t(a[2]) + b[3] + t(ido(b[4])); };
+  const utak = v => [['oda', v.o], ...(v.k ? [['kozben', v.k]] : []), ['haza', v.b]];
+  const MIND = {}; U.forEach(u => u.v.forEach((v, i) => utak(v).forEach(([f, l]) => { const k = kulcs(l); MIND[k] = MIND[k] || { k, u, v, i, f, l }; })));
+  const kedv = () => (S.k || []).filter(k => MIND[k]), alap = f => { const l = kedv().filter(k => MIND[k].f === f); return MIND[l.includes((S.a || {})[f]) ? S.a[f] : l[0]]; };
+  const elo = n => n ? `${n > 0 ? '+' : '−'}${T(Math.abs(n))}` : 'ugyanannyi';
+  function kedvValt(k) { const f = MIND[k].f, volt = kedv().includes(k); S.k = volt ? kedv().filter(x => x !== k) : [...kedv(), k]; save(); if (!volt) H().toast(alap(f).k === k ? `Elmentve. Ehhez mérjük a többi ${{ oda: 'odautat', kozben: 'továbbutazást', haza: 'hazautat' }[f]}.` : 'Elmentve a kedvencek közé.'); }
+  const sziv = l => { const k = kulcs(l), on = kedv().includes(k); return `<button class="kj-s${on ? ' on' : ''}" data-kedv="${k}" aria-pressed="${on}"><i aria-hidden="true">${on ? '♥' : '♡'}</i>Kedvenc</button>`; };
+  // mennyivel más, mint a kedvenc ugyanebben az irányban
+  function kepest(v, l, fajta) {
+    const a = alap(fajta); if (!a) return ''; const k = kulcs(l);
+    if (a.k === k) return `<p class="kj-k alap"><b>Ehhez mérjük a többit.</b></p>`;
+    const d = sum(l) - sum(a.l), at = l.length - a.l.length, r = [d ? `<li><b>${T(Math.abs(d))}</b> ${d > 0 ? 'hosszabb' : 'rövidebb'}</li>` : '<li>Ugyanolyan hosszú</li>'];
+    if (at) r.push(`<li><b>${Math.abs(at)}</b> átszállással ${at > 0 ? 'több' : 'kevesebb'}</li>`);
+    if (fajta !== 'kozben') r.push(`<li>Oli itt: ${oli(v, fajta === 'haza').rov}<br>Oli ott: ${oli(a.v, fajta === 'haza').rov}</li>`);
+    if (v.g && !a.v.g && fajta !== 'kozben') r.push(`<li>Az út ${fajta === 'oda' ? 'Bécsbe' : 'Bécsből'} ezen felül jön</li>`);
+    if (fajta === 'oda') { const p = ara(v) - ara(a.v), h = H(); r.push(p ? `<li>A teljes repjegy <b>${h.ft(h.sh(Math.abs(p)))}</b>-tal ${p > 0 ? 'drágább' : 'olcsóbb'}</li>` : '<li>A teljes repjegy ugyanannyi</li>'); }
+    return `<div class="kj-k"><b>A kedvencetekhez képest</b><small>${HELY[a.l[0][1]]} → ${HELY[a.l[a.l.length - 1][3]]}, ${nap(a.l[0][2])} ${oo(a.l[0][2])}</small><ul>${r.join('')}</ul></div>`;
+  }
+  function kedvencek() {
+    const K = kedv(); if (!K.length) return '<p class="kj-u">Tetszik egy járat? Jelöljétek be lejjebb a szívecskével, és a többit ahhoz mérjük.</p>';
+    return `<section class="kj"><header><h2>Kedvenc járataitok</h2><button data-jkuld>Kedvencek küldése</button></header>${Object.keys(NEV).filter(f => alap(f)).map(f => `<h3>${NEV[f]}</h3><ul>${K.filter(k => MIND[k].f === f).map(k => { const x = MIND[k], l = x.l, z = l[l.length - 1], a = alap(f).k === k, kul = datum(l[0][2]) !== datum(z[4]); return `<li class="${a ? 'on' : ''}" style="--c:${x.u.c}"><button class="kj-s on" data-kedv="${k}" aria-pressed="true" aria-label="Kivétel a kedvencek közül: ${HELY[l[0][1]]} – ${HELY[z[3]]}"><i aria-hidden="true">♥</i></button><button class="kj-n" data-nyit="${k}"><b>${HELY[l[0][1]]} → ${HELY[z[3]]}</b><span>${nap(l[0][2])} ${oo(l[0][2])}, helyi idő szerint ${kul ? `${nap(z[4])} ` : ''}${oo(z[4])}-kor érkezik</span><span>${T(sum(l))}, ${l.length - 1 ? `${l.length - 1} átszállás` : 'közvetlen'}${a ? '' : `, az alaphoz képest ${elo(sum(l) - sum(alap(f).l))}`}</span></button><button class="kj-a" data-alap="${k}" aria-pressed="${a}">${a ? 'Ez az alap' : 'Legyen ez az alap'}</button></li>`; }).join('')}</ul>`).join('')}</section>`;
+  }
 
   function valaszto(sel) {
     const h = H(); return `<div class="jv" role="group" aria-label="Melyik út?">${U.map(u => `<button data-sel="${u.id}" class="${u === sel ? 'on' : ''}" aria-pressed="${u === sel}" style="--c:${u.c}"><img src="${IMG(u.img, 700)}" alt=""><span><b>${u.n}</b><em>${h.ft(h.sh(ara(cur(u))))}</em></span></button>`).join('')}</div>`;
   }
   function tabla(sel) {
+    const kul = (f, l) => { const a = alap(f); return a ? `<small>${a.k === kulcs(l) ? '♥ ez az alap' : elo(sum(l) - sum(a.l))}</small>` : ''; };
     const h = H(), K = ['Repülőjegy', 'Odaút', 'Hazaút', 'Oli odafelé, otthoni idő szerint'];
-    return `<table class="jt"><thead><tr><th scope="col">Út</th>${K.map(k => `<th scope="col">${k}</th>`).join('')}</tr></thead><tbody>${U.map(u => { const v = cur(u); return `<tr class="${u === sel ? 'on' : ''}" style="--c:${u.c}"><th scope="row">${u.n}</th>${[h.ft(h.sh(ara(v))), T(sum(v.o)) + (v.g ? ' + út Bécsbe' : ''), T(sum(v.b)) + (v.g ? ' + út Bécsből' : ''), oli(v).rov].map((c, i) => `<td data-k="${K[i]}">${c}</td>`).join('')}</tr>`; }).join('')}</tbody></table>`;
+    return `<table class="jt"><thead><tr><th scope="col">Út</th>${K.map(k => `<th scope="col">${k}</th>`).join('')}</tr></thead><tbody>${U.map(u => { const v = cur(u); return `<tr class="${u === sel ? 'on' : ''}" style="--c:${u.c}"><th scope="row">${u.n}</th>${[h.ft(h.sh(ara(v))), T(sum(v.o)) + (v.g ? ' + út Bécsbe' : '') + kul('oda', v.o), T(sum(v.b)) + (v.g ? ' + út Bécsből' : '') + kul('haza', v.b), oli(v).rov].map((c, i) => `<td data-k="${K[i]}">${c}</td>`).join('')}</tr>`; }).join('')}</tbody></table>`;
   }
   function reszlet(u) {
     const v = cur(u), h = H(), l = [...v.o, ...(v.k || []), ...v.b], t = Math.abs(TZ[v.b[0][1]] - 1);
@@ -130,19 +156,24 @@ window.Jaratok = (() => {
     const draw = () => {
       const sel = U.find(u => u.id === S.sel) || U[0];
       main.innerHTML = `<div class="ut ja" data-nopp data-uj><header class="ut-top"><h1>Melyik járattal menjünk?</h1><p>Válasszatok egy utat, és lejjebb ott a teljes menetrendje. A helyi és a budapesti idő külön oszlopban áll.</p></header>
-      ${valaszto(sel)}${tabla(sel)}${reszlet(sel)}
+      ${valaszto(sel)}${tabla(sel)}${kedvencek()}${reszlet(sel)}
       <div class="ja-v"><button class="ct-ks" data-fel>Másik út választása</button><button class="ct-ks" data-jkuld>Link küldése ezekkel a járatokkal</button></div>
       <p class="note">Fent Booking-árak, a menetrendben Skyscanner-árak, mindkettő 2026. dec. 31-én ellenőrizve, két felnőttre és egy hároméves gyerekre. Az ülésfoglalás nincs benne. A szállás becslés, kényelmes szinten, korábbi keresések éjszakánkénti áraiból. Indulás előtt mindenhol két óra reptéri idővel, Bécsbe három, onnan haza négy órával számoltunk. Oli alvásideje feltételezés: kb. 20:00–6:30.</p></div>`;
-      const ujra = (q, fn) => { fn(); save(); const y = scrollY; draw(); scrollTo({ top: y, behavior: 'instant' }); main.querySelector(q).focus({ preventScroll: true }); };
+      // újrarajzolás úgy, hogy a megnyomott gomb a helyén maradjon
+      const ujra = (q, fn, b) => { const y = scrollY, t = b.getBoundingClientRect().top; fn(); save(); draw(); scrollTo({ top: y, behavior: 'instant' }); const e = main.querySelector(q); if (e) { scrollBy({ top: e.getBoundingClientRect().top - t, behavior: 'instant' }); e.focus({ preventScroll: true }); } };
       const gor = e => scrollTo({ top: e.getBoundingClientRect().top + scrollY - 76, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
-      main.querySelectorAll('[data-sel]').forEach(b => b.onclick = () => { ujra(`[data-sel="${b.dataset.sel}"]`, () => { S.sel = b.dataset.sel; }); const e = main.querySelector('#menetrend'); if (e.getBoundingClientRect().top > innerHeight * .6) gor(e); });
-      main.querySelectorAll('[data-ja]').forEach(b => b.onclick = () => ujra(`[data-ja="${b.dataset.ja}"][data-i="${b.dataset.i}"]`, () => { S[b.dataset.ja] = +b.dataset.i; }));
+      main.querySelectorAll('[data-sel]').forEach(b => b.onclick = () => { ujra(`[data-sel="${b.dataset.sel}"]`, () => { S.sel = b.dataset.sel; }, b); const e = main.querySelector('#menetrend'); if (e.getBoundingClientRect().top > innerHeight * .6) gor(e); });
+      main.querySelectorAll('[data-ja]').forEach(b => b.onclick = () => ujra(`[data-ja="${b.dataset.ja}"][data-i="${b.dataset.i}"]`, () => { S[b.dataset.ja] = +b.dataset.i; }, b));
+      main.querySelectorAll('[data-kedv]').forEach(b => b.onclick = () => ujra(`${b.closest('.kj') ? '.kj' : '.jr'} [data-kedv="${b.dataset.kedv}"]`, () => kedvValt(b.dataset.kedv), b));
+      main.querySelectorAll('[data-alap]').forEach(b => b.onclick = () => ujra(`[data-alap="${b.dataset.alap}"]`, () => { S.a = { ...S.a, [MIND[b.dataset.alap].f]: b.dataset.alap }; }, b));
+      main.querySelectorAll('[data-nyit]').forEach(b => b.onclick = () => { const x = MIND[b.dataset.nyit]; S.sel = x.u.id; if (!utak(cur(x.u)).some(([, l]) => kulcs(l) === x.k)) S[x.u.id] = x.i; save(); draw(); gor(main.querySelector(`.jr [data-kedv="${x.k}"]`).closest('.jm')); });
       main.querySelector('[data-fel]').onclick = () => gor(main.querySelector('.jv'));
-      main.querySelector('[data-jkuld]').onclick = () => H().send(`${location.origin}${location.pathname}#/jarat?v=${U.map(idx).join('')}${U.indexOf(sel)}`, 'Melyik járattal menjünk?');
+      main.querySelectorAll('[data-jkuld]').forEach(b => b.onclick = () => { const K = kedv(), elol = Object.keys(NEV).map(alap).filter(Boolean).map(x => x.k); H().send(`${location.origin}${location.pathname}#/jarat?v=${U.map(idx).join('')}${U.indexOf(sel)}${K.length ? `&k=${[...new Set([...elol, ...K])].join('.')}` : ''}`, 'Melyik járattal menjünk?'); });
     };
     draw();
   }
   // négy számjegy: járatok; az ötödik: melyik út van nyitva
-  function applyQuery(q) { const v = new URLSearchParams(q).get('v') || ''; if (!/^\d{4,5}$/.test(v)) return; U.forEach((u, i) => { S[u.id] = u.v[+v[i]] ? +v[i] : 0; }); if (U[+v[4]]) S.sel = U[+v[4]].id; save(); }
-  return { render, applyQuery, U, dur, sum, wait, ara, oli };
+  // a kapott kedvencek a meglévők mellé kerülnek, semmit nem írnak felül
+  function applyQuery(q) { const P = new URLSearchParams(q), v = P.get('v') || '', k = (P.get('k') || '').split('.').filter(x => Object.hasOwn(MIND, x)); if (k.length) { S.k = [...new Set([...kedv(), ...k])]; save(); } if (!/^\d{4,5}$/.test(v)) return; U.forEach((u, i) => { S[u.id] = u.v[+v[i]] ? +v[i] : 0; }); if (U[+v[4]]) S.sel = U[+v[4]].id; save(); }
+  return { render, applyQuery, U, dur, sum, wait, ara, oli, MIND };
 })();
