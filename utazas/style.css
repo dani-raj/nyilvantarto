@@ -1216,3 +1216,7 @@ main:has(.mq) { max-width: none; } .mq { --sa: #994a0b; --sb: #1b6a41; }
 .jr .kj-k { margin-top: 14px; padding: 12px 15px; border-radius: 14px; background: #fbeff0; color: #4d101b; font-size: 15px; line-height: 1.45; } .kj-k > b { display: block; } .kj-k small { display: block; font-size: 14px; } .kj-k ul { margin: 7px 0 0; padding-left: 18px; } .kj-k li + li { margin-top: 3px; }
 @media (min-width: 700px) and (max-width: 1250px) { .kj { max-width: none; } }
 @media (max-width: 640px) { .kj { padding: 17px 13px; } .kj header { flex-wrap: wrap; } .kj li { grid-template-columns: auto 1fr; gap: 6px 8px; } .kj-a { grid-column: 2; justify-self: start; } .kj-h { gap: 8px; } .kj-h .kj-s { padding: 0 12px; } .ja .jt td small { display: inline; margin-left: 5px; } }
+/* öt út: gépen egy sorban, tableten 3 + 2, telefonon az utolsó teljes széles */
+.jv, .ja .jv { grid-template-columns: repeat(5, minmax(0, 1fr)); } .jv b { overflow-wrap: anywhere; } @media (min-width: 1251px) { .jv b { font-size: 17px; } }
+@media (min-width: 641px) and (max-width: 1250px) { .ja .jv { grid-template-columns: repeat(6, minmax(0, 1fr)); } .jv button { grid-column: span 2; } .jv button:nth-child(n+4) { grid-column: span 3; } .ja .jt tbody th { white-space: normal; } }
+@media (max-width: 640px) { .ja .jv { grid-template-columns: 1fr 1fr; } .jv button:last-child { grid-column: 1 / -1; } }

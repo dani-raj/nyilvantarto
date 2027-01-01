@@ -110,7 +110,7 @@ window.Utak = (() => {
     st.innerHTML = `<header><div class="kicker">2027. február · két hét · hármasban</div><h1>Hová menjünk?</h1></header>
       <div class="ut-ds">${UT.dests.map(x => `<button class="ut-d ${x.id === S.d ? 'on' : ''}" data-dest="${x.id}" aria-pressed="${x.id === S.d}"><span class="ut-di" style="background-image:url('${IMG(x.img, 160)}')"></span><b>${x.name}</b></button>`).join('')}</div>
       <div class="ut-name"><h2>${D.name}</h2><p>${D.tag}</p><p class="ut-from">${from(D.id)}</p></div>
-      <a class="ut-jl" href="#/jarat"><span><b>Melyik járattal menjünk?</b>Négy lehetőség pontos időpontokkal és jegyárakkal →</span></a>
+      <a class="ut-jl" href="#/jarat"><span><b>Melyik járattal menjünk?</b>Öt lehetőség pontos időpontokkal és jegyárakkal →</span></a>
       <h3 class="ut-q">${inD.some(x => x.d[S.d] === 'Önmagában') ? 'Önmagában vagy valamivel együtt?' : 'Mivel együtt?'}</h3>
       <div class="ut-cs">${inD.map(x => { const rs = O.map(k => calc(cur(x, k))), lo = Math.min(...rs.map(r => r.total)); return `<a class="ut-c" href="#/ut/${x.id}"><b>${x.d[S.d]}</b><span class="ut-cw">${x.why}</span>${rs.map(r => `<span class="ut-cl ${r.total === lo ? 'lo' : ''}"><span>${honnan(originOf(r.v))}</span><em>${m(shown(r))}</em></span>`).join('')}</a>`; }).join('')}</div>
       <p class="note">Repjegy, szállás, étkezés és programok együtt, ${VX[view()]}. A bécsi kijutás nincs benne.</p>
