@@ -110,11 +110,12 @@ window.Utak = (() => {
     st.innerHTML = `<header><div class="kicker">2027. február · két hét · hármasban</div><h1>Hová menjünk?</h1></header>
       <div class="ut-ds">${UT.dests.map(x => `<button class="ut-d ${x.id === S.d ? 'on' : ''}" data-dest="${x.id}" aria-pressed="${x.id === S.d}"><span class="ut-di" style="background-image:url('${IMG(x.img, 160)}')"></span><b>${x.name}</b></button>`).join('')}</div>
       <div class="ut-name"><h2>${D.name}</h2><p>${D.tag}</p><p class="ut-from">${from(D.id)}</p></div>
-      <a class="ut-jl" href="#/jarat"><span><b>Melyik járattal menjünk?</b>Öt lehetőség pontos időpontokkal és jegyárakkal →</span></a>
+      <a class="ut-jl" href="#/jarat"><span><b>Melyik járattal menjünk?</b>Hat lehetőség pontos időpontokkal és jegyárakkal →</span></a>
       <h3 class="ut-q">${inD.some(x => x.d[S.d] === 'Önmagában') ? 'Önmagában vagy valamivel együtt?' : 'Mivel együtt?'}</h3>
       <div class="ut-cs">${inD.map(x => { const rs = O.map(k => calc(cur(x, k))), lo = Math.min(...rs.map(r => r.total)); return `<a class="ut-c" href="#/ut/${x.id}"><b>${x.d[S.d]}</b><span class="ut-cw">${x.why}</span>${rs.map(r => `<span class="ut-cl ${r.total === lo ? 'lo' : ''}"><span>${honnan(originOf(r.v))}</span><em>${m(shown(r))}</em></span>`).join('')}</a>`; }).join('')}</div>
       <p class="note">Repjegy, szállás, étkezés és programok együtt, ${VX[view()]}. A bécsi kijutás nincs benne.</p>
       <p class="ut-vs2"><a href="#/melyik">Bangkok, Sri Lanka és Maldív, vagy Miami és Costa Rica? Nézzétek meg egymás mellett →</a></p>
+      <p class="ut-vs2"><a href="#/merre">Miami után merre? Costa Rica, Samaná, Yucatán vagy Panama →</a></p>
       <p class="ut-mo"><span class="sub">További úti célok, novemberi árakkal, ellenőrizetlen járatokkal:</span> ${UT.more.map(x => `<a href="#/${x[1]}">${x[0]}</a>`).join(' · ')}</p>${foot}`;
     main.querySelectorAll('[data-dest]').forEach(b => b.onclick = () => { S.d = b.dataset.dest; save(); const y = scrollY; home(main); scrollTo({ top: y, behavior: 'instant' }); });
     const ds = main.querySelector('.ut-ds'), dn = ds.querySelector('.on'); ds.scrollLeft = sx; ds.scrollTo({ left: dn.offsetLeft - ds.offsetLeft - (ds.clientWidth - dn.offsetWidth) / 2, behavior: sx ? 'smooth' : 'instant' });
@@ -163,7 +164,7 @@ window.Utak = (() => {
       <div class="ut-pr card"><div><span class="sub">${honnan(o)}, ${X.dates}</span><b class="ut-big">${ft(shown(r))}</b><span class="sub">${VX[view()]}</span></div>
         <table class="az-sum"><tbody><tr><td>Repülőjegyek<small>egy felnőtt jegye Oli nélkül: ${r.ap ? 'kb. ' : ''}${ft(r.ad)}</small></td><td class="r">${ft(sh(r.fl))}</td></tr><tr><td>Szállás, ${r.N} éj</td><td class="r">${ft(sh(r.stay))}</td></tr><tr><td>Étkezés, közlekedés, programok (becslés)</td><td class="r">${ft(sh(r.other))}</td></tr></tbody></table>
         ${X.miss ? `<p class="note">${X.miss}</p>` : ''}</div>
-      <p class="ut-rt">${route}</p>${/^costa/.test(c.id) ? '<p class="ut-crl"><a href="#/costarica">Milyen Costa Rica? Helyek, állatok, strandok képekkel →</a></p>' : ''}
+      <p class="ut-rt">${route}</p>${/^costa/.test(c.id) ? '<p class="ut-crl"><a href="#/costarica">Milyen Costa Rica? Helyek, állatok, strandok képekkel →</a></p>' + (c.id === 'costa-rica-miami' ? '<p class="ut-crl"><a href="#/merre">Miami után más is jöhet: Samaná, Yucatán, Panama →</a></p>' : '') : ''}
       <div class="ut-mm">${(T.moments.length > 4 ? [...T.moments.slice(0, 3), T.moments[T.moments.length - 1]] : T.moments).map(x => `<figure><img src="${IMG(x[0], 800)}" alt="" loading="lazy"><figcaption><b>${x[1]}</b><span>${x[2]}</span></figcaption></figure>`).join('')}</div>
 
       ${c.id === 'costa-rica-miami' && o === 'BUD' ? monte(vid) + miami(vid) : ''}

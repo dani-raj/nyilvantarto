@@ -45,6 +45,7 @@
     { id: 'ut', name: 'Utak', fn: id => Utak.render(main, id), uj: true },
     { id: 'jarat', name: 'Repülőjáratok', fn: () => Jaratok.render(main), main: true, uj: true },
     { id: 'costarica', name: 'Costa Rica', fn: () => CostaRica.render(main), main: true, uj: true },
+    { id: 'merre', name: 'Miami után merre?', fn: id => Merre.render(main, id), main: true, uj: true },
     { id: 'melyik', name: 'Melyik út legyen?', fn: id => Melyik.render(main, id), main: true, uj: true },
     { id: 'hasonlit', name: 'Összehasonlítás', fn: () => Utak.compare(main), main: true, uj: true },
     { id: 'foglal', name: 'Foglalás', fn: () => Utak.booking(main), main: true, uj: true },
